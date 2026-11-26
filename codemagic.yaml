@@ -123,6 +123,8 @@ workflows:
         script: |
           sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 36/' android/variables.gradle || true
           sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 36/' android/variables.gradle || true
+          # Google Play's automatic protection rejects bundles whose minSdk is below 24.
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle || true
           sed -i 's#com.android.tools.build:gradle:[0-9.]*#com.android.tools.build:gradle:8.9.1#' android/build.gradle || true
           sed -i 's#gradle-[0-9.]*-all.zip#gradle-8.11.1-all.zip#' android/gradle/wrapper/gradle-wrapper.properties || true
       - name: Point Gradle at the Android SDK
@@ -159,6 +161,8 @@ workflows:
           if [ -n "$LATEST" ]; then NEXT=$((LATEST + 1)); else NEXT="$PROJECT_BUILD_NUMBER"; fi
           echo "versionCode -> $NEXT (latest Play: ${LATEST:-unknown})"
           sed -i "s/versionCode [0-9][0-9]*/versionCode $NEXT/" app/build.gradle
+          # android/ is not tracked in git, so the store version name is set here (keep in step with iOS).
+          sed -i 's/versionName "[0-9.]*"/versionName "1.1"/' app/build.gradle
       - name: Build signed release AAB
         script: |
           cd android
