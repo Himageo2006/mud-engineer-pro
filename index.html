@@ -60,7 +60,7 @@ select option,select optgroup{background:var(--panel);color:var(--text)}
 .selhit{position:absolute;inset:0;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sheet-ov{position:fixed;inset:0;z-index:60;background:rgba(3,7,12,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
 .sheet-ov.in{opacity:1}
-.sheet{width:100%;max-width:540px;background:var(--panel);border:1px solid var(--line2);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;max-height:78vh;transform:translateY(16px);transition:transform .2s cubic-bezier(.2,.9,.3,1);padding-bottom:env(safe-area-inset-bottom)}
+.sheet{width:100%;max-width:540px;background:var(--panel);border:1px solid var(--line2);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;max-height:78vh;transform:translateY(16px);transition:transform .2s cubic-bezier(.2,.9,.3,1);padding-bottom:var(--sab)}
 .sheet-ov.in .sheet{transform:none}
 .sheet-grab{width:38px;height:4px;border-radius:3px;background:var(--line2);margin:9px auto 3px;flex:none}
 .sheet-h{padding:7px 18px 11px;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.8px;color:var(--faint);border-bottom:1px solid var(--line);flex:none}
@@ -559,6 +559,246 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 }
 .mobtop{display:none}
 @media(max-width:900px){.mobtop{display:inline-flex}}
+/* ============ NATIVE SHELL (v5) — tab bar, app dialogs, toasts, transitions ============ */
+html{-webkit-text-size-adjust:100%}
+:root{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}
+.kb .tabbar{display:none}
+.nav-fwd .fade,.nav-back .fade,.nav-tab .fade{animation:none}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,.card,.hubcard,.navitem,.tab,.topbtn,.btn,.sheet-o{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.main{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.topbar{padding-top:calc(15px + var(--sat))}
+.side{padding-top:var(--sat)}
+/* touch devices: no sticky hover lift, a pressed state instead */
+@media(hover:none){
+  .card:hover{transform:none;box-shadow:0 10px 26px -12px color-mix(in srgb,var(--c) 45%,transparent),var(--shadow)}
+  .card:active,.hubcard:active,.btn:active,.topbtn:active,.tab:active,.morerow:active{transform:scale(.97);opacity:.88}
+}
+/* bottom tab bar (phones / tablets in portrait) */
+.tabbar{display:none}
+@media(max-width:900px){
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--sab))}
+  .tab{flex:1;min-width:0;border:0;background:transparent;color:var(--faint);font-family:var(--font);font-size:10.5px;font-weight:650;letter-spacing:.1px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 4px;border-radius:12px;cursor:pointer;transition:color .15s,transform .12s,opacity .12s}
+  .tab svg{width:23px;height:23px;transition:transform .2s cubic-bezier(.2,.9,.3,1.4)}
+  .tab.on{color:var(--accent)}
+  .tab.on svg{transform:translateY(-1px) scale(1.08)}
+  .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .wrap{padding-bottom:calc(96px + var(--sab))}
+  .mobtop{display:none!important}            /* the tab bar replaces the hamburger menu */
+  #btnHome{display:none!important}
+  .side-foot{padding-bottom:calc(12px + var(--sab))}
+  .topbar{padding-top:calc(11px + var(--sat));padding-bottom:11px}
+  .topbar .sub{display:none}
+}
+@media print{.tabbar,.toast,.dlg-ov,.tmpbar{display:none!important}}
+/* screen transitions */
+.nav-fwd{animation:navfwd .26s cubic-bezier(.2,.8,.2,1)}
+.nav-back{animation:navback .26s cubic-bezier(.2,.8,.2,1)}
+.nav-tab{animation:navtab .2s ease}
+@keyframes navfwd{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes navback{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes navtab{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.nav-fwd,.nav-back,.nav-tab,.fade{animation:none}}
+/* phone layout: tighter cards, full-width actions, 16px fields (stops iOS zooming on focus) */
+@media(hover:none){input:not([type=checkbox]):not([type=file]),textarea,select{font-size:16px!important}}
+@media(max-width:560px){
+  .wrap{padding-left:14px;padding-right:14px;padding-top:16px}
+  .hero{padding:22px 20px;border-radius:20px}.hero h3{font-size:23px}.hero p{font-size:14px}
+  .hero-stats{gap:8px;margin-top:18px}.stat{flex:1 1 40%;min-width:0;padding:10px 12px}.stat b{font-size:21px}
+  .doc{padding:20px 16px;border-radius:16px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{padding:14px}.card .ci{width:42px;height:42px;font-size:20px;margin-bottom:10px}.card h4{font-size:14px}.card p{font-size:12px}
+  .hubgrid{grid-template-columns:1fr;gap:11px}.hubcard{padding:16px 16px;gap:13px}
+  .locked{padding:20px 4px 12px}.locked h3{font-size:20px}
+  .pro-cta-box{padding:16px 14px}.pro-buy,.adbtn{width:100%;justify-content:center;min-height:50px}
+  .inputs,.results{padding:18px 16px}.calc-head{padding:16px}
+  .rep-top{flex-direction:column}.rep-top .btn{width:100%;justify-content:center;min-height:46px}
+  .sectlabel{margin:24px 2px 12px}
+}
+.pro-buy svg,.btn svg{width:17px;height:17px;flex:none}
+.pro-tag,.minipro{-webkit-text-fill-color:#2a1c00}
+.card.locked{text-align:left;padding:18px}
+@media(max-width:560px){.card.locked{padding:14px}}
+/* saved wells */
+.wellbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 16px;font-size:13px;color:var(--muted)}
+.wellbar b{color:var(--text)}
+.wellbar .sp{flex:1}
+.chartgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:13px;margin:6px 0 22px}
+.chart{--c:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 14px 8px;box-shadow:var(--shadow)}
+.chart .ch-t{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.chart .ch-v{font-size:21px;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums;letter-spacing:-.3px;text-transform:none}
+.chart .ch-v small{font-size:11px;font-weight:650;color:var(--faint);margin-left:3px}
+.chart .ch-d{font-size:11.5px;font-weight:650;margin-top:2px;color:var(--faint)}
+.chart svg{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}
+.chart .ax{font-size:9px;fill:var(--faint);font-family:var(--font)}
+.replist{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.reprow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s,transform .12s,opacity .12s}
+.reprow:last-child{border-bottom:0}
+.reprow:hover{background:var(--panel2)}
+.reprow .rd{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand);font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+.reprow .rm{flex:1;min-width:0}
+.reprow .rm b{display:block;font-size:14.5px}
+.reprow .rm span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reprow .rx{flex:none;border:0;background:transparent;color:var(--faint);width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer}
+.reprow .rx:hover{background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
+.empty{text-align:center;padding:34px 18px;color:var(--muted)}
+.empty .ei{width:62px;height:62px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.empty .ei svg{width:30px;height:30px}
+.empty h4{margin:0 0 6px;font-size:17px;color:var(--text)}
+@media print{.wellbar{display:none!important}}
+/* ===== second pass: phone report forms, search, icons ===== */
+.btn .bi,.backbtn .bi,.addbtn .bi{width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px}
+.rep-top h3 .bi{width:20px;height:20px;vertical-align:-3px;margin-inline-end:6px;color:var(--brand)}
+.hubsearch{position:relative;margin:0 0 14px}
+.hubsearch input{width:100%;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:14px;padding:13px 14px 13px 42px;font-family:var(--font);font-size:15px;outline:none}
+.hubsearch input:focus{border-color:var(--accent)}
+.hubsearch svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--faint);pointer-events:none}
+.hubnone{text-align:center;color:var(--faint);padding:26px 10px;font-size:14px}
+.stepbar,.stepnav{display:none}
+@media(max-width:900px){
+  /* the screen title already sits in the top bar */
+  .calc-head .cht h3,.rep-top h3,.hubhead h3,.hubhead .backbtn{display:none}
+  .calc-head{padding:14px 16px}.calc-head .cht p{margin:0;font-size:13px}
+  .hubhead p{margin-top:0}
+  .rep-top{margin-bottom:12px}.rep-top p{margin:0;font-size:13px;color:var(--muted)}
+  /* reports: one section at a time, with a step bar and Next / Back */
+  .rep.stepmode .stepbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:sticky;top:0;z-index:4}
+  .rep.stepmode .stepbar::-webkit-scrollbar{display:none}
+  .stepchip{flex:none;border:1px solid var(--line2);background:var(--panel);color:var(--muted);border-radius:999px;padding:8px 13px;font-family:var(--font);font-size:12.5px;font-weight:650;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+  .stepchip i{font-style:normal;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--panel3);color:var(--faint);font-size:10.5px;font-weight:800}
+  .stepchip.on{background:color-mix(in srgb,var(--accent) 16%,var(--panel));border-color:var(--accent);color:var(--text)}
+  .stepchip.on i{background:var(--accent);color:#001}
+  .rep.stepmode .rep-in>.rf-sec,.rep.stepmode .stepout{display:none}
+  .rep.stepmode .rep-in>.rf-sec.cur,.rep.stepmode .stepout.cur{display:block;animation:navtab .2s ease}
+  .rep.stepmode .rf-sec{padding:16px 14px;border-radius:16px}
+  .rep.stepmode .rf-h{font-size:13px;margin-bottom:14px;flex-wrap:wrap}
+  .rep.stepmode .rf-note{flex-basis:100%;text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted);font-size:12px}
+  .rep.stepmode .rf-row{gap:12px}
+  .rep.stepmode .rf{flex:1 1 calc(50% - 6px);min-width:132px}
+  .rep.stepmode .rf input,.rep.stepmode .rf select{min-height:44px}
+  .rep.stepmode .stepnav{display:flex;gap:10px;align-items:center;margin-top:14px}
+  .stepnav button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-family:var(--font);font-size:14.5px;font-weight:700;cursor:pointer}
+  .stepnav button.pri{background:var(--accent);border-color:var(--accent);color:#001}
+  .stepnav button[disabled]{opacity:.4}
+  .stepnav .sc{flex:none;font-size:12px;color:var(--faint);font-weight:650;min-width:54px;text-align:center}
+  /* a report screen is a plain page on a phone, not a card; app font for text, mono only for numbers */
+  .rep.stepmode{padding:0;border:0;background:transparent;box-shadow:none;font-family:var(--font)}
+  .rep.stepmode label,.rep.stepmode .rf-h,.rep.stepmode .rf-note,.rep.stepmode p,.rep.stepmode .wellbar,.rep.stepmode td::before{font-family:var(--font)}
+  .rep.stepmode .rf label{font-size:12.5px;font-weight:650;color:var(--muted)}
+  .rep.stepmode .stepbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  /* PDF + save actions belong to the last step (Preview) */
+  .rep.stepmode:not(.last) .rep-top,.rep.stepmode:not(.last) .wellbar{display:none}
+  .rep.stepmode.last .rep-top p{display:none}
+  .rep.stepmode.last .rep-top{margin:4px 0 10px}
+  .rep.stepmode.last .wellbar .btn{flex:1;justify-content:center;min-height:44px}
+  .rep.stepmode input[type=file]{font-family:var(--font);font-size:13px!important;color:var(--muted);max-width:100%}
+  .rep.stepmode input[type=file]::file-selector-button{font-family:var(--font);border:1px solid var(--line2);background:var(--panel3);color:var(--text);border-radius:10px;padding:9px 13px;margin-inline-end:10px;font-weight:650}
+  /* small tables become one card per row */
+  .rep.stepmode table.cards thead{display:none}
+  .rep.stepmode table.cards,.rep.stepmode table.cards tbody{display:block;width:100%}
+  .rep.stepmode table.cards tr{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;position:relative}
+  .rep.stepmode table.cards td{display:block;padding:0;min-width:0}
+  .rep.stepmode table.cards td::before{content:attr(data-label);display:block;font-size:11px;font-weight:650;color:var(--muted);margin-bottom:4px}
+  .rep.stepmode table.cards td:first-child{grid-column:1/-1;padding-inline-end:40px}
+  .rep.stepmode table.cards td.rx{position:absolute;top:8px;inset-inline-end:8px;width:auto}
+  .rep.stepmode table.cards td.rx::before{display:none}
+  .rep.stepmode table.cards .ri{min-height:42px;font-size:16px}
+  .rep.stepmode .rtbl-wrap{border:0;overflow:visible}
+  .rep.stepmode .rtbl-wrap.wide{border:1px solid var(--line);border-radius:12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .rep.stepmode .rtbl-wrap.wide table th:first-child,.rep.stepmode .rtbl-wrap.wide table td:first-child{position:sticky;inset-inline-start:0;background:var(--panel2);z-index:1}
+  .rep.stepmode .stepout .rtbl-wrap{border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+}
+/* ===== third pass ===== */
+/* pinned result while typing (phones) */
+.resbar{display:none}
+@media(max-width:900px){
+  .resbar{position:fixed;left:10px;right:10px;bottom:calc(74px + var(--sab));z-index:29;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--panel3) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line2));border-radius:16px;padding:9px 14px;box-shadow:var(--shadow-lg);transform:translateY(140%);opacity:0;transition:transform .22s cubic-bezier(.2,.9,.3,1),opacity .18s;pointer-events:none}
+  .resbar.in{transform:none;opacity:1;pointer-events:auto}
+  .kb .resbar{bottom:8px}
+  .resbar .rb-n{flex:1;min-width:0;font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .resbar .rb-v{flex:none;font-family:var(--font-h);font-size:20px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .resbar .rb-v small{font-size:11px;font-weight:650;color:var(--faint);margin-left:4px}
+}
+@media print{.resbar{display:none!important}}
+.resetbtn{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:10px;padding:7px 10px;font-family:var(--font);font-size:12px;font-weight:650;cursor:pointer}
+.resetbtn svg{width:14px;height:14px}
+/* reduced effects for slower phones (auto-detected, or chosen under More) */
+.lite *,.lite *::before,.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.lite body{background:var(--bg)}
+.lite .topbar,.lite .tabbar,.lite .resbar,.lite .stepbar{background:var(--panel)!important}
+.lite .hero{background:linear-gradient(135deg,var(--panel2),var(--panel));box-shadow:none}
+.lite .card,.lite .hubcard,.lite .calc,.lite .doc,.lite .chart,.lite .morelist,.lite .replist{box-shadow:none!important}
+.lite .nav-fwd,.lite .nav-back,.lite .nav-tab,.lite .fade{animation-duration:.14s}
+/* Mud School on a phone: one lesson per page, with progress */
+.lessonbar,.lessonnav{display:none}
+.progtag{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;font-weight:650;color:color-mix(in srgb,#fff 82%,var(--c))}
+.progtag i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;display:block}
+.progtag i b{display:block;height:100%;background:#fff;border-radius:3px}
+@media(max-width:900px){
+  .doc.lessonmode{padding:0;border:0;background:transparent;box-shadow:none}
+  .doc.lessonmode .rep-top,.doc.lessonmode .toc{display:none}
+  .doc.lessonmode .lessonbar{display:block;position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:4px 2px 12px;margin-bottom:4px}
+  .lessonbar .lb-t{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px}
+  .lessonbar .lb-t b{color:var(--text)}
+  .lessonbar .lb-p{height:6px;border-radius:4px;background:var(--panel3);overflow:hidden}
+  .lessonbar .lb-p i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--brand));border-radius:4px;transition:width .25s}
+  .doc.lessonmode .lpage{display:none}
+  .doc.lessonmode .lpage.cur{display:block;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 16px;animation:navtab .2s ease}
+  .doc.lessonmode .lesson{margin:0;padding:0}
+  .doc.lessonmode .lesson-h{margin:0 0 12px}
+  .doc.lessonmode .lessonnav{display:flex;gap:10px;margin-top:14px}
+  .lessonnav button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-family:var(--font);font-size:14.5px;font-weight:700;cursor:pointer}
+  .lessonnav button.pri{background:var(--accent);border-color:var(--accent);color:#001}
+  .lessonnav button[disabled]{opacity:.4}
+  .doc.lessonmode #quizwrap .btn{min-height:46px;font-size:14px;white-space:normal}
+}
+@media(max-width:900px){
+  .calc-head{flex-wrap:wrap;gap:10px 12px}
+  .calc-head .chi{width:40px;height:40px;font-size:20px;border-radius:11px}
+  .calc-head .cht{flex:1 1 calc(100% - 60px);min-width:0}
+  .calc-head .resetbtn{margin-inline-start:auto}
+  .calc-head .favbtn,.calc-head .resetbtn{min-height:36px}
+  .toast{bottom:calc(140px + var(--sab))}
+}
+[data-theme="light"] .chart .ch-v,[data-theme="light"] .resbar .rb-v{filter:brightness(.82) saturate(1.2)}
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--sab));transform:translate(-50%,14px);z-index:80;max-width:min(92vw,460px);background:var(--panel3);color:var(--text);border:1px solid var(--line2);border-radius:14px;padding:11px 16px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;transition:opacity .2s,transform .22s cubic-bezier(.2,.9,.3,1);pointer-events:none;text-align:center}
+.toast.in{opacity:1;transform:translate(-50%,0)}
+@media(min-width:901px){.toast{bottom:28px}}
+/* app dialog (replaces browser alert/confirm) */
+.dlg-ov{position:fixed;inset:0;z-index:70;background:rgba(3,7,12,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .18s}
+.dlg-ov.in{opacity:1}
+.dlg{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line2);border-radius:20px;box-shadow:var(--shadow-lg);padding:22px 20px 16px;transform:scale(.94);transition:transform .22s cubic-bezier(.2,.9,.3,1.2);text-align:center}
+.dlg-ov.in .dlg{transform:none}
+.dlg h4{margin:0 0 8px;font-size:17px;font-weight:750;font-family:var(--font-h);letter-spacing:-.2px}
+.dlg p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.55}
+.dlg-btns{display:flex;gap:10px}
+.dlg-btns button{flex:1;min-height:46px;border-radius:13px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-family:var(--font);font-size:14.5px;font-weight:700;cursor:pointer}
+.dlg-btns button.pri{background:var(--accent);border-color:var(--accent);color:#001}
+/* share button beside copy */
+.sharebtn{position:absolute;top:12px;right:50px;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 45%,transparent);color:var(--muted);border-radius:9px;cursor:pointer;padding:0;z-index:2}
+.sharebtn svg{width:15px;height:15px}
+@media print{.sharebtn{display:none!important}}
+/* "More" screen */
+.morelist{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:18px}
+.morerow{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font-family:var(--font);font-size:15px;font-weight:600;text-align:left;cursor:pointer;transition:transform .12s,opacity .12s,background .15s}
+.morerow:last-child{border-bottom:0}
+.morerow:hover{background:var(--panel2)}
+.morerow .mi{--c:var(--brand);flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 62%,#000))}
+.morerow .mi svg{width:19px;height:19px}
+.morerow .mt{flex:1;min-width:0}
+.morerow .mt small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:1px}
+.morerow .mv{color:var(--faint);font-size:13px;font-weight:600}
+.morerow .ma{color:var(--faint);flex:none}.morerow .ma svg{width:16px;height:16px}
+.morecap{font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:.8px;color:var(--faint);margin:6px 6px 9px}
+.morefoot{text-align:center;color:var(--faint);font-size:12px;margin-top:8px}
+/* timed (ad) unlock */
+.tmpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:13px;font-weight:600}
+.tmpbar b{color:var(--accent);font-variant-numeric:tabular-nums}
+.tmpbar .btn{margin-left:auto}
+.adbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:13px;padding:10px 18px;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer}
+.adbtn svg{width:18px;height:18px;color:var(--accent)}
+.adbtn[disabled]{opacity:.6}
+.adnote{color:var(--faint);font-size:12px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -571,14 +811,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       </div>
       <div>
         <h1>Mud Engineer <span>Pro</span></h1>
-        <small>Drilling Fluids Toolkit · <b style="color:var(--brand2)">v4.3</b></small>
+        <small>Drilling Fluids Toolkit · <b style="color:var(--brand2)">v1.2</b></small>
       </div>
     </div>
     <div class="search"><div class="sbox"><input id="search" placeholder="Search calculators, courses, manual…" autocomplete="off"/></div></div>
     <nav class="nav" id="nav"></nav>
     <div class="side-foot">
       <button class="btn sm" onclick="app.toggleTheme()" id="themeBtn">🌙 Theme</button>
-      <button class="btn sm" onclick="window.print()">🖨️ Print</button>
+      <button class="btn sm" onclick="app.go('more')">⚙️ More</button>
       <button class="btn sm" onclick="app.go('home')">🏠 Home</button>
     </div>
   </aside>
@@ -597,6 +837,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div class="wrap" id="view"></div>
   </main>
 </div>
+<div class="resbar" id="resbar" onclick="app.resbarGo()"><span class="rb-n" id="rbN"></span><span class="rb-v" id="rbV"></span></div>
+<input type="file" id="restoreFile" accept="application/json,.json" style="display:none" onchange="app.restoreData(this)"/>
+<!-- BOTTOM TAB BAR (phones) -->
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <button class="tab on" data-tab="home"    onclick="app.tab('home')"></button>
+  <button class="tab"    data-tab="calc"    onclick="app.tab('hub:calc')"></button>
+  <button class="tab"    data-tab="reports" onclick="app.tab('hub:reports')"></button>
+  <button class="tab"    data-tab="learn"   onclick="app.tab('hub:train')"></button>
+  <button class="tab"    data-tab="more"    onclick="app.tab('more')"></button>
+</nav>
 
 <script src="jspdf.umd.min.js"></script>
 <script src="jspdf.autotable.min.js"></script>
@@ -2694,8 +2944,170 @@ const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){r
 const FREE_CALCS = new Set(['phmw','convert','weightup','capacity','pump','bingham']);
 const FREE_COURSE_COUNT = 2;   // first N Mud School chapters are free; the rest are Pro
 const LOCK = '<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>';
+/* ============================================================
+   NATIVE SHELL (v5) — haptics, toasts, app dialogs, sharing, rewarded-ad unlock.
+   Everything degrades to a no-op / web equivalent outside the native apps.
+   ============================================================ */
+Object.assign(ICONS,{
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  share:'<path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  heart:'<path d="M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-2 4.6 4.6 0 0 1 9 2c-2 4.6-9 9-9 9z"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  unlock:'<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.5-2"/>',
+  save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3"/><rect x="8" y="13" width="8" height="5" rx="1"/>',
+  folder:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
+  pdf:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 16.5h6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>'
+});
+const NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform==='function' && window.Capacitor.isNativePlatform());
+const PLATFORM = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
+const plug = n => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[n]) || null;   // native plugins register here (no bundler)
+const APP_VERSION = '1.2';
+const STORE_URL = PLATFORM==='ios' ? 'https://apps.apple.com/app/id6819994685' : 'https://play.google.com/store/apps/details?id=com.mudengineer.pro';
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const ui = {
+  /* light haptic tick on taps that do something */
+  tap(kind){ try{ const H=plug('Haptics'); if(H){ H.impact({style: kind==='heavy'?'MEDIUM':'LIGHT'}).catch(()=>{}); } }catch(e){} },
+  _toastT:null,
+  toast(msg,ms){
+    let t=document.getElementById('toast'); if(!t){ t=document.createElement('div'); t.id='toast'; t.className='toast'; t.setAttribute('role','status'); document.body.appendChild(t); }
+    t.textContent=msg; requestAnimationFrame(()=>t.classList.add('in'));
+    clearTimeout(this._toastT); this._toastT=setTimeout(()=>t.classList.remove('in'), ms||2600);
+  },
+  _dlgClose:null,
+  /* app-styled replacement for alert()/confirm(); resolves true (primary) / false */
+  dialog(o){ return new Promise(res=>{
+    if(this._dlgClose) this._dlgClose(false);
+    const ov=document.createElement('div'); ov.className='dlg-ov';
+    ov.innerHTML=`<div class="dlg" role="alertdialog" aria-modal="true"><h4>${esc(o.title||'Mud Engineer Pro')}</h4><p>${esc(o.msg||'')}</p><div class="dlg-btns">${o.cancel?`<button data-v="0">${esc(o.cancel)}</button>`:''}<button class="pri" data-v="1">${esc(o.ok||'OK')}</button></div></div>`;
+    const close=v=>{ if(this._dlgClose!==close) return; this._dlgClose=null; ov.classList.remove('in'); setTimeout(()=>ov.remove(),190); res(!!v); };
+    this._dlgClose=close;
+    ov.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ ui.tap(); close(b.dataset.v==='1'); } else if(e.target===ov && !o.modal) close(false); });
+    document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('in'));
+  }); },
+  alert(msg,title){ return this.dialog({msg,title}); },
+  confirm(msg,title,ok,cancel){ return this.dialog({msg,title,ok:ok||'OK',cancel:cancel||'Cancel'}); },
+  /* text share: native share sheet → Web Share → clipboard */
+  async share(o){
+    try{
+      const S=plug('Share'); if(S){ await S.share({title:o.title||'Mud Engineer Pro', text:o.text||'', url:o.url, dialogTitle:o.title||'Share'}); return true; }
+      if(navigator.share){ await navigator.share({title:o.title, text:o.text, url:o.url}); return true; }
+      await navigator.clipboard.writeText([o.text,o.url].filter(Boolean).join('\n')); this.toast('Copied to clipboard'); return true;
+    }catch(e){ return false; }   // user dismissed the sheet
+  },
+  /* PDF export. A WebView cannot "download" a blob, so in the apps the PDF is written to the
+     cache folder and handed to the system share sheet (save to Files, WhatsApp, e-mail, print). */
+  async savePdf(doc,name){
+    const file=String(name||'report').replace(/[\\/:*?"<>|]+/g,'-').replace(/\.pdf$/i,'')+'.pdf';
+    try{
+      const F=plug('Filesystem'), S=plug('Share');
+      if(NATIVE && F && S){
+        const b64=doc.output('datauristring').split(',')[1];
+        const w=await F.writeFile({path:file, data:b64, directory:'CACHE'});
+        await S.share({title:file, files:[w.uri], dialogTitle:'Share or save PDF'});
+        return;
+      }
+      if(!NATIVE && navigator.canShare && /Android|iPhone|iPad/i.test(navigator.userAgent)){
+        const f=new File([doc.output('blob')], file, {type:'application/pdf'});
+        if(navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:file}); return; }
+      }
+    }catch(e){ if(e && /cancel|abort/i.test(String(e.message||e.name||e))) return; }
+    try{ doc.save(file); }catch(e){ this.alert('The PDF could not be saved on this device.'); }
+  },
+  openUrl(u){ try{ window.open(u,'_blank'); }catch(e){} }
+};
+
+/* ---- Rewarded ads (Unity LevelPlay: Unity Ads + Liftoff + Yandex bidding) --------------------
+   Free users may watch ONE rewarded ad to open ONE Pro feature for TMP_MS. Pro owners never
+   initialise the ad SDK. No banners, no interstitials. If no ad can be shown the feature STAYS
+   locked (unlike a game's goodwill grant) — otherwise airplane mode would be a free Pro unlock. */
+const LEVELPLAY = {
+  appKey:'29f885d45',  rewardedUnit:'tq97fzzjf4xmyqz9',       // Android — mep_rewarded
+  appKeyIos:'29f8896cd', rewardedUnitIos:'f2ytnvec5ju93qu6',  // iOS — mep_rewarded_ios
+  testing:false
+};
+const TMP_MS = 60*60*1000;        // an ad unlock lasts one hour …
+const BG_GRACE_MS = 60*1000;      // … and ends if the app is left for more than a minute
+const AD_RETRY_MS = [5e3,15e3,30e3,60e3,120e3];
+const AD_WAIT_MS = 10000;
+const Ads = {
+  plugin:null, ready:false, _started:false, _busy:false, _cb:null, _fail:null, _rewarded:false,
+  _loading:false, _retryT:null, _retryN:0, _initT:null, _initN:0, _initing:false,
+  key(){ return PLATFORM==='ios' ? LEVELPLAY.appKeyIos : LEVELPLAY.appKey; },
+  unit(){ return PLATFORM==='ios' ? LEVELPLAY.rewardedUnitIos : LEVELPLAY.rewardedUnit; },
+  _load(){
+    if(!this.plugin || !this.ready) return;
+    this._loading=true;
+    let p; try{ p=this.plugin.loadRewarded({adUnitId:this.unit()}); }catch(e){ p=Promise.reject(e); }
+    Promise.resolve(p).catch(e=>{ if(/Superseded/i.test(String(e&&e.message||e))) return; this._loading=false; this._retry(); });
+  },
+  _retry(){ if(this._retryT) return;
+    const ms=AD_RETRY_MS[Math.min(this._retryN,AD_RETRY_MS.length-1)]; this._retryN++;
+    this._retryT=setTimeout(()=>{ this._retryT=null; if(!this._loading && !document.hidden) this._load(); }, ms); },
+  async _init(){
+    if(this.ready || this._initing || !this.plugin) return;
+    this._initing=true;
+    try{ await this.plugin.initialize({appKey:this.key(), isTesting:LEVELPLAY.testing}); this.ready=true; this._initN=0; this._load(); }
+    catch(e){ console.warn('LevelPlay init failed',e); clearTimeout(this._initT);
+      const ms=AD_RETRY_MS[Math.min(this._initN,AD_RETRY_MS.length-1)]; this._initN++;
+      this._initT=setTimeout(()=>{ this._initT=null; if(!document.hidden) this._init(); }, ms); }
+    finally{ this._initing=false; }
+  },
+  /* Lazy: called the first time a free user meets a locked screen, never for Pro owners. */
+  async start(){
+    if(this._started || !NATIVE) return; this._started=true;
+    const L=plug('LevelPlayAds'); if(!L){ console.warn('LevelPlay plugin not found'); return; }
+    this.plugin=L;
+    try{ if(L.requestConsentInfo) await L.requestConsentInfo(); }catch(e){ console.warn('consent',e); }   // GDPR/CCPA decision before any load
+    try{
+      L.addListener('onRewardedAdLoaded',        ()=>{ this._loading=false; this._retryN=0; clearTimeout(this._retryT); this._retryT=null; });
+      L.addListener('onRewardedAdLoadFailed',    ()=>{ this._loading=false; this._retry(); });
+      L.addListener('onRewardedAdRewarded',      ()=>{ this._rewarded=true; const cb=this._cb; this._cb=null; this._fail=null; if(cb) cb(); });
+      L.addListener('onRewardedAdClosed',        ()=>{ this._busy=false; this._load();
+        // some networks report "closed" a beat before "rewarded" — give the reward a moment to land
+        setTimeout(()=>{ if(!this._rewarded && this._fail){ const f=this._fail; this._cb=null; this._fail=null; f('closed'); } }, 1500); });
+      L.addListener('onRewardedAdDisplayFailed', ()=>{ this._busy=false; const f=this._fail; this._cb=null; this._fail=null; if(f) f('error'); this._load(); });
+      document.addEventListener('visibilitychange', async ()=>{
+        if(document.hidden) return;
+        if(!this.ready){ this._initN=0; clearTimeout(this._initT); this._initT=null; this._init(); return; }
+        if(this._loading) return;
+        try{ const r=await L.isRewardedReady(); if(r && r.isReady) return; }catch(e){}
+        this._retryN=0; clearTimeout(this._retryT); this._retryT=null; this._load();
+      });
+    }catch(e){ console.warn('LevelPlay listeners failed',e); }
+    await this._init();
+  },
+  /* Show one rewarded ad. onReward only after a completed view; onFail('noad'|'closed'|'error') otherwise. */
+  async show(onReward,onFail){
+    if(!NATIVE){ ui.toast('Test mode — simulated ad'); setTimeout(()=>onReward&&onReward(),900); return; }   // web test hook (mep_forcegate)
+    if(this._busy) return;
+    this._busy=true;
+    try{
+      if(!this._started) this.start();
+      let ok=false;
+      for(let w=0; w<=AD_WAIT_MS; w+=500){
+        if(this.ready && this.plugin){ const r=await this.plugin.isRewardedReady(); if(r && r.isReady){ ok=true; break; } if(!this._loading) this._load(); }
+        await sleep(500);
+      }
+      if(!ok){ this._busy=false; onFail&&onFail('noad'); return; }
+      this._rewarded=false; this._cb=onReward||null; this._fail=onFail||null;
+      await this.plugin.showRewarded();
+    }catch(e){ console.warn('rewarded ad error',e); this._busy=false; this._cb=null; this._fail=null; onFail&&onFail('error'); }
+  }
+};
+
+/* English only. A small stub keeps the call sites simple: tf() just fills {x}-style placeholders. */
+const I18N = { lang:'en', on:false, pause:false, t:s=>s, tf(str,vars){ let o=String(str); for(const k in (vars||{})) o=o.split('{'+k+'}').join(vars[k]); return o; }, start(){} };
+
+const TAB_ROOTS = ['home','hub:calc','hub:reports','hub:train','more'];
 const app = {
-  cur:'home', vals:{},
+  cur:'home', vals: lsGet('mep_vals',{}),          // calculator inputs are remembered between sessions
+  prog: lsGet('mep_prog',{}),                       // Mud School progress per course
   fav: lsGet('mep_fav',[]),
   recent: lsGet('mep_recent',[]),
   report: lsGet('mep_report', {
@@ -2748,15 +3160,444 @@ const app = {
   pro: lsGet('mep_pro', false),
   init(){
     if(localStorage.getItem('mep_theme')==='light') document.documentElement.setAttribute('data-theme','light');
+    I18N.start();
+    this.fgCheck();                 // drop ad unlocks left over from a session that was closed for > 1 min
     this.buildNav();
-    this.go('home');
+    this.buildTabs();
+    this.go('home',true);
+    this.shellInit();
     document.getElementById('search').addEventListener('input',e=>this.filter(e.target.value.toLowerCase()));
     // keyboard shortcuts: "/" focus search, Esc → home / clear
     document.addEventListener('keydown',e=>{
       const s=document.getElementById('search'); const typing=document.activeElement===s;
-      if(e.key==='/'&&!typing){ e.preventDefault(); s.focus(); }
-      else if(e.key==='Escape'){ if(typing){ s.value='';this.filter('');s.blur(); } else this.go('home'); }
+      const inField=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+      if(e.key==='/'&&!inField){ e.preventDefault(); s.focus(); }
+      else if(e.key==='Escape'){ if(document.querySelector('.sheet-ov,.dlg-ov')) return;   // the open sheet/dialog handles it
+        if(typing){ s.value='';this.filter('');s.blur(); } else this.go('home'); }
+      else if(e.key==='Enter' && e.target && e.target.tagName==='INPUT' && e.target.closest('#view')){   // keypad "Next" → next field
+        const all=[...document.querySelectorAll('#view input:not([type=file]):not([type=checkbox]):not([disabled])')].filter(x=>x.offsetParent!==null);
+        const i=all.indexOf(e.target); e.preventDefault();
+        if(i>=0 && i<all.length-1) all[i+1].focus(); else e.target.blur();
+      }
     });
+  },
+  /* ---------- native shell: tabs, back button, keypads, status bar ---------- */
+  buildTabs(){
+    const T={home:['home','Home'],calc:['calc','Calculators'],reports:['report','Reports'],learn:['cap','Learn'],more:['more','More']};
+    document.querySelectorAll('#tabbar .tab').forEach(b=>{ const t=T[b.dataset.tab]; b.innerHTML=svgi(t[0])+'<span>'+t[1]+'</span>'; });
+  },
+  tabOf(route){
+    if(route==='home') return 'home';
+    if(route==='hub:calc'||route.startsWith('calc:')) return 'calc';
+    if(route==='hub:reports'||route.startsWith('report:')||route.startsWith('well:')) return 'reports';
+    if(route==='hub:train'||route.startsWith('train:')) return 'learn';
+    return 'more';
+  },
+  tab(route){ ui.tap(); if(this.cur===route){ document.getElementById('main').scrollTo({top:0,behavior:'smooth'}); return; } this.go(route,false,'tab'); },
+  /* hardware / gesture Back: close whatever is on top first, then walk the screen stack, then leave the app */
+  hwBack(){
+    if(ui._dlgClose){ ui._dlgClose(false); return; }
+    if(document.querySelector('.sheet-ov')){ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); return; }
+    const side=document.getElementById('side'); if(side.classList.contains('open')){ side.classList.remove('open'); return; }
+    if(this.cur!=='home'){ this.back(); return; }
+    const A=plug('App'); if(A){ (A.minimizeApp||A.exitApp).call(A); }
+  },
+  shellInit(){
+    // Android back button / gesture
+    const A=plug('App');
+    if(A && A.addListener){
+      A.addListener('backButton',()=>this.hwBack());
+      A.addListener('appStateChange',s=>{ if(s && s.isActive) this.fgCheck(); else this.bgMark(); });
+    } else if(!NATIVE){
+      // web / PWA: mirror the screen stack in browser history so the browser Back button works
+      try{ history.replaceState({mep:1},''); }catch(e){}
+      window.addEventListener('popstate',()=>{ this._pop=true; if(this.cur!=='home') this.back(); this._pop=false; });
+    }
+    // iOS-style swipe from the left edge → back
+    if(PLATFORM!=='android'){
+      let sx=null, sy=0;
+      document.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=(t.clientX<22 && e.touches.length===1)?t.clientX:null; sy=t.clientY; },{passive:true});
+      document.addEventListener('touchend',e=>{ if(sx===null) return; const t=e.changedTouches[0]; const dx=t.clientX-sx, dy=Math.abs(t.clientY-sy); sx=null;
+        if(dx>70 && dy<60 && this.cur!=='home' && !document.querySelector('.sheet-ov,.dlg-ov')){ ui.tap(); this.back(); } },{passive:true});
+    }
+    // leaving / returning to the app (ad-unlock grace period)
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden) this.bgMark(); else this.fgCheck(); });
+    document.addEventListener('pause',()=>this.bgMark()); document.addEventListener('resume',()=>this.fgCheck());
+    // numeric keypads: every number field gets the decimal pad, a "Next" key and select-on-focus
+    const TEXT_IDS=new Set(['h_well','h_rig','h_eng','h_date']);
+    const numify=el=>{
+      if(el.dataset.kp) return; el.dataset.kp='1';
+      if(el.type==='file'||el.type==='checkbox'||el.id==='search'||el.closest('.sheet-sr')) return;
+      el.setAttribute('enterkeyhint','next'); el.setAttribute('autocomplete','off'); el.setAttribute('autocorrect','off');
+      let num = el.type==='number' || el.classList.contains('n');
+      if(!num && el.id){
+        if(el.id.startsWith('h_')) num=!TEXT_IDS.has(el.id);
+        else if(el.id.startsWith('d_')) num=/dmrCompute/.test(el.getAttribute('oninput')||'') && !el.placeholder;   // header text fields use dmrSet
+      }
+      if(num && el.id!=='convVal'){ el.setAttribute('inputmode','decimal'); el.addEventListener('focus',()=>setTimeout(()=>{ try{ el.select(); }catch(e){} },0)); }
+    };
+    const scan=r=>{ if(r.nodeType!==1) return; if(r.tagName==='INPUT') numify(r); r.querySelectorAll&&r.querySelectorAll('input').forEach(numify); };
+    // action buttons: drawn icons instead of emoji
+    const EMO={'📄':'pdf','🖨':'pdf','💾':'save','📂':'folder','🖥':'layers','📋':'report','📑':'layers','✔':'check','🌙':'moon','🏠':'home','＋':'plus','⚙':'more'};
+    const EMO_RE=/^\s*(📄|🖨|💾|📂|🖥|📋|📑|✔|🌙|🏠|＋|⚙)\uFE0F?\s*/u;
+    const polishEl=el=>{ if(el.dataset.pol) return; const t=[...el.childNodes].find(x=>x.nodeType===3 && x.nodeValue.trim()); if(!t) return;
+      const m=t.nodeValue.match(EMO_RE); if(!m) return; el.dataset.pol='1';
+      t.nodeValue=' '+t.nodeValue.slice(m[0].length); const tmp=document.createElement('span'); tmp.innerHTML=svgi(EMO[m[1]]); const sv=tmp.firstChild; sv.classList.add('bi'); el.insertBefore(sv,t); };
+    const polish=r=>{ if(r.nodeType!==1) return; if(r.matches && r.matches('.btn,.rep-top h3')) polishEl(r); r.querySelectorAll && r.querySelectorAll('.btn,.rep-top h3').forEach(polishEl); };
+    scan(document.body); polish(document.body);
+    new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(x=>{ scan(x); polish(x); }); }).observe(document.body,{childList:true,subtree:true});
+    // hide the tab bar while the on-screen keyboard is up (it would sit on top of the keys' space)
+    const touch=matchMedia('(hover:none)').matches;
+    document.addEventListener('focusin',e=>{ if(touch && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type!=='file' && e.target.type!=='checkbox') document.body.classList.add('kb'); });
+    document.addEventListener('focusout',()=>setTimeout(()=>{ if(!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')) document.body.classList.remove('kb'); },60));
+    // haptic tick on primary actions
+    document.addEventListener('click',e=>{ if(e.target.closest('.card,.hubcard,.btn,.topbtn,.navitem,.favbtn,.copybtn,.sharebtn,.morerow,.adbtn,.sheet-o,.backbtn')) ui.tap(); },true);
+    // pinned calculator result follows scrolling and the keyboard
+    const rbs=()=>this.resbarSync();
+    document.getElementById('main').addEventListener('scroll',rbs,{passive:true});
+    if(window.visualViewport){ visualViewport.addEventListener('resize',rbs); visualViewport.addEventListener('scroll',rbs); }
+    document.addEventListener('focusin',()=>setTimeout(rbs,320)); document.addEventListener('focusout',()=>setTimeout(rbs,120));
+    // report helpers: date picker on "Date" fields, suggestion lists on a few free-text fields
+    const LISTS={ 'Activity':['Drilling','Tripping in','Tripping out','Circulating','Reaming','Wiper trip','Running casing','Cementing','Waiting on cement','Logging','Coring','Well control','Fishing','Rig repair','Rig move','Displacing','Completion'],
+      'Mud type':['Spud Mud','Gel Polymer','KCl Polymer','KCl / NaCl Polymer','Salt Saturated Polymer','Lignosulfonate','Gyp Mud','Lime Mud','OBM 70/30','OBM 80/20','OBM 90/10','SBM','Brine','Water'],
+      'Losses type':['None','Seepage','Partial','Severe','Total'],
+      'Well type':['Vertical','Deviated','Horizontal','Exploration','Development','Workover','Sidetrack'] };
+    const fieldify=el=>{ if(el.dataset.fy || el.tagName!=='INPUT') return; const box=el.closest('.rf'); const lab=box&&box.querySelector('label'); if(!lab) return; el.dataset.fy='1';
+      const name=lab.textContent.trim();
+      if(name==='Date' && (!el.value || /^\d{4}-\d{2}-\d{2}$/.test(el.value))){ try{ el.type='date'; el.placeholder=''; }catch(e){} }
+      else if(LISTS[name]){ const id='dl_'+name.replace(/\W/g,''); if(!document.getElementById(id)){ const dl=document.createElement('datalist'); dl.id=id; dl.innerHTML=LISTS[name].map(o=>'<option value="'+o+'">').join(''); document.body.appendChild(dl); } el.setAttribute('list',id); } };
+    const fscan=r=>{ if(r.nodeType!==1) return; if(r.tagName==='INPUT') fieldify(r); r.querySelectorAll&&r.querySelectorAll('.rf input').forEach(fieldify); };
+    fscan(document.body); new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(fscan); }).observe(document.body,{childList:true,subtree:true});
+    this.fxApply();
+    // ad-unlock countdown / expiry
+    setInterval(()=>this.tmpTick(),1000);
+    this.syncBars();
+    const sp=plug('SplashScreen'); if(sp) setTimeout(()=>sp.hide({fadeOutDuration:250}).catch(()=>{}),150);
+  },
+  syncBars(){ // status bar text colour follows the theme
+    const sb=plug('StatusBar'); if(!sb) return;
+    const light=document.documentElement.getAttribute('data-theme')==='light';
+    try{ sb.setStyle({style: light?'LIGHT':'DARK'}).catch(()=>{}); if(PLATFORM==='android' && sb.setBackgroundColor) sb.setBackgroundColor({color: light?'#eef2f7':'#0a1122'}).catch(()=>{}); }catch(e){}
+  },
+  /* ---------- timed unlocks (one rewarded ad → one feature for an hour) ---------- */
+  tmp: lsGet('mep_tmp',{}), _grantAt:0,
+  wells: lsGet('mep_wells',[]),
+  tmpSave(){ try{ localStorage.setItem('mep_tmp',JSON.stringify(this.tmp)); }catch(e){} },
+  tmpLeft(key){ const e=this.tmp[key]; if(!e) return 0; const l=e-Date.now();
+    if(l<=0 || l>TMP_MS+5000){ delete this.tmp[key]; this.tmpSave(); return 0; }   // expired, or the clock was moved
+    return l; },
+  routeKey(route){ route=route||this.cur;
+    if(route==='report:wells'||route.startsWith('well:')) return 'report:dmr';   // saved wells belong to the Daily Mud Report
+    if(route.startsWith('calc:')) return route;
+    if(route.startsWith('train:')) return 'course:'+route.slice(6);
+    if(route.startsWith('report:')) return route;
+    return ''; },
+  bgMark(){ try{ if(!localStorage.getItem('mep_bg')) localStorage.setItem('mep_bg',String(Date.now())); }catch(e){} },
+  fgCheck(){
+    let t=0; try{ t=+localStorage.getItem('mep_bg')||0; localStorage.removeItem('mep_bg'); }catch(e){}
+    if(!t || !Object.keys(this.tmp).length) return;
+    const from=Math.max(t,this._grantAt||0);         // time spent watching the ad itself does not count
+    if(Date.now()-from > BG_GRACE_MS) this.tmpRelock('Pro features locked again after leaving the app.');
+  },
+  tmpRelock(msg){
+    this.tmp={}; this.tmpSave();
+    if(!document.getElementById('nav').children.length) return;   // called before first render (cold start)
+    this.buildNav(); this.go(this.cur,true,'tab'); if(msg) ui.toast(msg,3600);
+  },
+  tmpTick(){
+    const key=this.routeKey(); if(!key || !this.tmp[key]) return;
+    const left=this.tmpLeft(key);
+    if(left<=0){ this.buildNav(); this.go(this.cur,true,'tab'); ui.toast('Time is up — this feature is locked again.',3600); return; }
+    const el=document.getElementById('tmpleft'); if(el){ const s=Math.ceil(left/1000); el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  },
+  adUnlock(key){
+    const b=document.getElementById('adbtn'); if(b){ if(b.disabled) return; b.disabled=true; b.lastChild.textContent=' Loading ad…'; }
+    const reset=()=>{ const x=document.getElementById('adbtn'); if(x){ x.disabled=false; x.lastChild.textContent=' Watch an ad — unlock for 1 hour'; } };
+    Ads.show(()=>{
+      this.tmp[key]=Date.now()+TMP_MS; this._grantAt=Date.now(); this.tmpSave();
+      ui.tap('heavy'); this.buildNav(); this.go(this.cur,true,'tab'); ui.toast('Unlocked for 1 hour');
+    }, why=>{ reset();
+      ui.toast(why==='closed' ? 'Watch the whole ad to unlock.' : 'No ad is available right now. Please try again in a moment.',3600); });
+  },
+  /* ---------- rating prompt + app sharing ---------- */
+  rateMaybe(){ try{
+      if(!NATIVE || lsGet('mep_rated',false)) return;
+      const first=lsGet('mep_first',0)||Date.now(); if(!lsGet('mep_first',0)) localStorage.setItem('mep_first',JSON.stringify(first));
+      const uses=lsGet('mep_uses',0)+1; localStorage.setItem('mep_uses',JSON.stringify(uses));
+      if(uses>=10 && Date.now()-first > 2*864e5){ const R=plug('InAppReview'); if(R){ localStorage.setItem('mep_rated','true'); setTimeout(()=>R.requestReview().catch(()=>{}),1600); } }
+    }catch(e){} },
+  rateApp(){ ui.openUrl(PLATFORM==='ios' ? STORE_URL+'?action=write-review' : STORE_URL); },
+  shareApp(){ ui.share({title:'Mud Engineer Pro', text:'Mud Engineer Pro — drilling-fluid calculators, daily mud report and training that work offline at the rig site.', url:STORE_URL}); },
+  shareResult(btn){ try{
+      const c=this.findCalc(this.cur.slice(5)); const box=document.getElementById('results');
+      const rm=box.querySelector('.result-main'); let t=(c?c.name:'Result')+'\n';
+      if(rm) t+=rm.querySelector('.rn').textContent.trim()+': '+rm.querySelector('.rv').textContent.trim().replace(/\s+/g,' ')+'\n';
+      box.querySelectorAll('.result-row').forEach(r=>{ t+=r.querySelector('.k').textContent.trim()+': '+r.querySelector('.v').textContent.trim()+'\n'; });
+      ui.share({title:c?c.name:'Result', text:t+'— Mud Engineer Pro'});
+    }catch(e){} },
+  /* ---------- visual effects: full on capable phones, reduced on slow ones ---------- */
+  fxMode(){ const v=lsGet('mep_fx','auto'); return (v==='full'||v==='lite') ? v : 'auto'; },
+  fxSlow(){ const m=navigator.deviceMemory, c=navigator.hardwareConcurrency; return (m && m<=3) || (c && c<=4) || matchMedia('(prefers-reduced-motion:reduce)').matches; },
+  fxApply(){ const m=this.fxMode(); document.documentElement.classList.toggle('lite', m==='lite' || (m==='auto' && this.fxSlow())); },
+  fxCycle(){ const order=['auto','full','lite']; const nx=order[(order.indexOf(this.fxMode())+1)%3]; localStorage.setItem('mep_fx',JSON.stringify(nx)); this.fxApply(); this.renderMore(document.getElementById('view')); },
+  /* ---------- backup / restore of everything the user has entered ---------- */
+  async backupData(){
+    const strip=o=>Object.assign({},o,{logo:'',logoW:0,logoH:0});
+    const data={app:'MudEngineerPro',format:1,saved:new Date().toISOString(),wells:this.wells,dmr:strip(this.dmr),report:this.report,prop:strip(this.prop),fav:this.fav,prog:this.prog,vals:this.vals};
+    const t=new Date(); const name='MudEngineerPro-backup-'+t.getFullYear()+String(t.getMonth()+1).padStart(2,'0')+String(t.getDate()).padStart(2,'0')+'.json'; const text=JSON.stringify(data);
+    try{
+      const F=plug('Filesystem'), S=plug('Share');
+      if(NATIVE && F && S){ const w=await F.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'}); await S.share({title:name,files:[w.uri],dialogTitle:'Save your backup'}); return; }
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+      ui.toast('Backup file saved');
+    }catch(e){ if(!/cancel|abort/i.test(String(e&&(e.message||e.name)||e))) ui.alert('The backup could not be saved. Please try again.','Backup'); }
+  },
+  restorePick(){ const f=document.getElementById('restoreFile'); f.value=''; f.click(); },
+  restoreData(input){
+    const file=input.files && input.files[0]; if(!file) return;
+    const rd=new FileReader();
+    rd.onerror=()=>ui.alert('That file could not be read.','Restore');
+    rd.onload=async()=>{
+      let d; try{ d=JSON.parse(rd.result); }catch(e){ d=null; }
+      if(!d || d.app!=='MudEngineerPro' || !Array.isArray(d.wells)){ ui.alert('This is not a Mud Engineer Pro backup file.','Restore'); return; }
+      const nRep=d.wells.reduce((a,w)=>a+((w.reports||[]).length),0);
+      if(!await ui.confirm('Add '+d.wells.length+' well(s) and '+nRep+' report(s) from this backup? Reports with the same number and date are replaced; nothing else is deleted.','Restore from backup','Restore','Cancel')) return;
+      d.wells.forEach(w=>{ if(!w || !w.name) return; let mine=this.wellFind(w.name);
+        if(!mine){ mine={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:String(w.name),rig:w.rig||'',reports:[]}; this.wells.push(mine); }
+        (w.reports||[]).forEach(r=>{ if(!r || !r.d) return; const i=mine.reports.findIndex(x=>x.key===r.key && r.key!=='|'); const rec=Object.assign({},r,{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}); if(i>=0){ rec.id=mine.reports[i].id; mine.reports[i]=rec; } else mine.reports.push(rec); }); });
+      if(Array.isArray(d.fav)) d.fav.forEach(x=>{ if(typeof x==='string' && !this.fav.includes(x) && this.findCalc(x)) this.fav.push(x); });
+      if(d.prog && typeof d.prog==='object') for(const k in d.prog){ const a=this.prog[k]||{}, b=d.prog[k]||{}; this.prog[k]={max:Math.max(a.max||0,b.max||0),at:a.at||b.at||0,quiz:a.quiz||b.quiz}; }
+      if(d.vals && typeof d.vals==='object') this.vals=Object.assign({},d.vals,this.vals);
+      if(!this.wellsSave()) return;
+      try{ localStorage.setItem('mep_fav',JSON.stringify(this.fav)); localStorage.setItem('mep_prog',JSON.stringify(this.prog)); localStorage.setItem('mep_vals',JSON.stringify(this.vals)); }catch(e){}
+      ui.toast('Backup restored'); this.go('report:wells');
+    };
+    rd.readAsText(file);
+  },
+  /* ---------- Mud School: lesson pages + progress ---------- */
+  progSave(){ try{ localStorage.setItem('mep_prog',JSON.stringify(this.prog)); }catch(e){} },
+  progTag(t){ const n=t.modules.length; const p=this.prog[t.id]; const done=p?Math.min(n,p.max||0):0;
+    return `<span class="tag">${n} lessons</span>`+(done?`<div class="progtag"><i><b style="width:${Math.round(100*done/n)}%"></b></i>${done>=n?(p.quiz?('Done · quiz '+p.quiz.c+'/'+p.quiz.t):'Done'):(done+' / '+n)}</div>`:''); },
+  lessonify(t){
+    const doc=document.querySelector('#view .doc'); if(!doc || doc.dataset.lessons) return;
+    const pages=[...doc.querySelectorAll('section.lesson')]; if(!pages.length) return;
+    doc.dataset.lessons='1'; doc.classList.add('lessonmode');
+    const qh=doc.querySelector('#quiz'), qw=doc.querySelector('#quizwrap');
+    if(qh && qw){ const q=document.createElement('section'); q.className='quizpage'; qh.before(q); q.appendChild(qh); q.appendChild(qw); pages.push(q); }
+    pages.forEach(p=>p.classList.add('lpage'));
+    const P=this.prog[t.id]=this.prog[t.id]||{at:0,max:0}; let cur=Math.min(P.at||0,pages.length-1);
+    const bar=document.createElement('div'); bar.className='lessonbar'; bar.innerHTML='<div class="lb-t"><b></b><span></span></div><div class="lb-p"><i></i></div>';
+    const nav=document.createElement('div'); nav.className='lessonnav'; nav.innerHTML='<button type="button" data-d="-1">Back</button><button type="button" class="pri" data-d="1">Next</button>';
+    doc.insertBefore(bar,doc.firstChild); doc.appendChild(nav);
+    const show=(i,scroll)=>{ cur=Math.max(0,Math.min(pages.length-1,i)); pages.forEach((p,j)=>p.classList.toggle('cur',j===cur));
+      const isQuiz=pages[cur].classList.contains('quizpage'); const nL=t.modules.length;
+      bar.querySelector('b').textContent=isQuiz ? 'Knowledge check' : 'Lesson '+(cur+1)+' of '+nL;
+      bar.querySelector('span').textContent=Math.round(100*Math.min(cur+1,nL)/nL)+'%';
+      bar.querySelector('i').style.width=(100*(cur+1)/pages.length)+'%';
+      nav.querySelector('[data-d="-1"]').disabled=cur===0;
+      const nx=nav.querySelector('[data-d="1"]'); nx.disabled=cur===pages.length-1; nx.textContent = (cur===nL-1 && pages.length>nL) ? 'Take the quiz' : 'Next';
+      P.at=cur; P.max=Math.max(P.max||0, Math.min(cur+1,nL)); this.progSave();
+      if(scroll) document.getElementById('main').scrollTo({top:0}); };
+    nav.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b && !b.disabled){ ui.tap(); show(cur+(+b.dataset.d),true); } });
+    show(cur,false);
+  },
+  /* ---------- reports on a phone: one section per step ---------- */
+  stepify(){
+    const rep=document.querySelector('#view .rep'); if(!rep || rep.dataset.steps) return;
+    const secs=[...rep.querySelectorAll('.rep-in>.rf-sec')]; const out=rep.querySelector('#dmrout,#hydout,#propout'); if(!secs.length) return;
+    rep.dataset.steps='1'; rep.classList.add('stepmode');
+    if(out) out.classList.add('stepout');
+    const steps=[...secs]; if(out) steps.push(out);
+    const title=el=>{ if(el===out) return 'Preview'; const h=el.querySelector('.rf-h'); const t=h?[...h.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim()):null; return t?t.nodeValue.trim():'Section'; };
+    const key=this.cur; this._step=this._step||{}; let cur=Math.min(this._step[key]||0, steps.length-1);
+    const bar=document.createElement('div'); bar.className='stepbar';
+    bar.innerHTML=steps.map((el,i)=>`<button type="button" class="stepchip" data-i="${i}"><i>${i+1}</i><span>${esc(title(el))}</span></button>`).join('');
+    const nav=document.createElement('div'); nav.className='stepnav';
+    nav.innerHTML=`<button type="button" data-d="-1">Back</button><span class="sc"></span><button type="button" class="pri" data-d="1">Next</button>`;
+    const top=rep.querySelector('.rep-top'); (top?top:rep.firstChild).after(bar); rep.appendChild(nav);
+    const show=(i,scroll)=>{ cur=Math.max(0,Math.min(steps.length-1,i)); this._step[key]=cur;
+      steps.forEach((el,j)=>el.classList.toggle('cur',j===cur)); rep.classList.toggle('last',cur===steps.length-1);
+      bar.querySelectorAll('.stepchip').forEach((b,j)=>b.classList.toggle('on',j===cur));
+      const on=bar.querySelector('.stepchip.on'); if(on && on.scrollIntoView) on.scrollIntoView({inline:'center',block:'nearest'});
+      nav.querySelector('[data-d="-1"]').disabled=cur===0;
+      const nx=nav.querySelector('[data-d="1"]'); nx.disabled=cur===steps.length-1;
+      nx.firstChild.nodeValue = I18N.tf(cur===steps.length-2 && out ? 'Preview' : 'Next');
+      nav.querySelector('.sc').textContent=(cur+1)+' / '+steps.length;
+      if(scroll) document.getElementById('main').scrollTo({top:0}); };
+    bar.addEventListener('click',e=>{ const b=e.target.closest('.stepchip'); if(b){ ui.tap(); show(+b.dataset.i,true); } });
+    nav.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b && !b.disabled){ ui.tap(); show(cur+(+b.dataset.d),true); } });
+    // tables: small ones become a card per row, wide ones scroll sideways with a fixed first column
+    rep.querySelectorAll('.rep-in table.rtbl').forEach(t=>{ const ths=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());
+      if(t.classList.contains('dmrchk') || ths.length>8){ const w=t.closest('.rtbl-wrap'); if(w) w.classList.add('wide'); return; }
+      t.classList.add('cards'); t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{ if(ths[i]) td.setAttribute('data-label',I18N.t(ths[i])); if(!ths[i] && td.querySelector('button')) td.classList.add('rx'); })); });
+    show(cur,false);
+  },
+  /* Hydraulics report as a PDF (Print does nothing inside a phone app) */
+  hydPdf(){
+    const JP=window.jspdf; if(!JP||!JP.jsPDF){ ui.alert('The PDF tool did not load. Close the app completely, open it again and retry.','PDF'); return; }
+    const safe=t=>String(t).replace(/Δ/g,'d').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[→↔]/g,'-').replace(/θ/g,'R').replace(/[^\x00-\xFF]/g,'');
+    const wasAr=I18N.lang==='ar'; I18N.pause=true; if(wasAr) this.hydCompute();        // the PDF is always written in English
+    try{
+      const doc=new JP.jsPDF({orientation:'portrait',unit:'mm',format:'a4'}); const r=this.report; let y=16;
+      doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(15,27,44); doc.text('Hydraulics Report',14,y); y+=6;
+      doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(90);
+      doc.text(safe(['Well: '+(r.well||'-'),'Rig: '+(r.rig||'-'),'Engineer: '+(r.eng||'-'),'Date: '+(r.date||'-')].join('     ')),14,y); y+=3;
+      const out=document.getElementById('hydout'); const head={fillColor:[20,29,53],textColor:255,fontSize:8};
+      const k=[...out.querySelectorAll('.rk')].map(e=>{ const v=e.querySelector('.rk-v'); const u=v.querySelector('small'); return [safe(e.querySelector('.rk-l').textContent.trim()), safe(((v.firstChild&&v.firstChild.nodeValue)||'').trim()+' '+(u?u.textContent.trim():''))]; });
+      if(k.length){ doc.autoTable({startY:y+2, head:[['Key result','Value']], body:k, styles:{fontSize:9,cellPadding:1.6}, headStyles:head, margin:{left:14,right:14}, columnStyles:{1:{halign:'right'}}}); y=doc.lastAutoTable.finalY; }
+      out.querySelectorAll('h4.rep-h').forEach(h=>{ const nx=h.nextElementSibling; const t=nx && (nx.matches('table')?nx:nx.querySelector('table')); if(!t) return;
+        if(y>250){ doc.addPage(); y=12; }
+        doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(15,27,44); doc.text(safe(h.textContent.trim()),14,y+8);
+        doc.autoTable({html:t, startY:y+10, styles:{fontSize:8,cellPadding:1.4}, headStyles:head, margin:{left:14,right:14}, didParseCell:d=>{ d.cell.text=d.cell.text.map(safe); }}); y=doc.lastAutoTable.finalY; });
+      const pages=doc.getNumberOfPages(); for(let i=1;i<=pages;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(130); doc.text('Generated by Mud Engineer Pro',14,290); doc.text(i+' / '+pages,196,290,{align:'right'}); }
+      ui.savePdf(doc,'Hydraulics-'+(String(r.well||'report').replace(/\s+/g,'_')));
+    }catch(e){ console.warn(e); ui.alert('The report could not be made into a PDF. Check the inputs and try again.','PDF'); }
+    finally{ I18N.pause=false; if(wasAr) this.hydCompute(); }
+  },
+  /* live search on the Calculators tab */
+  hubSearch(q){
+    q=String(q||'').trim().toLowerCase(); let any=false;
+    document.querySelectorAll('#view .grid').forEach(g=>{ let vis=0;
+      g.querySelectorAll('.card').forEach(c=>{ const hit=!q || c.textContent.toLowerCase().includes(q) || (c.dataset.en||'').includes(q); c.style.display=hit?'':'none'; if(hit) vis++; });
+      g.style.display=vis?'':'none'; const lab=g.previousElementSibling; if(lab && lab.classList.contains('sectlabel')) lab.style.display=vis?'':'none'; if(vis) any=true; });
+    const ch=document.querySelector('#view .chips'); if(ch) ch.style.display=q?'none':'';
+    const none=document.getElementById('hubnone'); if(none) none.style.display=any?'none':'';
+  },
+  /* ---------- saved wells: every daily report kept per well, with trends ---------- */
+  wellsSave(){ try{ localStorage.setItem('mep_wells',JSON.stringify(this.wells)); return true; }
+    catch(e){ ui.alert('This phone has no room left to save more reports. Delete some old reports and try again.','Storage full'); return false; } },
+  wellFind(name){ const k=String(name||'').trim().toLowerCase(); return k ? this.wells.find(w=>w.name.trim().toLowerCase()===k) : null; },
+  wellBar(){
+    const w=this.wellFind(this.dmr.well);
+    const info = w ? `Well <b>${esc(w.name)}</b> · ${w.reports.length} saved report${w.reports.length===1?'':'s'}` : 'Keep this report in the well’s history to see trends.';
+    return `<div class="wellbar" id="wellbar"><span>${info}</span><span class="sp"></span><button class="btn" onclick="app.wellSaveCurrent()">💾 Save to well</button><button class="btn" onclick="app.go('report:wells')">📂 Saved wells</button></div>`;
+  },
+  wellSaveCurrent(){
+    if(document.getElementById('d_md')) this.dmrCompute();          // pull the latest typed values
+    const d=this.dmr, name=String(d.well||'').trim();
+    if(!name){ ui.alert('Type the well name in the report header first — reports are filed under their well.','Save to well'); return; }
+    let w=this.wellFind(name);
+    if(!w){ w={id:'w'+Date.now().toString(36), name, rig:d.rig||'', reports:[]}; this.wells.unshift(w); }
+    w.rig=d.rig||w.rig||'';
+    const snap=JSON.parse(JSON.stringify(d)); snap.logo=''; snap.logoW=0; snap.logoH=0;   // the logo stays with the app, not in every copy
+    const key=String(d.repno||'').trim()+'|'+String(d.date||'').trim();
+    const i=w.reports.findIndex(r=>r.key===key && key!=='|');
+    const rec={id:(i>=0?w.reports[i].id:'r'+Date.now().toString(36)), key, repno:String(d.repno||'').trim(), date:String(d.date||'').trim(), saved:Date.now(), d:snap};
+    if(i>=0) w.reports[i]=rec; else w.reports.push(rec);
+    if(!this.wellsSave()){ if(i<0) w.reports.pop(); return; }
+    ui.tap('heavy'); ui.toast(I18N.tf(i>=0 ? 'Report updated in {x}' : 'Report saved to {x}',{x:name}));
+    const b=document.getElementById('wellbar'); if(b) b.outerHTML=this.wellBar();
+  },
+  wellLoad(snap,toast){
+    const keep={logo:this.dmr.logo, logoW:this.dmr.logoW, logoH:this.dmr.logoH};
+    this.dmr=Object.assign({}, this.dmr, JSON.parse(JSON.stringify(snap)), keep);
+    try{ localStorage.setItem('mep_dmr',JSON.stringify(this.dmr)); }catch(e){}
+    this.go('report:dmr'); if(toast) ui.toast(toast);
+  },
+  wellOpen(wid,rid){ const w=this.wells.find(x=>x.id===wid); const r=w&&w.reports.find(x=>x.id===rid); if(r) this.wellLoad(r.d,I18N.tf('Report {x} opened',{x:r.repno||''})); },
+  /* tomorrow's report: header, mud system and hole data carried over; stock rolls forward */
+  wellNext(wid){
+    const w=this.wells.find(x=>x.id===wid); if(!w||!w.reports.length) return;
+    const last=this.wellSorted(w).slice(-1)[0]; const d=JSON.parse(JSON.stringify(last.d));
+    const num=parseInt(d.repno,10); d.repno=isFinite(num) ? String(num+1) : '';
+    const t=new Date(); d.date=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+    d.remarks=''; d.treatments=''; d.forecast='';
+    (d.prods||[]).forEach(p=>{ p.start=Math.max(0,(+p.start||0)+(+p.recv||0)-(+p.used||0)); p.recv=0; p.used=0; });
+    ['vPV','vYP','vLSYP','vOWR','vWPS','vAV','vECD','vBU','vBitdp'].forEach(k=>d[k]='');
+    this.wellLoad(d,'New report started from the last one');
+  },
+  async wellDelReport(wid,rid,ev){ if(ev) ev.stopPropagation();
+    const w=this.wells.find(x=>x.id===wid); if(!w) return;
+    if(!await ui.confirm('Delete this saved report? This cannot be undone.','Delete report','Delete','Keep')) return;
+    w.reports=w.reports.filter(r=>r.id!==rid); this.wellsSave(); this.go(this.cur,true,'tab'); },
+  async wellDelete(wid){
+    const w=this.wells.find(x=>x.id===wid); if(!w) return;
+    if(!await ui.confirm(I18N.tf('Delete the well “{x}” and all {n} saved reports? This cannot be undone.',{x:w.name,n:w.reports.length}),'Delete well','Delete','Keep')) return;
+    this.wells=this.wells.filter(x=>x.id!==wid); this.wellsSave(); this.go('report:wells',true); },
+  wellSorted(w){ return [...w.reports].sort((a,b)=> (a.date||'').localeCompare(b.date||'') || ((parseFloat(a.repno)||0)-(parseFloat(b.repno)||0)) || (a.saved-b.saved)); },
+  wellPoint(r){ // the day's last mud check + its derived values
+    const d=r.d||{}, ck=(d.checks&&d.checks.length)?d.checks[d.checks.length-1]:{}; const dv=dmrDeriv(ck);
+    const cost=(d.prods||[]).reduce((a,p)=>a+(+p.used||0)*(+p.price||0),0);
+    return {mw:+ck.mw||0, pv:dv.pv, yp:dv.yp, md:+d.md||0, sol:+ck.solids||0, cost};
+  },
+  /* small inline trend chart — no library, scales to any width */
+  wellChart(title,unit,vals,labels,col,dec){
+    const W=300,H=96,px=8,py=12; const n=vals.length; const mn=Math.min(...vals), mx=Math.max(...vals); const span=(mx-mn)||1;
+    const X=i=> n>1 ? px+i*(W-2*px)/(n-1) : W/2, Y=v=> H-py-((v-mn)/span)*(H-2*py);
+    const pts=vals.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+    const fmt=v=> (dec===0 ? Math.round(v).toLocaleString() : (+v).toFixed(dec));
+    const last=vals[n-1], prev=n>1?vals[n-2]:last, dl=last-prev;
+    const delta= n>1 ? (Math.abs(dl)<1e-9 ? 'no change' : (dl>0?'▲ ':'▼ ')+fmt(Math.abs(dl))+' since last report') : 'first report';
+    let g=`<svg viewBox="0 0 ${W} ${H+14}" role="img" aria-label="${title} trend">`;
+    if(n>1) g+=`<polygon points="${px},${H-py+6} ${pts} ${W-px},${H-py+6}" fill="${col}" opacity=".12"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    vals.forEach((v,i)=>{ g+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i===n-1?4.2:2.6}" fill="${col}"/>`; });
+    g+=`<text class="ax" x="${px}" y="${H+11}">${esc(labels[0]||'')}</text>`+(n>1?`<text class="ax" x="${W-px}" y="${H+11}" text-anchor="end">${esc(labels[n-1]||'')}</text>`:'')+`</svg>`;
+    return `<div class="chart" style="--c:${col}"><div class="ch-t"><span>${title}</span><span class="ch-v">${fmt(last)}<small>${unit}</small></span></div><div class="ch-d">${delta} · range ${fmt(mn)}–${fmt(mx)}</div>${g}</div>`;
+  },
+  renderWells(view){
+    const back=`<button class="backbtn" onclick="app.go('hub:reports')">${svgi('back')} Reports</button>`;
+    let h=`<div class="fade">`;
+    if(!this.wells.length){
+      h+=`<div class="doc"><div class="empty"><div class="ei">${svgi('trend')}</div><h4>No saved wells yet</h4><p>Open the Daily Mud Report, type the well name, and tap <b>Save to well</b>. Each day’s report is then kept here, and the app draws the mud weight, PV, YP, solids and cost trends for you.</p><div style="margin-top:16px"><button class="btn btn-primary" onclick="app.go('report:dmr')">Open Daily Mud Report</button></div></div></div>`;
+    } else {
+      h+=`<div class="hubgrid">`;
+      this.wells.forEach(w=>{ const rs=this.wellSorted(w); const l=rs[rs.length-1]; const p=l?this.wellPoint(l):null;
+        h+=`<div class="hubcard" style="--c:#2dd4bf" onclick="app.go('well:${w.id}')"><span class="hub-ic">${svgi('trend')}</span><div class="hub-b"><h4>${esc(w.name)}</h4><p>${w.rig?esc(w.rig)+' · ':''}${rs.length} report${rs.length===1?'':'s'}${l?' · last '+esc(l.date||('#'+l.repno)):''}${p?' · '+p.mw+' ppg at '+Math.round(p.md).toLocaleString()+' ft':''}</p></div><span class="hub-go">${svgi('arrow')}</span></div>`; });
+      h+=`</div>`;
+    }
+    view.innerHTML=h+`</div>`;
+  },
+  renderWell(view,w){
+    const rs=this.wellSorted(w); let h=`<div class="fade">`;
+    h+=`<div class="wellbar"><span>${w.rig?'Rig <b>'+esc(w.rig)+'</b> · ':''}<b>${rs.length}</b> saved report${rs.length===1?'':'s'}</span><span class="sp"></span>${rs.length?`<button class="btn btn-primary" onclick="app.wellNext('${w.id}')">＋ New report from last</button>`:''}<button class="btn" onclick="app.wellDelete('${w.id}')">Delete well</button></div>`;
+    if(rs.length){
+      const P=rs.map(r=>this.wellPoint(r)); const L=rs.map(r=>r.date||('#'+r.repno));
+      h+=`<div class="morecap">Trends (last mud check of each day)</div><div class="chartgrid">`+
+        this.wellChart('Mud weight','ppg',P.map(p=>p.mw),L,'#fbbf24',2)+
+        this.wellChart('Plastic viscosity','cP',P.map(p=>p.pv),L,'#2dd4bf',0)+
+        this.wellChart('Yield point','lb/100ft²',P.map(p=>p.yp),L,'#8b7cf6',0)+
+        this.wellChart('Solids','%',P.map(p=>p.sol),L,'#f472b6',1)+
+        this.wellChart('Depth (MD)','ft',P.map(p=>p.md),L,'#3d7bff',0)+
+        this.wellChart('Daily product cost','',P.map(p=>p.cost),L,'#00d968',0)+`</div>`;
+      h+=`<div class="morecap">Reports</div><div class="replist">`;
+      [...rs].reverse().forEach(r=>{ const p=this.wellPoint(r);
+        h+=`<div class="reprow" onclick="app.wellOpen('${w.id}','${r.id}')"><span class="rd">${esc(r.repno?('#'+r.repno):'—')}</span><span class="rm"><b>${esc(r.date||'No date')}</b><span>${Math.round(p.md).toLocaleString()} ft · ${p.mw} ppg · PV ${p.pv} / YP ${p.yp}${r.d.activity?' · '+esc(r.d.activity):''}</span></span><button class="rx" title="Delete report" onclick="app.wellDelReport('${w.id}','${r.id}',event)">✕</button></div>`; });
+      h+=`</div>`;
+    } else h+=`<div class="doc"><div class="empty"><div class="ei">${svgi('report')}</div><h4>No reports in this well</h4><p>Open the Daily Mud Report and tap <b>Save to well</b>.</p></div></div>`;
+    view.innerHTML=h+`</div>`;
+  },
+  renderReportsHub(view){
+    const R=[['report:hyd','swap','#3d7bff','Hydraulics Report','Section-by-section pressure losses, ECD and bit hydraulics.','hyd'],
+             ['report:dmr','report','#ff9d2e','Daily Mud Report','Enter the day’s data — it computes PV/YP, solids, ECD and cost, then makes the PDF.','dmr'],
+             ['report:verify','check','#00b34d','DMR Verify','Type in a report and the app re-checks every calculation.','verify'],
+             ['report:proposal','layers','#8b7cf6','Mud Proposal','A sectioned drilling-fluids programme with specs, volumes and cost.','proposal'],
+             ['report:wells','trend','#2dd4bf','Saved Wells','Every daily report kept per well, with mud weight, PV, YP and cost trends.','dmr']];
+    let h=`<div class="hubhead fade"><h3 style="margin:0 0 4px;font-size:22px">Reports</h3><p style="margin:0;color:var(--muted)">Field reports you can fill in on the rig and share as a PDF.</p></div><div class="hubgrid fade" style="margin-top:16px">`;
+    R.forEach(r=>{ const lk=this.locked('report',r[5]); h+=`<div class="hubcard" style="--c:${r[2]}" onclick="app.go('${r[0]}')"><span class="hub-ic">${svgi(r[1])}</span><div class="hub-b"><h4>${r[3]}${lk?' <span class="minipro">PRO</span>':''}</h4><p>${r[4]}</p></div><span class="hub-go">${svgi('arrow')}</span></div>`; });
+    view.innerHTML=h+`</div>`; document.getElementById('main').scrollTo(0,0);
+  },
+  renderMore(view){
+    const gate=this._gate(), light=document.documentElement.getAttribute('data-theme')==='light';
+    const row=(icon,col,title,sub,act,val)=>`<button class="morerow" onclick="${act}"><span class="mi" style="--c:${col}">${svgi(icon)}</span><span class="mt">${title}${sub?`<small>${sub}</small>`:''}</span>${val?`<span class="mv">${val}</span>`:''}<span class="ma">${svgi('arrow')}</span></button>`;
+    let h=`<div class="fade">`;
+    if(gate){ h+=`<div class="morecap">Pro</div><div class="morelist">`;
+      h+= this.pro ? row('star-f','#fbbf24','Pro is unlocked','Every calculator, course and report is yours.',"app.go('pro')")
+                   : row('star-f','#fbbf24','Unlock Pro','One purchase — everything, forever, no ads.',"app.go('pro')")+row('refresh','#3d7bff','Restore purchase','Already bought Pro on this store account?','app.restorePro()');
+      h+=`</div>`; }
+    h+=`<div class="morecap">Library</div><div class="morelist">`+
+       row('book','#7d93ff','Reference Manual',MANUAL.length+' quick-reference chapters, formula sheet and glossary',"app.go('hub:manual')")+`</div>`;
+    h+=`<div class="morecap">Your data</div><div class="morelist">`+
+       row('trend','#2dd4bf','Saved Wells',(this.wells.length?this.wells.length+' well'+(this.wells.length===1?'':'s')+' on this phone':'Daily reports kept per well, with trends'),"app.go('report:wells')")+
+       row('save','#3d7bff','Back up my data','Wells, reports, favourites and course progress in one file','app.backupData()')+
+       row('refresh','#8b7cf6','Restore from backup','Bring your data to a new phone','app.restorePick()')+`</div>`;
+    const fx=this.fxMode();
+    h+=`<div class="morecap">App</div><div class="morelist">`+
+       row('activity','#f472b6','Visual effects', fx==='auto'?'Chosen for this phone automatically':'', 'app.fxCycle()', fx==='auto'?('Auto · '+(this.fxSlow()?'reduced':'full')):(fx==='full'?'Full':'Reduced'))+
+       row('moon','#8b7cf6','Appearance','','app.toggleTheme();app.renderMore(document.getElementById(\'view\'))', light?'Light':'Dark')+
+       (NATIVE?row('heart','#f472b6','Rate Mud Engineer Pro','A rating helps other engineers find the app.','app.rateApp()'):'')+
+       row('share','#2dd4bf','Share the app','Send it to a colleague','app.shareApp()')+`</div>`;
+    h+=`<div class="morefoot">Mud Engineer Pro · version ${APP_VERSION}<br>Works fully offline. Your reports stay on this device.</div></div>`;
+    view.innerHTML=h; document.getElementById('main').scrollTo(0,0);
   },
   isFav(id){ return this.fav.includes(id); },
   toggleFav(id,ev){ if(ev){ev.stopPropagation();}
@@ -2765,9 +3606,9 @@ const app = {
     if(this.cur==='home') this.renderHome(document.getElementById('view'));
     else { const b=document.getElementById('favbtn'); if(b){ const on=this.isFav(id); b.classList.toggle('on',on); b.innerHTML=(on?svgi('star-f'):svgi('star'))+(on?'Saved':'Save'); } }
   },
-  pushRecent(id){ this.recent=this.recent.filter(x=>x!==id); this.recent.unshift(id); this.recent=this.recent.slice(0,6); localStorage.setItem('mep_recent',JSON.stringify(this.recent)); },
+  pushRecent(id){ this.recent=this.recent.filter(x=>x!==id); this.recent.unshift(id); this.recent=this.recent.slice(0,6); localStorage.setItem('mep_recent',JSON.stringify(this.recent)); this.rateMaybe(); },
   copyResult(btn){ try{ const rm=btn.closest('.result-main'); const n=rm.querySelector('.rn').textContent.trim(); const v=rm.querySelector('.rv').textContent.trim();
-      navigator.clipboard.writeText(n+': '+v); btn.classList.add('ok'); btn.innerHTML=svgi('check'); setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML=svgi('copy');},1200);
+      navigator.clipboard.writeText(n+': '+v); ui.toast('Copied'); btn.classList.add('ok'); btn.innerHTML=svgi('check'); setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML=svgi('copy');},1200);
     }catch(e){} },
   animateCount(el){ const raw=el.getAttribute('data-val')||''; const set=v=>{el.childNodes[0].nodeValue=v;};
     if(!/^-?[0-9][0-9,]*\.?[0-9]*$/.test(raw.trim())) return;
@@ -2793,11 +3634,12 @@ const app = {
     });
     // Reports
     h+=`<div class="navgroup" data-g="reports"><div class="gt" onclick="app.toggleGroup(this)"><span class="ic" style="--c:#ff9d2e">${svgi('report')}</span>Reports<span class="arw">▼</span></div><div class="items">`;
-    { const rl=this.locked('report'); const rb=rl?LOCK:''; const rc=rl?' locked':'';
-    h+=`<div class="navitem${rc}" data-search="hydraulics report circulating pressure loss ecd bit" data-id="report:hyd" onclick="app.go('report:hyd')">Hydraulics Report${rb}</div>`;
-    h+=`<div class="navitem${rc}" data-search="daily mud report dmr generator generate" data-id="report:dmr" onclick="app.go('report:dmr')">DMR Generator${rb}</div>`;
-    h+=`<div class="navitem${rc}" data-search="dmr verify check calculations upload" data-id="report:verify" onclick="app.go('report:verify')">DMR Verify${rb}</div>`;
-    h+=`<div class="navitem${rc}" data-search="mud proposal program drilling fluids generator sections" data-id="report:proposal" onclick="app.go('report:proposal')">Mud Proposal${rb}</div>`; }
+    { let rb,rc; const R=k=>{ const rl=this.locked('report',k); rb=rl?LOCK:''; rc=rl?' locked':''; };
+    R('hyd'); h+=`<div class="navitem${rc}" data-search="hydraulics report circulating pressure loss ecd bit" data-id="report:hyd" onclick="app.go('report:hyd')">Hydraulics Report${rb}</div>`;
+    R('dmr'); h+=`<div class="navitem${rc}" data-search="daily mud report dmr generator generate" data-id="report:dmr" onclick="app.go('report:dmr')">DMR Generator${rb}</div>`;
+    R('verify'); h+=`<div class="navitem${rc}" data-search="dmr verify check calculations upload" data-id="report:verify" onclick="app.go('report:verify')">DMR Verify${rb}</div>`;
+    R('dmr'); h+=`<div class="navitem${rc}" data-search="saved wells history trends reports" data-id="report:wells" onclick="app.go('report:wells')">Saved Wells${rb}</div>`;
+    R('proposal'); h+=`<div class="navitem${rc}" data-search="mud proposal program drilling fluids generator sections" data-id="report:proposal" onclick="app.go('report:proposal')">Mud Proposal${rb}</div>`; }
     h+=`</div></div>`;
     // Training courses
     h+=`<div class="navgroup collapsed" data-g="training"><div class="gt" onclick="app.toggleGroup(this)"><span class="ic" style="--c:${catColor('Training')}">${svgi('cap')}</span>Training Courses<span class="arw">▼</span></div><div class="items">`;
@@ -2814,6 +3656,7 @@ const app = {
     const l=document.documentElement.getAttribute('data-theme')==='light';
     if(l){document.documentElement.removeAttribute('data-theme');localStorage.setItem('mep_theme','dark');}
     else{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('mep_theme','light');}
+    this.syncBars();
   },
   filter(q){
     document.querySelectorAll('.navitem').forEach(it=>{
@@ -2829,28 +3672,50 @@ const app = {
   setActive(id){ document.querySelectorAll('.navitem').forEach(i=>i.classList.toggle('active',i.dataset.id===id)); },
   hist:[],
   back(){ if(this.hist.length){ const r=this.hist.pop(); this.go(r,true); } else this.go('home',true); },
-  go(route,isBack){
+  go(route,isBack,mode){
     const prev=this.cur;
-    if(!isBack && prev && prev!==route && prev!=='home') this.hist.push(prev);
+    const mainEl=document.getElementById('main');
+    if(prev && prev!==route) (this._scroll=this._scroll||{})[prev]=mainEl.scrollTop;   // remember where each screen was left
+    if(mode==='tab'){ if(!isBack) this.hist=[]; }                       // switching tabs starts a fresh stack
+    else if(!isBack && prev && prev!==route && prev!=='home') this.hist.push(prev);
+    if(!isBack && !NATIVE && !this._pop && prev!==route){ try{ history.pushState({mep:route},''); }catch(e){} }
     this.cur=route;
+    if(!route.startsWith('calc:')){ const rb=document.getElementById('resbar'); if(rb) rb.classList.remove('in'); }
+    const tb=this.tabOf(route); document.querySelectorAll('#tabbar .tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tb));
     document.getElementById('side').classList.remove('open');
     // top-bar Back / Home buttons — visible on every page except Home
     const onHome=route==='home';
     const bh=document.getElementById('btnHome'); if(bh) bh.classList.toggle('hide',onHome);
-    const bb=document.getElementById('btnBack'); if(bb) bb.classList.toggle('hide', onHome || this.hist.length===0);
+    const bb=document.getElementById('btnBack'); if(bb) bb.classList.toggle('hide', TAB_ROOTS.includes(route));
     const view=document.getElementById('view');
     if(route==='home'){ this.hist=[]; this.setActive(null); this.renderHome(view); this.head('Mud Engineer Pro','Home','Field calculators & drilling-fluid manual in one offline tool'); }
     else if(route==='hub:calc'){ this.setActive(null); this.renderHub(view,'calc'); this.head('Calculations','Home / Calculations','All field calculators by category'); }
     else if(route==='hub:train'){ this.setActive(null); this.renderHub(view,'train'); this.head('Mud School','Home / Mud School','The complete drilling-fluids manual taught simply'); }
     else if(route==='hub:manual'){ this.setActive(null); this.renderHub(view,'manual'); this.head('Reference Manual','Home / Manual','Quick-reference chapters'); }
-    else if(route.startsWith('calc:')){ const id=route.slice(5); const c=this.findCalc(id); this.setActive(id); if(this.locked('calc',id)){ this.proLock(view,c.name,c.desc,this.catOf(id)+' / Pro calculator'); } else { this.renderCalc(view,c); this.head(c.name,this.catOf(id)+' / Calculator',c.desc); } }
+    else if(route.startsWith('calc:')){ const id=route.slice(5); const c=this.findCalc(id); this.setActive(id); if(this.locked('calc',id)){ this.proLock(view,c.name,c.desc,this.catOf(id)+' / Pro calculator','calc:'+id); } else { this.renderCalc(view,c); this.head(c.name,this.catOf(id)+' / Calculator',c.desc); } }
     else if(route.startsWith('man:')){ const id=route.slice(4); const m=MANUAL.find(x=>x.id===id); this.setActive(id); view.innerHTML='<div class="doc fade">'+m.html+'</div>'; this.head(m.name,'Manual','Reference — study material'); window.scrollTo(0,0); document.getElementById('main').scrollTo(0,0);}
-    else if(route.startsWith('train:')){ const id=route.slice(6); const t=TRAINING.find(x=>x.id===id); this.setActive(id); if(this.locked('course',id)){ this.proLock(view,t.name,t.desc,'Mud School / Pro course'); } else { this.renderCourse(view,t); this.head(t.name,'Training Course',t.desc); } document.getElementById('main').scrollTo(0,0);}
-    else if(route==='report:hyd'){ this.setActive('report:hyd'); if(this.locked('report')){ this.proLock(view,'Hydraulics Report','Full circulating-system pressure-loss, ECD and bit-hydraulics analysis.','Reports / Pro'); } else { this.renderReport(view); this.head('Hydraulics Report','Reports','Full circulating-system hydraulics analysis'); document.getElementById('main').scrollTo(0,0);} }
-    else if(route==='report:dmr'){ this.setActive('report:dmr'); if(this.locked('report')){ this.proLock(view,'Daily Mud Report','Build a full DMR — it computes PV/YP, WPS, solids, ECD & cost, and exports to PDF.','Reports / Pro'); } else { this.renderDMR(view,false); this.head('Daily Mud Report','Reports','Generate a full DMR — enter data, print a filed record'); document.getElementById('main').scrollTo(0,0);} }
-    else if(route==='report:verify'){ this.setActive('report:verify'); if(this.locked('report')){ this.proLock(view,'DMR Verify','Enter a DMR and the app recomputes and flags every calculation.','Reports / Pro'); } else { this.renderDMR(view,true); this.head('DMR Verify','Reports','Enter a DMR — the app recomputes and flags every calculation'); document.getElementById('main').scrollTo(0,0);} }
-    else if(route==='report:proposal'){ this.setActive('report:proposal'); if(this.locked('report')){ this.proLock(view,'Mud Proposal','A sectioned drilling-fluids programme — property specs, additives, volumes & cost per hole size.','Reports / Pro'); } else { this.renderProposal(view); this.head('Mud Proposal','Reports','Generate a sectioned drilling-fluids proposal'); document.getElementById('main').scrollTo(0,0);} }
+    else if(route.startsWith('train:')){ const id=route.slice(6); const t=TRAINING.find(x=>x.id===id); this.setActive(id); if(this.locked('course',id)){ this.proLock(view,t.name,t.desc,'Mud School / Pro course','course:'+id); } else { this.renderCourse(view,t); this.head(t.name,'Training Course',t.desc); } document.getElementById('main').scrollTo(0,0);}
+    else if(route==='report:hyd'){ this.setActive('report:hyd'); if(this.locked('report','hyd')){ this.proLock(view,'Hydraulics Report','Full circulating-system pressure-loss, ECD and bit-hydraulics analysis.','Reports / Pro','report:hyd'); } else { this.renderReport(view); this.head('Hydraulics Report','Reports','Full circulating-system hydraulics analysis'); document.getElementById('main').scrollTo(0,0);} }
+    else if(route==='report:dmr'){ this.setActive('report:dmr'); if(this.locked('report','dmr')){ this.proLock(view,'Daily Mud Report','Build a full DMR — it computes PV/YP, WPS, solids, ECD & cost, and exports to PDF.','Reports / Pro','report:dmr'); } else { this.renderDMR(view,false); this.head('Daily Mud Report','Reports','Generate a full DMR — enter data, print a filed record'); document.getElementById('main').scrollTo(0,0);} }
+    else if(route==='report:verify'){ this.setActive('report:verify'); if(this.locked('report','verify')){ this.proLock(view,'DMR Verify','Enter a DMR and the app recomputes and flags every calculation.','Reports / Pro','report:verify'); } else { this.renderDMR(view,true); this.head('DMR Verify','Reports','Enter a DMR — the app recomputes and flags every calculation'); document.getElementById('main').scrollTo(0,0);} }
+    else if(route==='report:proposal'){ this.setActive('report:proposal'); if(this.locked('report','proposal')){ this.proLock(view,'Mud Proposal','A sectioned drilling-fluids programme — property specs, additives, volumes & cost per hole size.','Reports / Pro','report:proposal'); } else { this.renderProposal(view); this.head('Mud Proposal','Reports','Generate a sectioned drilling-fluids proposal'); document.getElementById('main').scrollTo(0,0);} }
     else if(route==='pro'){ this.setActive(null); this.renderPro(view); this.head('Unlock Pro','Home / Pro','Unlock the full professional toolkit'); document.getElementById('main').scrollTo(0,0);}
+    else if(route==='report:wells'||route.startsWith('well:')){ this.setActive(null);
+      if(this.locked('report','dmr')){ this.proLock(view,'Saved Wells','Keep every daily report per well and follow mud weight and rheology day by day.','Reports / Pro','report:dmr'); }
+      else if(route==='report:wells'){ this.renderWells(view); this.head('Saved Wells','Reports','Daily reports kept per well, with trends'); }
+      else { const w=this.wells.find(x=>x.id===route.slice(5)); if(!w){ this.cur='report:wells'; this.renderWells(view); this.head('Saved Wells','Reports','Daily reports kept per well, with trends'); } else { this.renderWell(view,w); this.head(w.name,'Reports / Saved Wells',(w.reports.length)+' saved report'+(w.reports.length===1?'':'s')); } }
+      document.getElementById('main').scrollTo(0,0); }
+    else if(route==='hub:reports'){ this.setActive(null); this.renderReportsHub(view); this.head('Reports','Home / Reports','Field reports you can share as PDF'); }
+    else if(route==='more'){ this.setActive(null); this.renderMore(view); this.head('More','Home / More','Pro, manual and app settings'); }
+    // an ad-unlocked screen shows how long it stays open
+    const tk=this.routeKey(route);
+    if(tk && !this.pro && this.tmp[tk] && this.tmpLeft(tk)>0){ const s=Math.ceil(this.tmpLeft(tk)/1000);
+      view.insertAdjacentHTML('afterbegin',`<div class="tmpbar">${svgi('unlock').replace('<svg','<svg style="width:17px;height:17px;color:var(--accent);flex:none"')}<span>Unlocked with an ad · <b id="tmpleft">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b> left</span><button class="btn sm" onclick="app.go('pro')">Unlock all forever</button></div>`); }
+    // screen transition
+    view.classList.remove('nav-fwd','nav-back','nav-tab'); void view.offsetWidth;
+    view.classList.add(mode==='tab' ? 'nav-tab' : (isBack ? 'nav-back' : 'nav-fwd'));
+    // going Back lands where you left off, not at the top
+    if(isBack && mode!=='tab' && this._scroll && this._scroll[route]) mainEl.scrollTop=this._scroll[route];
   },
   head(t,c,s){ document.getElementById('ptitle').textContent=t; document.getElementById('crumb').textContent=c; document.getElementById('psub').textContent=s||''; },
   _gate(){ // tiering applies only in the native apps; the web/PWA stays the free showcase
@@ -2861,30 +3726,34 @@ const app = {
   isFreeCalc(id){ return FREE_CALCS.has(id); },
   isFreeCourse(id){ const i=TRAINING.findIndex(t=>t.id===id); return i>=0 && i<FREE_COURSE_COUNT; },
   locked(kind,id){ if(this.isPro()) return false;
-    if(kind==='calc') return !this.isFreeCalc(id);
-    if(kind==='course') return !this.isFreeCourse(id);
-    if(kind==='report') return true;
-    return false; },
-  proLock(view,title,sub,crumb){
+    let lk=false;
+    if(kind==='calc') lk=!this.isFreeCalc(id);
+    else if(kind==='course') lk=!this.isFreeCourse(id);
+    else if(kind==='report') lk=true;
+    if(lk && id && this.tmp[kind+':'+id] && this.tmpLeft(kind+':'+id)>0) return false;   // opened for an hour by a rewarded ad
+    return lk; },
+  proLock(view,title,sub,crumb,key){
+    if(key && NATIVE) Ads.start();   // free user met a lock → start caching an ad (never runs for Pro owners)
     this.head(title,crumb||'Pro feature','Unlock the full professional toolkit');
     view.innerHTML=`<div class="doc fade pro-page"><div class="locked">
       <div class="lk-ic">${LOCK}</div>
       <h3>${title} <span class="pro-tag">PRO</span></h3>
       <p>${sub||'This is a Pro feature.'} Unlock the full professional toolkit with a one-time purchase — it works completely offline.</p>
-      <div class="pro-cta-box" style="margin-top:4px"><button class="btn btn-primary pro-buy" onclick="app.go('pro')">${svgi('star-f')} See what's in Pro</button></div>
+      <div class="pro-cta-box" style="margin-top:4px"><button class="btn btn-primary pro-buy" onclick="app.go('pro')">${svgi('star-f')} Unlock all of Pro</button>
+        ${key?`<div><button class="adbtn" id="adbtn" onclick="app.adUnlock('${key}')">${svgi('play')}<span> Watch an ad — unlock for 1 hour</span></button></div><div class="adnote">Opens this one feature for an hour while you keep the app open. Pro unlocks everything for good, with no ads.</div>`:''}</div>
     </div></div>`;
     window.scrollTo(0,0); document.getElementById('main').scrollTo(0,0);
   },
-  setPro(v){ this.pro=!!v; localStorage.setItem('mep_pro',JSON.stringify(this.pro)); this.buildNav(); this.go(this.cur||'home'); },
+  setPro(v){ const was=this.pro; this.pro=!!v; localStorage.setItem('mep_pro',JSON.stringify(this.pro)); if(this.pro){ this.tmp={}; this.tmpSave(); } this.buildNav(); this.go(this.cur||'home',true,'tab'); if(this.pro && !was) ui.toast('Pro unlocked — thank you!'); },
   devTap(){ /* dev unlock removed for the App Store / Play release — review cannot bypass payment */ },
   buyPro(){
     // Real in-app purchase is wired at store launch (needs the Play/Apple product set up).
     if(window.__mepIAP && typeof window.__mepIAP.buy==='function'){ window.__mepIAP.buy(); return; }
-    alert('The Pro unlock will be a one-time in-app purchase once the app is published to the store (the price is set there). Everything you see here is the Pro feature set.');
+    ui.alert('The Pro unlock is a one-time purchase inside the iPhone and Android apps. In this web version everything is already open.','Unlock Pro');
   },
   restorePro(){
     if(window.__mepIAP && typeof window.__mepIAP.restore==='function'){ window.__mepIAP.restore(); return; }
-    alert('“Restore purchase” re-activates Pro on a new device signed in to the same store account. It becomes available once the store purchase is set up.');
+    ui.alert('Restore works inside the iPhone and Android apps, on a device signed in to the store account that bought Pro.','Restore purchase');
   },
   renderPro(view){
     const pro=this.isPro();
@@ -2908,7 +3777,7 @@ const app = {
     h+=`</div>`;
     if(!pro){
       h+=`<div class="pro-cta-box">
-        <div class="pro-price">One-time unlock <span>· price shown at store launch</span></div>
+        <div class="pro-price">One-time unlock <span>· no subscription</span></div>
         <button class="btn btn-primary pro-buy" onclick="app.buyPro()">${svgi('star-f')} Unlock Pro</button>
         <button class="btn pro-restore" onclick="app.restorePro()">Restore purchase</button>
         <p class="pro-fine">A one-time in-app purchase — no subscription. Restores free on any device signed in to the same store account.</p>
@@ -2921,11 +3790,11 @@ const app = {
   },
   findCalc(id){ for(const cat in CALC){const f=CALC[cat].find(c=>c.id===id); if(f)return f;} },
   catOf(id){ for(const cat in CALC){if(CALC[cat].some(c=>c.id===id))return cat;} return ''; },
-  calcCard(c,cat){ const lk=this.locked('calc',c.id); return `<div class="card${lk?' locked':''}" style="--c:${catColor(cat)}" onclick="app.go('calc:${c.id}')"><button class="cardstar ${this.isFav(c.id)?'on':''}" title="Favorite" onclick="app.toggleFav('${c.id}',event)">${this.isFav(c.id)?svgi('star-f'):svgi('star')}</button><span class="ci">${iconCalc(c.id,cat)}</span><h4>${c.name}${lk?' <span class="minipro">PRO</span>':''}</h4><p>${c.desc}</p></div>`; },
+  calcCard(c,cat){ const lk=this.locked('calc',c.id); return `<div class="card${lk?' locked':''}" data-en="${esc((c.name+' '+c.desc).toLowerCase()).replace(/"/g,'')}" style="--c:${catColor(cat)}" onclick="app.go('calc:${c.id}')"><button class="cardstar ${this.isFav(c.id)?'on':''}" title="Favorite" onclick="app.toggleFav('${c.id}',event)">${this.isFav(c.id)?svgi('star-f'):svgi('star')}</button><span class="ci">${iconCalc(c.id,cat)}</span><h4>${c.name}${lk?' <span class="minipro">PRO</span>':''}</h4><p>${c.desc}</p></div>`; },
   renderHome(view){
     const nCalc=Object.values(CALC).flat().length;
     const nQuiz=TRAINING.reduce((a,t)=>a+(t.quiz?t.quiz.length:0),0);
-    let h=`<div class="hero fade"><div class="hero-badge">Offline · Field-ready</div><h3>Welcome back, Mud Engineer</h3><p>Your complete rig toolkit — field calculators, a full mud school, the drilling-fluids manual and printable reports, all in one place. Nothing ever leaves this device.</p>
+    let h=`<div class="hero fade"><div class="hero-badge">Offline · Field-ready</div><h3>Welcome back, Mud Engineer</h3><p>Your complete rig toolkit — field calculators, a full mud school, the drilling-fluids manual and printable reports, all in one place. Your work stays on this device.</p>
       <div class="hero-stats">
         <div class="stat"><b>${nCalc}</b><span>Calculators</span></div>
         <div class="stat"><b>${TRAINING.length}</b><span>Courses</span></div>
@@ -2944,7 +3813,7 @@ const app = {
     h+=`<div class="sectlabel"><span class="si" style="--c:#3d7bff">${svgi('compass')}</span>Browse</div><div class="hubgrid">`;
     h+=hub('#3d7bff', svgi('calc'), 'Calculations', 'Field calculators across '+catList().length+' categories — density, hydraulics, chemistry, well control &amp; more.', nCalc+' tools', 'hub:calc');
     h+=hub('#6d5cff', svgi('cap'), 'Mud School', 'Learn the whole drilling-fluids manual, chapter by chapter, in simple language with quizzes.', TRAINING.length+' courses', 'hub:train');
-    h+=hub('#ff9d2e', svgi('report'), 'Reports', 'Hydraulics report, Daily Mud Report generator, DMR verifier &amp; a mud-proposal generator.', '4 reports', 'report:dmr');
+    h+=hub('#ff9d2e', svgi('report'), 'Reports', 'Hydraulics report, Daily Mud Report generator, DMR verifier &amp; a mud-proposal generator.', '4 reports', 'hub:reports');
     h+=hub('#7d93ff', svgi('book'), 'Reference Manual', 'Quick-reference chapters on every drilling-fluids topic and the formula sheet.', MANUAL.length+' chapters', 'hub:manual');
     h+=hub('#ff9d2e', svgi('report'), 'DMR Generator', "Build a full Daily Mud Report — enter the day's data, it computes PV/YP, WPS, solids, ECD &amp; cost.", 'PDF', 'report:dmr');
     h+=hub('#00b34d', svgi('layers'), 'Mud Proposal', 'A sectioned drilling-fluids program — property specs, additives, volumes &amp; cost per hole size.', 'PDF', 'report:proposal');
@@ -2957,6 +3826,7 @@ const app = {
     let h='';
     if(kind==='calc'){
       h=`<div class="hubhead fade">${back}<h3><span class="hh-ic" style="--c:#3d7bff">${svgi('calc')}</span>Calculations</h3><p>${Object.values(CALC).flat().length} field calculators across ${catList().length} categories. Tap a category to jump, or pick a calculator.</p></div>`;
+      h+=`<div class="hubsearch">${svgi('search')}<input type="search" placeholder="Search calculators…" autocomplete="off" oninput="app.hubSearch(this.value)" enterkeyhint="search"/></div><div class="hubnone" id="hubnone" style="display:none">No calculator matches that search.</div>`;
       // category chips
       h+=`<div class="chips">`+catList().map(cat=>`<a class="chip" style="--c:${catColor(cat)}" href="#" onclick="document.getElementById('cat_${cat.replace(/[^a-z]/gi,'')}').scrollIntoView({behavior:'smooth'});return false;">${iconCat(cat)} ${cat}</a>`).join('')+`</div>`;
       catList().forEach(cat=>{
@@ -2967,7 +3837,7 @@ const app = {
     } else if(kind==='train'){
       h=`<div class="hubhead fade">${back}<h3><span class="hh-ic" style="--c:#6d5cff">${svgi('cap')}</span>Mud School</h3><p>${TRAINING.length} courses covering the entire drilling-fluids engineering manual — explained simply, with ${TRAINING.reduce((a,t)=>a+(t.quiz?t.quiz.length:0),0)} quiz questions.</p></div>`;
       h+=`<div class="grid">`;
-      TRAINING.forEach(t=>{ const lk=this.locked('course',t.id); h+=`<div class="card${lk?' locked':''}" style="--c:#6d5cff" onclick="app.go('train:${t.id}')"><span class="ci">${svgi('cap')}</span><h4>${t.name}${lk?' <span class="minipro">PRO</span>':''}</h4><p>${t.desc}</p><span class="tag">${t.modules.length} lessons</span></div>`; });
+      TRAINING.forEach(t=>{ const lk=this.locked('course',t.id); h+=`<div class="card${lk?' locked':''}" style="--c:#6d5cff" onclick="app.go('train:${t.id}')"><span class="ci">${svgi('cap')}</span><h4>${t.name}${lk?' <span class="minipro">PRO</span>':''}</h4><p>${t.desc}</p>${this.progTag(t)}</div>`; });
       h+=`</div>`;
     } else if(kind==='manual'){
       h=`<div class="hubhead fade">${back}<h3><span class="hh-ic" style="--c:#7d93ff">${svgi('book')}</span>Reference Manual</h3><p>${MANUAL.length} quick-reference chapters plus the field formula sheet and glossary.</p></div>`;
@@ -3004,6 +3874,7 @@ const app = {
     h+=`</div>`;
     view.innerHTML=h;
     this._quiz={course:t, answered:{}, correct:0};
+    try{ this.lessonify(t); }catch(e){ console.warn('lessonify',e); }
     window.scrollTo(0,0);
   },
   answerQuiz(qi,oi){
@@ -3023,6 +3894,7 @@ const app = {
     const total=st.course.quiz.length, done=Object.keys(st.answered).length;
     if(done===total){
       const pct=Math.round(st.correct/total*100);
+      const pr=this.prog[st.course.id]=this.prog[st.course.id]||{at:0,max:0}; pr.quiz={c:st.correct,t:total}; pr.max=st.course.modules.length; this.progSave();
       document.getElementById('score').innerHTML=`Score: ${st.correct} / ${total}  (${pct}%) — ${pct>=80?'Excellent! 🎉':pct>=60?'Good, review the misses.':'Review the lesson and retry.'}`;
     }
   },
@@ -3049,7 +3921,7 @@ const app = {
     view.innerHTML=`<div class="rep fade">
       <div class="rep-top">
         <div><h3>📋 Hydraulics Report</h3><p>Enter the well, mud, string and annulus data — the report updates live. Print for a filed record.</p></div>
-        <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
+        <button class="btn btn-primary" onclick="app.hydPdf()">📄 Generate Report (PDF)</button>
       </div>
       <div class="rep-in">
         <div class="rf-sec"><div class="rf-h">Well header</div><div class="rf-row">
@@ -3210,13 +4082,13 @@ const app = {
   },
   dmrSet(k,v){ this.dmr[k]=v; localStorage.setItem('mep_dmr',JSON.stringify(this.dmr)); if(document.getElementById('dmrout')) this.dmrCompute(); },
   _loadLogoImg(dataURL,cb){ const img=new Image(); img.onload=()=>{ const maxW=360,maxH=160; let w=img.naturalWidth||300,h=img.naturalHeight||100; const sc=Math.min(1,maxW/w,maxH/h); w=Math.max(1,Math.round(w*sc)); h=Math.max(1,Math.round(h*sc)); let out; try{ const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); out=cv.toDataURL('image/png'); }catch(e){ out=dataURL; } cb(out,w,h); }; img.onerror=()=>cb(dataURL,300,100); img.src=dataURL; },
-  _uploadLogo(input,store,rerender){ const f=input.files&&input.files[0]; if(!f)return; if(!/^image\//.test(f.type)){ alert('Please choose an image file.'); return; } if(f.size>5e6){ alert('Image too large — use one under 5 MB.'); return; } const rd=new FileReader(); rd.onload=e=>this._loadLogoImg(e.target.result,(url,w,h)=>{ store(url,w,h); rerender(); }); rd.readAsDataURL(f); },
+  _uploadLogo(input,store,rerender){ const f=input.files&&input.files[0]; if(!f)return; if(!/^image\//.test(f.type)){ ui.alert('Please choose an image file.','Logo'); return; } if(f.size>5e6){ ui.alert('Image too large — use one under 5 MB.'); return; } const rd=new FileReader(); rd.onload=e=>this._loadLogoImg(e.target.result,(url,w,h)=>{ store(url,w,h); rerender(); }); rd.readAsDataURL(f); },
   dmrSetLogo(input){ this._uploadLogo(input,(url,w,h)=>{ this.dmr.logo=url; this.dmr.logoW=w; this.dmr.logoH=h; localStorage.setItem('mep_dmr',JSON.stringify(this.dmr)); },()=>this.renderDMR(document.getElementById('view'),this._dmrVerify)); },
   dmrClearLogo(){ this.dmr.logo=''; this.dmr.logoW=0; this.dmr.logoH=0; localStorage.setItem('mep_dmr',JSON.stringify(this.dmr)); this.renderDMR(document.getElementById('view'),this._dmrVerify); },
   propSetLogo(input){ this._uploadLogo(input,(url,w,h)=>{ this.prop.logo=url; this.prop.logoW=w; this.prop.logoH=h; localStorage.setItem('mep_prop',JSON.stringify(this.prop)); },()=>this.renderProposal(document.getElementById('view'))); },
   propClearLogo(){ this.prop.logo=''; this.prop.logoW=0; this.prop.logoH=0; localStorage.setItem('mep_prop',JSON.stringify(this.prop)); this.renderProposal(document.getElementById('view')); },
   dmrPdf(){
-    const JP=window.jspdf; if(!JP||!JP.jsPDF){ alert('PDF engine not loaded. Open the app online once so it caches, then it works offline.'); return; }
+    const JP=window.jspdf; if(!JP||!JP.jsPDF){ ui.alert('The PDF tool did not load. Close the app completely, open it again and retry.','PDF'); return; }
     this.dmrCompute(); const c=this._dmrCalc, d=this.dmr, sys=c.sys;
     const R=(n,p=0)=>round(n,p), R1=n=>round(n,1), R2=n=>round(n,2);
     const doc=new JP.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
@@ -3298,7 +4170,7 @@ const app = {
     const pc=doc.internal.getNumberOfPages();
     for(let i=1;i<=pc;i++){ doc.setPage(i); doc.setFontSize(6); doc.setTextColor(140); doc.setFont('helvetica','normal'); doc.text('Generated by Mud Engineer Pro',M,H-4); doc.text('Page '+i+' / '+pc,W-M,H-4,{align:'right'}); }
     const nm=('DMR_'+(d.well||'well')+'_'+(d.date||'')+'_'+(d.repno?'No'+d.repno:'')).replace(/[^\w\-]+/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'')||'DMR';
-    doc.save(nm+'.pdf');
+    ui.savePdf(doc,nm+'.pdf');
   },
   dmrProdRow(i,f,v){ this.dmr.prods[i][f]=(f==='name'||f==='unit')?v:(parseFloat(v)||0); localStorage.setItem('mep_dmr',JSON.stringify(this.dmr)); this.dmrCompute(); },
   dmrAddProd(){ this.dmr.prods.push({name:'New product',unit:'sx',size:100,start:0,recv:0,used:0,cum:0,price:0}); this.renderDMR(document.getElementById('view'),this._dmrVerify); },
@@ -3337,6 +4209,7 @@ const app = {
         <div><h3>${verify?'✔️ DMR Verify':'📋 DMR Generator'}</h3><p>${verify?'Enter the report\'s inputs AND its printed results — the app recomputes every derived value and flags mismatches.':'Enter the day\'s data — the report builds live below, then generate a PDF for a filed record.'}</p></div>
         <button class="btn btn-primary" onclick="app.dmrPdf()">📄 Generate DMR (PDF)</button>
       </div>
+      ${verify?'':this.wellBar()}
       <div class="rep-in">
         <div class="rf-sec"><div class="rf-h">Header &amp; branding</div><div class="rf-row">
           ${T('Company name','companyName')}
@@ -3640,8 +4513,8 @@ const app = {
   propDelSec(i){ this.prop.secs.splice(i,1); this.renderProposal(document.getElementById('view')); },
   slidesPdf(id){
     if(!this.isPro()){ this.go('pro'); return; }
-    const JP=window.jspdf; if(!JP||!JP.jsPDF){ alert('PDF engine not loaded. Open the app online once so it caches, then it works offline.'); return; }
-    const t=TRAINING.find(x=>x.id===id); if(!t){ alert('Chapter not found.'); return; }
+    const JP=window.jspdf; if(!JP||!JP.jsPDF){ ui.alert('The PDF tool did not load. Close the app completely, open it again and retry.','PDF'); return; }
+    const t=TRAINING.find(x=>x.id===id); if(!t){ ui.ui.alert('Chapter not found.'); return; }
     const doc=new JP.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
     const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=16;
     const NAV=[31,41,74], INK=[34,42,52], AMB=[255,199,68], VIO=[109,92,246], MUT=[120,132,150], BOXBG=[239,236,252];
@@ -3719,10 +4592,10 @@ const app = {
         });
       });
     }
-    doc.save('MudSchool-Ch'+chapterNo+'-slides.pdf');
+    ui.savePdf(doc,'MudSchool-Ch'+chapterNo+'-slides.pdf');
   },
   propPdf(){
-    const JP=window.jspdf; if(!JP||!JP.jsPDF){ alert('PDF engine not loaded. Open the app online once so it caches, then it works offline.'); return; }
+    const JP=window.jspdf; if(!JP||!JP.jsPDF){ ui.alert('The PDF tool did not load. Close the app completely, open it again and retry.','PDF'); return; }
     const p=this.prop; const R=(n,x=0)=>round(n,x);
     const doc=new JP.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
     const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=14;
@@ -3804,7 +4677,7 @@ const app = {
     const pc=doc.internal.getNumberOfPages();
     for(let i=2;i<=pc;i++){ doc.setPage(i); doc.setFontSize(7); doc.setTextColor(140); doc.setFont('helvetica','normal'); doc.text('Drilling Fluids Program  ·  '+(p.well||''),M,H-8); doc.text('Page '+i+' / '+pc,W-M,H-8,{align:'right'}); }
     const nm=('Mud_Proposal_'+(p.well||'well')+'_'+(p.propno?'No'+p.propno:'')).replace(/[^\w\-]+/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'')||'Mud_Proposal';
-    doc.save(nm+'.pdf');
+    ui.savePdf(doc,nm+'.pdf');
   },
   renderProposal(view){
     const p=this.prop; const co=this.dmrCos[p.company]||this.dmrCos.Generic;
@@ -3927,7 +4800,7 @@ const app = {
   renderCalc(view,c){
     if(c.custom==='converter'){ this.pushRecent(c.id); this.renderConverter(view,c); document.getElementById('main').scrollTo(0,0); return; }
     const key='calc_'+c.id;
-    const state=this.vals[key]||(this.vals[key]=Object.fromEntries(c.inputs.map(i=>[i.k,i.def])));
+    const state=this.vals[key]=Object.assign(Object.fromEntries(c.inputs.map(i=>[i.k,i.def])), this.vals[key]||{});   // defaults, then what the user last typed
     let inputs='';
     c.inputs.forEach(i=>{
       if(i.when && !i.when(state)) return;   // hide inputs not relevant to the current mode
@@ -3947,6 +4820,7 @@ const app = {
     const on=this.isFav(c.id);
     const col=catColor(this.catOf(c.id));
     view.innerHTML=`<div class="calc fade" style="--c:${col}"><div class="calc-head"><span class="chi">${iconCalc(c.id,this.catOf(c.id))}</span><div class="cht"><h3>${c.name}</h3><p>${c.desc}</p></div>
+      <button class="resetbtn" onclick="app.resetCalc('${c.id}')" title="Back to the example values">${svgi('refresh')}Reset</button>
       <button class="favbtn ${on?'on':''}" id="favbtn" onclick="app.toggleFav('${c.id}')" title="Save to Favorites">${on?svgi('star-f'):svgi('star')}${on?'Saved':'Save'}</button></div>
       <div class="printhead">Mud Engineer Pro · ${c.name} · Well: __________ · Date: __________ · Engineer: __________</div>
       <div class="calc-body"><div class="inputs"><div class="inlabel">Inputs</div>${inputs}<div id="fslot"></div></div><div class="results" id="results"></div></div></div>`;
@@ -3959,14 +4833,17 @@ const app = {
     // dropdowns keep their raw string value; numeric fields are coerced to Number
     this.vals[key][k]= inp.opts ? val : (val===''? '' : (parseFloat(val)||0));
     // some dropdowns change which inputs are shown — re-render the whole calculator
+    this.valsSave();
     if(inp.rerender){ this.renderCalc(document.getElementById('view'),c); return; }
     this.compute(c);
   },
+  valsSave(){ clearTimeout(this._valsT); this._valsT=setTimeout(()=>{ try{ localStorage.setItem('mep_vals',JSON.stringify(this.vals)); }catch(e){} },400); },
+  resetCalc(id){ delete this.vals['calc_'+id]; this.valsSave(); this.renderCalc(document.getElementById('view'),this.findCalc(id)); ui.toast('Example values restored'); },
   updUnit(id,k,newU){
     const c=this.findCalc(id); const key='calc_'+id; const inp=c.inputs.find(i=>i.k===k); const g=UGMAP[inp.unit];
     const oldU=this.vals[key][k+'_u']||inp.unit; const raw=parseFloat(this.vals[key][k]);
     if(isFinite(raw)) this.vals[key][k]=+uconv(g,raw,oldU,newU).toFixed(6);   // convert the shown value so the physical quantity is unchanged
-    this.vals[key][k+'_u']=newU;
+    this.vals[key][k+'_u']=newU; this.valsSave();
     this.renderCalc(document.getElementById('view'),c);
   },
   compute(c,animate){
@@ -3978,7 +4855,7 @@ const app = {
     let h=`<div class="rtitle">Result</div>`;
     if(r.warn) h+=`<div class="warn">${r.warn}</div>`;
     if(r.main && r.main.v!=='—'){
-      h+=`<div class="result-main"><button class="copybtn" onclick="app.copyResult(this)" title="Copy result">${svgi('copy')}</button><div class="rn">${r.main.n}</div><div class="rv" data-val="${r.main.v}">${r.main.v}<small>${r.main.u}</small></div></div>`;
+      h+=`<div class="result-main"><button class="copybtn" onclick="app.copyResult(this)" title="Copy result">${svgi('copy')}</button><button class="sharebtn" onclick="app.shareResult(this)" title="Share result">${svgi('share')}</button><button class="sharebtn" onclick="app.shareResult(this)" title="Share result">${svgi('share')}</button><div class="rn">${r.main.n}</div><div class="rv" data-val="${r.main.v}">${r.main.v}<small>${r.main.u}</small></div></div>`;
     }
     if(r.rows&&r.rows.length) h+=`<div class="result-rows">`+r.rows.map(row=>`<div class="result-row"><span class="k">${row.k}</span><span class="v">${row.v}</span></div>`).join('')+`</div>`;
     if(r.note) h+=`<div class="note">💡 ${r.note}</div>`;
@@ -3988,8 +4865,27 @@ const app = {
     let f='';
     if(r.formula) f=`<div class="formula"><div class="ft">Formula &amp; working</div><code>${r.formula}</code>${r.steps?`<div class="steps">${r.steps}</div>`:''}</div>`;
     const fs=document.getElementById('fslot'); if(fs) fs.innerHTML=f;
-  }
+    // pinned result (phones): name + value stay in sight while the fields are being edited
+    const okMain=r.main && r.main.v!=='—';
+    document.getElementById('rbN').textContent=okMain ? r.main.n : (r.warn ? 'Check inputs' : '');
+    document.getElementById('rbV').innerHTML=okMain ? esc(r.main.v)+'<small>'+esc(r.main.u||'')+'</small>' : '';
+    this.resbarSync();
+  },
+  resbarSync(){
+    const bar=document.getElementById('resbar'); if(!bar) return;
+    const rm=document.querySelector('#results .result-main,#results .warn');
+    let show=false;
+    if(this.cur.startsWith('calc:') && rm && document.getElementById('rbN').textContent){
+      const vv=window.visualViewport; const visH=vv ? vv.height+vv.offsetTop : innerHeight;
+      const b=rm.getBoundingClientRect(); const tab=document.body.classList.contains('kb') ? 0 : 70;
+      show = b.top > visH - tab - 40 || b.bottom < 60;       // the real result card is off screen
+      if(vv && document.body.classList.contains('kb')){ const kbH=Math.max(0, innerHeight - vv.height - vv.offsetTop); bar.style.bottom=(kbH+8)+'px'; } else bar.style.bottom='';
+    }
+    bar.classList.toggle('in',show);
+  },
+  resbarGo(){ const rm=document.querySelector('#results'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); if(rm) rm.scrollIntoView({behavior:'smooth',block:'start'}); }
 };
+['renderDMR','renderReport','renderProposal'].forEach(fn=>{ const o=app[fn]; app[fn]=function(){ const r=o.apply(this,arguments); try{ this.stepify(); }catch(e){ console.warn('stepify',e); } return r; }; });
 app.init();
 
 /* ---- In-app purchase bridge (Pro one-time unlock) -----------------------------
@@ -4002,9 +4898,12 @@ app.init();
 --------------------------------------------------------------------------------*/
 const PRO_PRODUCT_ID = 'pro_unlock';
 (function initIAP(){
+  let started=false;
   function start(){
     try{
-      if(!window.CdvPurchase || !CdvPurchase.store){ return; }   // web / plugin not installed → skip
+      if(started) return;
+      if(!window.CdvPurchase || !CdvPurchase.store){ return; }
+      started=true;   // web / plugin not installed → skip
       const {store, ProductType, Platform, LogLevel} = CdvPurchase;
       store.verbosity = LogLevel.WARNING;
       store.register([{ id: PRO_PRODUCT_ID, type: ProductType.NON_CONSUMABLE,
@@ -4018,8 +4917,8 @@ const PRO_PRODUCT_ID = 'pro_unlock';
       store.error(e=>{ try{ console.warn('IAP error', e && e.code, e && e.message); }catch(_){} });
       store.initialize().then(()=>{ checkOwned(); });
       window.__mepIAP = {
-        buy(){ try{ const p=store.get(PRO_PRODUCT_ID); const o=p && p.getOffer && p.getOffer(); if(o) o.order(); else alert('Pro is not available right now — please try again shortly.'); }catch(e){ alert('Purchase could not be started.'); } },
-        restore(){ try{ store.restorePurchases(); }catch(e){} }
+        buy(){ try{ const p=store.get(PRO_PRODUCT_ID); const o=p && p.getOffer && p.getOffer(); if(o) o.order(); else ui.alert('The store is not answering right now. Please check your connection and try again.','Unlock Pro'); }catch(e){ ui.alert('The purchase could not be started. Please try again.','Unlock Pro'); } },
+        restore(){ try{ ui.toast('Checking your purchases…'); Promise.resolve(store.restorePurchases()).then(()=>{ setTimeout(()=>{ if(!app.pro) ui.alert('No Pro purchase was found on this store account.','Restore purchase'); else ui.toast('Pro restored'); },1200); }).catch(()=>{}); }catch(e){} }
       };
     }catch(e){ /* leave __mepIAP undefined → buyPro() shows its friendly fallback */ }
   }
