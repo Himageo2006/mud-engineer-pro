@@ -770,7 +770,7 @@ button,.card,.hubcard,.navitem,.tab,.topbtn,.btn,.sheet-o{-webkit-tap-highlight-
 .dlg{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line2);border-radius:20px;box-shadow:var(--shadow-lg);padding:22px 20px 16px;transform:scale(.94);transition:transform .22s cubic-bezier(.2,.9,.3,1.2);text-align:center}
 .dlg-ov.in .dlg{transform:none}
 .dlg h4{margin:0 0 8px;font-size:17px;font-weight:750;font-family:var(--font-h);letter-spacing:-.2px}
-.dlg p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.55}
+.dlg p{white-space:pre-line;margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.55}
 .dlg-btns{display:flex;gap:10px}
 .dlg-btns button{flex:1;min-height:46px;border-radius:13px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-family:var(--font);font-size:14.5px;font-weight:700;cursor:pointer}
 .dlg-btns button.pri{background:var(--accent);border-color:var(--accent);color:#001}
@@ -795,8 +795,8 @@ button,.card,.hubcard,.navitem,.tab,.topbtn,.btn,.sheet-o{-webkit-tap-highlight-
 .tmpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:13px;font-weight:600}
 .tmpbar b{color:var(--accent);font-variant-numeric:tabular-nums}
 .tmpbar .btn{margin-left:auto}
-.adbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:13px;padding:10px 18px;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer}
-.adbtn svg{width:18px;height:18px;color:var(--accent)}
+.adbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin-top:12px;border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#04222b;border-radius:13px;padding:14px 20px;font-family:var(--font);font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(45,212,191,.28)}
+.adbtn svg{width:22px;height:22px;color:#04222b}
 .adbtn[disabled]{opacity:.6}
 .adnote{color:var(--faint);font-size:12px;margin-top:10px}
 </style>
@@ -3312,10 +3312,10 @@ const app = {
   },
   adUnlock(key){
     const b=document.getElementById('adbtn'); if(b){ if(b.disabled) return; b.disabled=true; b.lastChild.textContent=' Loading ad…'; }
-    const reset=()=>{ const x=document.getElementById('adbtn'); if(x){ x.disabled=false; x.lastChild.textContent=' Watch an ad — unlock for 1 hour'; } };
+    const reset=()=>{ const x=document.getElementById('adbtn'); if(x){ x.disabled=false; x.lastChild.textContent=' Watch an ad to unlock'; } };
     Ads.show(()=>{
       this.tmp[key]=Date.now()+TMP_MS; this._grantAt=Date.now(); this.tmpSave();
-      ui.tap('heavy'); this.buildNav(); this.go(this.cur,true,'tab'); ui.toast('Unlocked for 1 hour');
+      ui.tap('heavy'); this.buildNav(); this.go(this.cur,true,'tab'); ui.toast('Unlocked');
     }, why=>{ reset();
       ui.toast(why==='closed' ? 'Watch the whole ad to unlock.' : 'No ad is available right now. Please try again in a moment.',3600); });
   },
@@ -3740,7 +3740,7 @@ const app = {
       <h3>${title} <span class="pro-tag">PRO</span></h3>
       <p>${sub||'This is a Pro feature.'} Unlock the full professional toolkit with a one-time purchase — it works completely offline.</p>
       <div class="pro-cta-box" style="margin-top:4px"><button class="btn btn-primary pro-buy" onclick="app.go('pro')">${svgi('star-f')} Unlock all of Pro</button>
-        ${key?`<div><button class="adbtn" id="adbtn" onclick="app.adUnlock('${key}')">${svgi('play')}<span> Watch an ad — unlock for 1 hour</span></button></div><div class="adnote">Opens this one feature for an hour while you keep the app open. Pro unlocks everything for good, with no ads.</div>`:''}</div>
+        ${key?`<div><button class="adbtn" id="adbtn" onclick="app.adUnlock('${key}')">${svgi('play')}<span> Watch an ad to unlock</span></button></div><div class="adnote">Opens this one feature while you keep the app open. Pro unlocks everything for good, with no ads.</div>`:''}</div>
     </div></div>`;
     window.scrollTo(0,0); document.getElementById('main').scrollTo(0,0);
   },
@@ -4914,10 +4914,30 @@ const PRO_PRODUCT_ID = 'pro_unlock';
         .approved(tr=>{ try{ if(tr.products && tr.products.some(p=>p.id===PRO_PRODUCT_ID)) grant(); }catch(e){} try{ tr.finish(); }catch(e){} })
         .verified(rc=>{ try{ rc.finish(); }catch(e){} checkOwned(); })
         .productUpdated(()=>{ checkOwned(); });
-      store.error(e=>{ try{ console.warn('IAP error', e && e.code, e && e.message); }catch(_){} });
-      store.initialize().then(()=>{ checkOwned(); });
+      let lastErr=null, busy=false;
+      const note = e=>{ if(e) lastErr = (e.code!=null?e.code+': ':'') + (e.message||e); };
+      store.error(e=>{ note(e); try{ console.warn('IAP error', e && e.code, e && e.message); }catch(_){} });
+      const plat = (window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform()==='ios') ? Platform.APPLE_APPSTORE : Platform.GOOGLE_PLAY;
+      store.initialize([plat]).then(errs=>{ try{ (errs||[]).forEach(note); }catch(_){} checkOwned(); }).catch(note);
+      const offer = ()=>{ try{ const p=store.get(PRO_PRODUCT_ID); return (p && p.getOffer && p.getOffer()) || null; }catch(e){ return null; } };
+      const wait = ms=>new Promise(r=>setTimeout(r,ms));
       window.__mepIAP = {
-        buy(){ try{ const p=store.get(PRO_PRODUCT_ID); const o=p && p.getOffer && p.getOffer(); if(o) o.order(); else ui.alert('The store is not answering right now. Please check your connection and try again.','Unlock Pro'); }catch(e){ ui.alert('The purchase could not be started. Please try again.','Unlock Pro'); } },
+        // The product list can still be loading (or a first request can fail) when the button is tapped:
+        // ask the store again and wait a few seconds before giving up, and say why if it still fails.
+        async buy(){
+          if(busy) return; busy=true;
+          try{
+            let o=offer();
+            if(!o){
+              ui.toast('Contacting the store…');
+              try{ await Promise.race([Promise.resolve(store.update()), wait(4000)]); }catch(e){ note(e); }
+              for(let i=0;i<12 && !(o=offer());i++) await wait(500);
+            }
+            if(o){ const r=await o.order(); if(r && r.isError && r.code!==CdvPurchase.ErrorCode.PAYMENT_CANCELLED){ note(r); ui.alert('The purchase could not be completed. Please try again.'+(lastErr?'\n\nDetails: '+lastErr:''),'Unlock Pro'); } }
+            else ui.alert('The store is not answering right now. Please check your connection and try again.\n\nDetails: '+(lastErr||('product not returned by the store ('+((store.products||[]).length)+' loaded)')),'Unlock Pro');
+          }catch(e){ note(e); ui.alert('The purchase could not be started. Please try again.'+(lastErr?'\n\nDetails: '+lastErr:''),'Unlock Pro'); }
+          finally{ busy=false; }
+        },
         restore(){ try{ ui.toast('Checking your purchases…'); Promise.resolve(store.restorePurchases()).then(()=>{ setTimeout(()=>{ if(!app.pro) ui.alert('No Pro purchase was found on this store account.','Restore purchase'); else ui.toast('Pro restored'); },1200); }).catch(()=>{}); }catch(e){} }
       };
     }catch(e){ /* leave __mepIAP undefined → buyPro() shows its friendly fallback */ }
