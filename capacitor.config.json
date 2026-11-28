@@ -2,8 +2,22 @@
   "appId": "com.mudengineer.pro",
   "appName": "Mud Engineer Pro",
   "webDir": "www",
-  "bundledWebRuntime": false,
-  "backgroundColor": "#0f1419",
-  "android": { "allowMixedContent": false },
-  "ios": { "contentInset": "always" }
+  "backgroundColor": "#0a1122",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 700,
+      "launchAutoHide": true,
+      "backgroundColor": "#0a1122",
+      "showSpinner": false
+    }
+  }
 }

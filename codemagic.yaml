@@ -23,7 +23,7 @@ workflows:
     environment:
       groups:
         - ios            # holds CERTIFICATE_PRIVATE_KEY for the account's distribution cert
-      node: 20
+      node: 22
       xcode: latest
       cocoapods: default
       vars:
@@ -36,9 +36,12 @@ workflows:
       - name: Add iOS platform, generate icons & sync web app
         script: |
           node copy-web.js
-          [ -d ios ] || npx cap add ios
+          [ -d ios ] || npx cap add ios --packagemanager CocoaPods
           npx @capacitor/assets generate --ios || true
           npx cap sync ios
+          # No App Tracking Transparency: ads are non-personalised (contextual) only, so the ATT key the
+          # LevelPlay sync hook injects is removed again and the prompt never appears (same as the games).
+          /usr/libexec/PlistBuddy -c "Delete :NSUserTrackingUsageDescription" ios/App/App/Info.plist 2>/dev/null || echo "ATT key already absent"
       - name: Raise iOS deployment target to 15 & mark app encryption-exempt
         script: |
           cd ios/App
@@ -51,7 +54,7 @@ workflows:
           # Meta SDK for Facebook/Instagram app-install ad measurement (AEM, no IDFA)
           node ../../scripts/add-fbsdk-ios.cjs 1857511288592188 f9ae5e3df7015285b0918cc5a549bb9d "Mud Engineer Pro"
           # App version shown in the App Store (template default is 1.0)
-          sed -i '' 's/MARKETING_VERSION = [0-9.]*;/MARKETING_VERSION = 1.1;/g' App.xcodeproj/project.pbxproj
+          sed -i '' 's/MARKETING_VERSION = [0-9.]*;/MARKETING_VERSION = 1.2;/g' App.xcodeproj/project.pbxproj
           # Reinstall pods against the new platform
           pod install
       - name: Set up code signing (reuse account distribution cert, create profile)
@@ -107,7 +110,7 @@ workflows:
     environment:
       android_signing:
         - mudengineer_upload   # keystore reference uploaded in Codemagic (see note above)
-      node: 20
+      node: 22
       vars:
         PACKAGE_NAME: "com.mudengineer.pro"
     scripts:
@@ -125,8 +128,12 @@ workflows:
           sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 36/' android/variables.gradle || true
           # Google Play's automatic protection rejects bundles whose minSdk is below 24.
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle || true
-          sed -i 's#com.android.tools.build:gradle:[0-9.]*#com.android.tools.build:gradle:8.9.1#' android/build.gradle || true
-          sed -i 's#gradle-[0-9.]*-all.zip#gradle-8.11.1-all.zip#' android/gradle/wrapper/gradle-wrapper.properties || true
+          # AGP / Gradle: keep the versions the Capacitor 8 template ships with.
+          # Unity Ads 4.21.0 (required after the ironSource network shutdown, 31 Dec 2026) + matching adapter;
+          # forced because the LevelPlay sync hook regenerates its adapter block with older versions.
+          node scripts/pin-unity-ads.cjs
+          # navy launch colours instead of the template white flash
+          node scripts/android-theme.cjs
       - name: Point Gradle at the Android SDK
         script: echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
       - name: Inject release signing (reads Codemagic keystore env vars)
@@ -162,7 +169,7 @@ workflows:
           echo "versionCode -> $NEXT (latest Play: ${LATEST:-unknown})"
           sed -i "s/versionCode [0-9][0-9]*/versionCode $NEXT/" app/build.gradle
           # android/ is not tracked in git, so the store version name is set here (keep in step with iOS).
-          sed -i 's/versionName "[0-9.]*"/versionName "1.1"/' app/build.gradle
+          sed -i 's/versionName "[0-9.]*"/versionName "1.2"/' app/build.gradle
       - name: Build signed release AAB
         script: |
           cd android
