@@ -24,7 +24,7 @@ workflows:
       groups:
         - ios            # holds CERTIFICATE_PRIVATE_KEY for the account's distribution cert
       node: 22
-      xcode: latest
+      xcode: 26.6  # Xcode 27 builds crash at launch until the app adopts UIScene
       cocoapods: default
       vars:
         BUNDLE_ID: "com.mudengineer.pro"
