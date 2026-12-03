@@ -134,6 +134,8 @@ workflows:
           node scripts/pin-unity-ads.cjs
           # navy launch colours instead of the template white flash
           node scripts/android-theme.cjs
+          # Meta SDK so Facebook/Instagram app-install adverts can be measured
+          node scripts/add-fbsdk-android.cjs 1857511288592188 f9ae5e3df7015285b0918cc5a549bb9d
       - name: Point Gradle at the Android SDK
         script: echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
       - name: Inject release signing (reads Codemagic keystore env vars)
@@ -169,7 +171,7 @@ workflows:
           echo "versionCode -> $NEXT (latest Play: ${LATEST:-unknown})"
           sed -i "s/versionCode [0-9][0-9]*/versionCode $NEXT/" app/build.gradle
           # android/ is not tracked in git, so the store version name is set here (keep in step with iOS).
-          sed -i 's/versionName "[0-9.]*"/versionName "1.2"/' app/build.gradle
+          sed -i 's/versionName "[0-9.]*"/versionName "1.2.1"/' app/build.gradle
       - name: Build signed release AAB
         script: |
           cd android
