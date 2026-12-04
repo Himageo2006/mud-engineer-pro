@@ -43,3 +43,30 @@ patch(J + 'consent/TcfPrefs.java', [
 patch('ios/Sources/LevelPlayAdsPlugin/TcfPrefs.swift', [
   [/d\.set\(0, forKey: gdprApplies\)/, 'd.set(granted ? 0 : 1, forKey: gdprApplies) // ' + MARK],
 ]);
+
+//  3. A "Decline" given before fix 2 still read as GRANTED: the stored refusal now wins.
+patch(J + 'consent/CustomModalConsentProvider.java', [
+  [/public ConsentStatus getStatus\(\) \{/, '$&\n        // ' + MARK + '\n' +
+    '        if (ConsentStatus.DENIED.name().equals(prefs().getString(KEY_STATUS, null))) {\n' +
+    '            TcfPrefs.writeStub(context, false);\n' +
+    '            return ConsentStatus.DENIED;\n' +
+    '        }'],
+]);
+
+//  4. iOS: same stored refusal; report the banner height; honour isAutoShow:false.
+const S = 'ios/Sources/LevelPlayAdsPlugin/';
+patch(S + 'LevelPlayAdsImpl.swift', [
+  [/public func consentStatus\(\) -> String \{/, '$&\n        // ' + MARK + '\n' +
+    '        if UserDefaults.standard.string(forKey: consentKey) == "DENIED" {\n' +
+    '            TcfPrefs.writeStub(granted: false)\n' +
+    '            return "DENIED"\n' +
+    '        }'],
+  [/\/\/ MARK: - Banner\r?\n/, '$&    public var lastBannerHeight: Double = 50\n'],
+  [/viewController\.view\.addSubview\(banner\)/, '$&\n            self.lastBannerHeight = Double(size.height)'],
+]);
+patch(S + 'LevelPlayAdsPlugin.swift', [
+  [/(completion: nil\)|viewController: vc\) \{ success, error in\s*if success \{\s*)call\.resolve\(\)/,
+    '$1// ' + MARK + '\n' +
+    '                if !call.getBool("isAutoShow", true) { self.implementation.hideBanner() }\n' +
+    '                call.resolve(["height": self.implementation.lastBannerHeight])'],
+]);
