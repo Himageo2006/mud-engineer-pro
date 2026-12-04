@@ -3036,6 +3036,19 @@ const TMP_MS = 60*60*1000;        // an ad unlock lasts one hour …
 const BG_GRACE_MS = 60*1000;      // … and ends if the app is left for more than a minute
 const AD_RETRY_MS = [5e3,15e3,30e3,60e3,120e3];
 const AD_WAIT_MS = 10000;
+// Consent: the Accept/Decline dialog is shown only in Europe (GDPR). A refusal is written with
+// gdprApplies=1 so it stays a refusal and ads still load (non-personalised).
+function adInEurope(){try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+  return !z||/^(Europe\/|Arctic\/|Atlantic\/(Canary|Madeira|Azores|Reykjavik|Faroe)|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta)/.test(z);}catch(e){return true;}}
+async function adConsent(L,att){
+  try{
+    if(att==='DENIED'||att==='RESTRICTED'){ // no dialog after an ATT refusal (App Review 5.1.1)
+      await L.persistConsent({granted:false,keys:{IABTCF_gdprApplies:1,IABTCF_PurposeConsents:'0000000000'}});return;}
+    if(!adInEurope()){const d=await L.getConsentData();
+      if(!d||d.status==='UNKNOWN'){await L.persistConsent({granted:true,keys:{IABTCF_gdprApplies:0,IABTCF_PurposeConsents:'1111111111'}});return;}}
+    await L.requestConsentInfo(); // shows the dialog, or applies the stored answer
+  }catch(e){console.warn('consent',e);}
+}
 const Ads = {
   plugin:null, ready:false, _started:false, _busy:false, _cb:null, _fail:null, _rewarded:false,
   _loading:false, _retryT:null, _retryN:0, _initT:null, _initN:0, _initing:false,
@@ -3064,7 +3077,7 @@ const Ads = {
     if(this._started || !NATIVE) return; this._started=true;
     const L=plug('LevelPlayAds'); if(!L){ console.warn('LevelPlay plugin not found'); return; }
     this.plugin=L;
-    try{ if(L.requestConsentInfo) await L.requestConsentInfo(); }catch(e){ console.warn('consent',e); }   // GDPR/CCPA decision before any load
+    await adConsent(L);   // GDPR decision before any load
     try{
       L.addListener('onRewardedAdLoaded',        ()=>{ this._loading=false; this._retryN=0; clearTimeout(this._retryT); this._retryT=null; });
       L.addListener('onRewardedAdLoadFailed',    ()=>{ this._loading=false; this._retry(); });

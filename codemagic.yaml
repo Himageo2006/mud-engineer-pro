@@ -42,6 +42,7 @@ workflows:
           # No App Tracking Transparency: ads are non-personalised (contextual) only, so the ATT key the
           # LevelPlay sync hook injects is removed again and the prompt never appears (same as the games).
           /usr/libexec/PlistBuddy -c "Delete :NSUserTrackingUsageDescription" ios/App/App/Info.plist 2>/dev/null || echo "ATT key already absent"
+          node scripts/add-skadnetworks.cjs ios/App/App/Info.plist
       - name: Raise iOS deployment target to 15 & mark app encryption-exempt
         script: |
           cd ios/App
@@ -54,7 +55,7 @@ workflows:
           # Meta SDK for Facebook/Instagram app-install ad measurement (AEM, no IDFA)
           node ../../scripts/add-fbsdk-ios.cjs 1857511288592188 f9ae5e3df7015285b0918cc5a549bb9d "Mud Engineer Pro"
           # App version shown in the App Store (template default is 1.0)
-          sed -i '' 's/MARKETING_VERSION = [0-9.]*;/MARKETING_VERSION = 1.2;/g' App.xcodeproj/project.pbxproj
+          sed -i '' 's/MARKETING_VERSION = [0-9.]*;/MARKETING_VERSION = 1.2.1;/g' App.xcodeproj/project.pbxproj
           # Reinstall pods against the new platform
           pod install
       - name: Set up code signing (reuse account distribution cert, create profile)
