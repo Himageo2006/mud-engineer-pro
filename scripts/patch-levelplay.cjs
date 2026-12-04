@@ -9,10 +9,10 @@ const base = path.join(__dirname, '..', 'node_modules', 'capacitor-levelplay-ads
 const J = 'android/src/main/java/com/capacitor/plugins/levelplay/';
 const MARK = 'PATCHED(ads-fix)';
 
-function patch(file, edits) {
+function patch(file, edits, mark = MARK) {
   const p = path.join(base, file);
   let s = fs.readFileSync(p, 'utf8');
-  if (s.includes(MARK)) return;
+  if (s.includes(mark)) return;
   for (const [re, to] of edits) {
     if (!re.test(s)) throw new Error('patch-levelplay: anchor not found in ' + file + ' ' + re);
     s = s.replace(re, to);
@@ -70,3 +70,10 @@ patch(S + 'LevelPlayAdsPlugin.swift', [
     '                if !call.getBool("isAutoShow", true) { self.implementation.hideBanner() }\n' +
     '                call.resolve(["height": self.implementation.lastBannerHeight])'],
 ]);
+
+//  5. iOS: a changed answer (Ad choices) kept the old global "all" flag until relaunch.
+//     Own marker: LevelPlayAdsImpl.swift already carries MARK from fix 4.
+patch(S + 'LevelPlayAdsImpl.swift', [
+  [/if gdprConsents\.isEmpty \{(?=\s*gdprConsents\["all"\] = NSNumber\(value: granted\)\s*\}\s*LPMPrivacySettings)/g,
+    'if gdprConsents.isEmpty || gdprConsents["all"] != nil { // ' + MARK + ' all'],
+], MARK + ' all');

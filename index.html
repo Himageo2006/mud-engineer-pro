@@ -3035,7 +3035,9 @@ const LEVELPLAY = {
 const TMP_MS = 60*60*1000;        // an ad unlock lasts one hour …
 const BG_GRACE_MS = 60*1000;      // … and ends if the app is left for more than a minute
 const AD_RETRY_MS = [5e3,15e3,30e3,60e3,120e3];
-const AD_WAIT_MS = 10000;
+const AD_WAIT_MS = 20000;         // slow rig-site networks need a while to fill
+const AD_SHOW_MS = 15000;         // no "displayed" event by then → the show is stuck
+const PRIVACY_URL = 'https://himageo2006.github.io/mud-engineer-pro/privacy.html';
 // Consent: the Accept/Decline dialog is shown only in Europe (GDPR). A refusal is written with
 // gdprApplies=1 so it stays a refusal and ads still load (non-personalised).
 function adInEurope(){try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
@@ -3046,25 +3048,29 @@ async function adConsent(L,att){
       await L.persistConsent({granted:false,keys:{IABTCF_gdprApplies:1,IABTCF_PurposeConsents:'0000000000'}});return;}
     if(!adInEurope()){const d=await L.getConsentData();
       if(!d||d.status==='UNKNOWN'){await L.persistConsent({granted:true,keys:{IABTCF_gdprApplies:0,IABTCF_PurposeConsents:'1111111111'}});return;}}
-    await L.requestConsentInfo(); // shows the dialog, or applies the stored answer
+    await L.requestConsentInfo({privacyPolicyUrl:PRIVACY_URL}); // shows the dialog, or applies the stored answer
   }catch(e){console.warn('consent',e);}
 }
 const Ads = {
-  plugin:null, ready:false, _started:false, _busy:false, _cb:null, _fail:null, _rewarded:false,
+  plugin:null, ready:false, _started:false, _consented:false, _busy:false, _cb:null, _fail:null, _rewarded:false,
   _loading:false, _retryT:null, _retryN:0, _initT:null, _initN:0, _initing:false,
+  _seq:0, _inAd:false, _shown:false, _adEnd:0, _showT:null, _resumeT:null, _closeT:null,
   key(){ return PLATFORM==='ios' ? LEVELPLAY.appKeyIos : LEVELPLAY.appKey; },
   unit(){ return PLATFORM==='ios' ? LEVELPLAY.rewardedUnitIos : LEVELPLAY.rewardedUnit; },
+  off(){ return !!app.pro; },       // Pro owners: never init, never load
+  stop(){ clearTimeout(this._retryT); this._retryT=null; clearTimeout(this._initT); this._initT=null; },
   _load(){
-    if(!this.plugin || !this.ready) return;
+    if(this.off() || !this.plugin || !this.ready) return;
     this._loading=true;
-    let p; try{ p=this.plugin.loadRewarded({adUnitId:this.unit()}); }catch(e){ p=Promise.reject(e); }
+    // autoReload:false — this file reloads after a close; the Android plugin would otherwise load a second time
+    let p; try{ p=this.plugin.loadRewarded({adUnitId:this.unit(), autoReload:false}); }catch(e){ p=Promise.reject(e); }
     Promise.resolve(p).catch(e=>{ if(/Superseded/i.test(String(e&&e.message||e))) return; this._loading=false; this._retry(); });
   },
-  _retry(){ if(this._retryT) return;
+  _retry(){ if(this._retryT || this.off()) return;
     const ms=AD_RETRY_MS[Math.min(this._retryN,AD_RETRY_MS.length-1)]; this._retryN++;
     this._retryT=setTimeout(()=>{ this._retryT=null; if(!this._loading && !document.hidden) this._load(); }, ms); },
   async _init(){
-    if(this.ready || this._initing || !this.plugin) return;
+    if(this.off() || !this._consented || this.ready || this._initing || !this.plugin) return;
     this._initing=true;
     try{ await this.plugin.initialize({appKey:this.key(), isTesting:LEVELPLAY.testing}); this.ready=true; this._initN=0; this._load(); }
     catch(e){ console.warn('LevelPlay init failed',e); clearTimeout(this._initT);
@@ -3072,46 +3078,84 @@ const Ads = {
       this._initT=setTimeout(()=>{ this._initT=null; if(!document.hidden) this._init(); }, ms); }
     finally{ this._initing=false; }
   },
+  _initNow(){ this._initN=0; clearTimeout(this._initT); this._initT=null; return this._init(); },
+  /* app came back to the front, or the network did: make sure an ad is cached */
+  async _refresh(){
+    if(this.off() || !this.plugin) return;
+    if(!this.ready){ this._initNow(); return; }
+    if(this._loading || this._inAd) return;
+    try{ const r=await this.plugin.isRewardedReady(); if(r && r.isReady) return; }catch(e){}
+    this._retryN=0; clearTimeout(this._retryT); this._retryT=null; this._load();
+  },
+  _free(){ this._busy=false; this._inAd=false; this._shown=false; clearTimeout(this._showT); clearTimeout(this._resumeT); app.adBtnSync(); },
+  _closed(){
+    if(this._inAd) this._adEnd=Date.now();
+    this._free(); this._load();
+    // some networks report "closed" before "rewarded": _cb is kept until the next show, so a late reward still lands
+    clearTimeout(this._closeT);
+    this._closeT=setTimeout(()=>{ if(!this._rewarded && this._fail){ const f=this._fail; this._fail=null; f('closed'); } }, 1500);
+  },
+  _watchShow(n){
+    clearTimeout(this._showT);
+    this._showT=setTimeout(()=>{
+      if(n!==this._seq || !this._busy || this._shown) return;
+      if(document.hidden){ this._watchShow(n); return; }      // something is covering the app: may be the ad
+      const f=this._fail; this._fail=null; this._free(); if(f) f('error'); this._load();
+    }, AD_SHOW_MS);
+  },
+  /* Android only: our screen is in front again, so the ad is gone even if "closed" never arrived.
+     (On iOS the app can come back while the ad is still playing.) */
+  _appState(active){
+    clearTimeout(this._resumeT);
+    if(!active || PLATFORM!=='android' || !this._busy || !this._shown) return;
+    const n=this._seq;
+    this._resumeT=setTimeout(()=>{ if(n===this._seq && this._busy && this._shown && !document.hidden) this._closed(); }, 3000);
+  },
   /* Lazy: called the first time a free user meets a locked screen, never for Pro owners. */
   async start(){
-    if(this._started || !NATIVE) return; this._started=true;
+    if(this._started || !NATIVE || this.off()) return; this._started=true;
     const L=plug('LevelPlayAds'); if(!L){ console.warn('LevelPlay plugin not found'); return; }
     this.plugin=L;
     await adConsent(L);   // GDPR decision before any load
+    this._consented=true;
     try{
       L.addListener('onRewardedAdLoaded',        ()=>{ this._loading=false; this._retryN=0; clearTimeout(this._retryT); this._retryT=null; });
       L.addListener('onRewardedAdLoadFailed',    ()=>{ this._loading=false; this._retry(); });
+      L.addListener('onRewardedAdDisplayed',     ()=>{ this._shown=true; this._inAd=true; clearTimeout(this._showT); });
       L.addListener('onRewardedAdRewarded',      ()=>{ this._rewarded=true; const cb=this._cb; this._cb=null; this._fail=null; if(cb) cb(); });
-      L.addListener('onRewardedAdClosed',        ()=>{ this._busy=false; this._load();
-        // some networks report "closed" a beat before "rewarded" — give the reward a moment to land
-        setTimeout(()=>{ if(!this._rewarded && this._fail){ const f=this._fail; this._cb=null; this._fail=null; f('closed'); } }, 1500); });
-      L.addListener('onRewardedAdDisplayFailed', ()=>{ this._busy=false; const f=this._fail; this._cb=null; this._fail=null; if(f) f('error'); this._load(); });
-      document.addEventListener('visibilitychange', async ()=>{
-        if(document.hidden) return;
-        if(!this.ready){ this._initN=0; clearTimeout(this._initT); this._initT=null; this._init(); return; }
-        if(this._loading) return;
-        try{ const r=await L.isRewardedReady(); if(r && r.isReady) return; }catch(e){}
-        this._retryN=0; clearTimeout(this._retryT); this._retryT=null; this._load();
-      });
+      L.addListener('onRewardedAdClosed',        ()=>this._closed());
+      L.addListener('onRewardedAdDisplayFailed', ()=>{ const f=this._fail; this._cb=null; this._fail=null; this._free(); if(f) f('error'); this._load(); });
+      document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) this._refresh(); });
+      window.addEventListener('online', ()=>this._refresh());
+      const A=plug('App'); if(A && A.addListener) A.addListener('appStateChange', s=>this._appState(!!(s && s.isActive)));
     }catch(e){ console.warn('LevelPlay listeners failed',e); }
     await this._init();
   },
-  /* Show one rewarded ad. onReward only after a completed view; onFail('noad'|'closed'|'error') otherwise. */
-  async show(onReward,onFail){
+  /* Show one rewarded ad. onReward only after a completed view; onFail('noad'|'closed'|'error'|'busy'|'left') otherwise.
+     wanted() says whether the user is still on the screen that asked. */
+  async show(onReward,onFail,wanted){
     if(!NATIVE){ ui.toast('Test mode — simulated ad'); setTimeout(()=>onReward&&onReward(),900); return; }   // web test hook (mep_forcegate)
-    if(this._busy) return;
+    if(this.off()){ onFail&&onFail('left'); return; }
+    if(this._busy){ onFail&&onFail('busy'); return; }
     this._busy=true;
+    const n=++this._seq, here=()=>!this.off() && (!wanted || wanted());
+    const give=why=>{ this._free(); onFail&&onFail(why); };
     try{
-      if(!this._started) this.start();
+      if(!this._started) this.start(); else if(!this.ready) this._initNow();
       let ok=false;
-      for(let w=0; w<=AD_WAIT_MS; w+=500){
+      for(let w=0; w<=AD_WAIT_MS && here(); w+=500){
         if(this.ready && this.plugin){ const r=await this.plugin.isRewardedReady(); if(r && r.isReady){ ok=true; break; } if(!this._loading) this._load(); }
         await sleep(500);
       }
-      if(!ok){ this._busy=false; onFail&&onFail('noad'); return; }
+      if(!here() || document.hidden){ give('left'); return; }
+      if(!ok){ give('noad'); return; }
+      clearTimeout(this._closeT);
       this._rewarded=false; this._cb=onReward||null; this._fail=onFail||null;
+      this._inAd=true; this._shown=false; this._watchShow(n);
       await this.plugin.showRewarded();
-    }catch(e){ console.warn('rewarded ad error',e); this._busy=false; this._cb=null; this._fail=null; onFail&&onFail('error'); }
+    }catch(e){ console.warn('rewarded ad error',e);
+      if(n!==this._seq || !this._busy) return;      // already answered by an event or the watchdog
+      this._cb=null; this._fail=null; give('error'); }
   }
 };
 
@@ -3297,7 +3341,11 @@ const app = {
   tmp: lsGet('mep_tmp',{}), _grantAt:0,
   wells: lsGet('mep_wells',[]),
   tmpSave(){ try{ localStorage.setItem('mep_tmp',JSON.stringify(this.tmp)); }catch(e){} },
-  tmpLeft(key){ const e=this.tmp[key]; if(!e) return 0; const l=e-Date.now();
+  clockCheck(){   // a clock set back would stretch an unlock again and again → drop them all
+    try{ const now=Date.now(), seen=+localStorage.getItem('mep_seen')||0;
+      localStorage.setItem('mep_seen',String(now));
+      if(now<seen-60000){ this.tmp={}; this.tmpSave(); } }catch(e){} },
+  tmpLeft(key){ this.clockCheck(); const e=this.tmp[key]; if(!e) return 0; const l=e-Date.now();
     if(l<=0 || l>TMP_MS+5000){ delete this.tmp[key]; this.tmpSave(); return 0; }   // expired, or the clock was moved
     return l; },
   routeKey(route){ route=route||this.cur;
@@ -3309,8 +3357,8 @@ const app = {
   bgMark(){ try{ if(!localStorage.getItem('mep_bg')) localStorage.setItem('mep_bg',String(Date.now())); }catch(e){} },
   fgCheck(){
     let t=0; try{ t=+localStorage.getItem('mep_bg')||0; localStorage.removeItem('mep_bg'); }catch(e){}
-    if(!t || !Object.keys(this.tmp).length) return;
-    const from=Math.max(t,this._grantAt||0);         // time spent watching the ad itself does not count
+    if(!t || !Object.keys(this.tmp).length || Ads._inAd) return;
+    const from=Math.max(t,this._grantAt||0,Ads._adEnd||0);   // time spent watching an ad does not count
     if(Date.now()-from > BG_GRACE_MS) this.tmpRelock('Pro features locked again after leaving the app.');
   },
   tmpRelock(msg){
@@ -3324,15 +3372,21 @@ const app = {
     if(left<=0){ this.buildNav(); this.go(this.cur,true,'tab'); ui.toast('Time is up — this feature is locked again.',3600); return; }
     const el=document.getElementById('tmpleft'); if(el){ const s=Math.ceil(left/1000); el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
   },
+  adBtnSync(){ const x=document.getElementById('adbtn'); if(x){ x.disabled=!!Ads._busy; x.lastChild.textContent=Ads._busy?' Loading ad…':' Watch an ad to unlock'; } },
   adUnlock(key){
     const b=document.getElementById('adbtn'); if(b){ if(b.disabled) return; b.disabled=true; b.lastChild.textContent=' Loading ad…'; }
-    const reset=()=>{ const x=document.getElementById('adbtn'); if(x){ x.disabled=false; x.lastChild.textContent=' Watch an ad to unlock'; } };
+    const route=this.cur;
     Ads.show(()=>{
+      this.clockCheck();
       this.tmp[key]=Date.now()+TMP_MS; this._grantAt=Date.now(); this.tmpSave();
       ui.tap('heavy'); this.buildNav(); this.go(this.cur,true,'tab'); ui.toast('Unlocked');
-    }, why=>{ reset();
-      ui.toast(why==='closed' ? 'Watch the whole ad to unlock.' : 'No ad is available right now. Please try again in a moment.',3600); });
+    }, why=>{ this.adBtnSync();
+      if(why==='left') return;
+      ui.toast(why==='closed' ? 'Watch the whole ad to unlock.' : why==='busy' ? 'An ad is already on its way. Please wait a moment.' : 'No ad is available right now. Please try again in a moment.',3600);
+    }, ()=>this.cur===route);
   },
+  adChoices(){ const L=plug('LevelPlayAds'); if(!L || this.pro) return;
+    Promise.resolve(L.showPrivacyOptions({privacyPolicyUrl:PRIVACY_URL})).catch(e=>console.warn('consent',e)); },
   /* ---------- rating prompt + app sharing ---------- */
   rateMaybe(){ try{
       if(!NATIVE || lsGet('mep_rated',false)) return;
@@ -3609,7 +3663,8 @@ const app = {
        row('activity','#f472b6','Visual effects', fx==='auto'?'Chosen for this phone automatically':'', 'app.fxCycle()', fx==='auto'?('Auto · '+(this.fxSlow()?'reduced':'full')):(fx==='full'?'Full':'Reduced'))+
        row('moon','#8b7cf6','Appearance','','app.toggleTheme();app.renderMore(document.getElementById(\'view\'))', light?'Light':'Dark')+
        (NATIVE?row('heart','#f472b6','Rate Mud Engineer Pro','A rating helps other engineers find the app.','app.rateApp()'):'')+
-       row('share','#2dd4bf','Share the app','Send it to a colleague','app.shareApp()')+`</div>`;
+       row('share','#2dd4bf','Share the app','Send it to a colleague','app.shareApp()')+
+       (NATIVE && !this.pro && adInEurope() && plug('LevelPlayAds')?row('check','#2dd4bf','Ad choices','Change your answer about personalised ads','app.adChoices()'):'')+`</div>`;
     h+=`<div class="morefoot">Mud Engineer Pro · version ${APP_VERSION}<br>Works fully offline. Your reports stay on this device.</div></div>`;
     view.innerHTML=h; document.getElementById('main').scrollTo(0,0);
   },
@@ -3754,11 +3809,11 @@ const app = {
       <h3>${title} <span class="pro-tag">PRO</span></h3>
       <p>${sub||'This is a Pro feature.'} Unlock the full professional toolkit with a one-time purchase — it works completely offline.</p>
       <div class="pro-cta-box" style="margin-top:4px"><button class="btn btn-primary pro-buy" onclick="app.go('pro')">${svgi('star-f')} Unlock all of Pro</button>
-        ${key?`<div><button class="adbtn" id="adbtn" onclick="app.adUnlock('${key}')">${svgi('play')}<span> Watch an ad to unlock</span></button></div><div class="adnote">Opens this one feature while you keep the app open. Pro unlocks everything for good, with no ads.</div>`:''}</div>
+        ${key?`<div><button class="adbtn" id="adbtn" onclick="app.adUnlock('${key}')"${Ads._busy?' disabled':''}>${svgi('play')}<span>${Ads._busy?' Loading ad…':' Watch an ad to unlock'}</span></button></div><div class="adnote">Opens this one feature while you keep the app open. Pro unlocks everything for good, with no ads.</div>`:''}</div>
     </div></div>`;
     window.scrollTo(0,0); document.getElementById('main').scrollTo(0,0);
   },
-  setPro(v){ const was=this.pro; this.pro=!!v; localStorage.setItem('mep_pro',JSON.stringify(this.pro)); if(this.pro){ this.tmp={}; this.tmpSave(); } this.buildNav(); this.go(this.cur||'home',true,'tab'); if(this.pro && !was) ui.toast('Pro unlocked — thank you!'); },
+  setPro(v){ const was=this.pro; this.pro=!!v; localStorage.setItem('mep_pro',JSON.stringify(this.pro)); if(this.pro){ this.tmp={}; this.tmpSave(); Ads.stop(); } this.buildNav(); this.go(this.cur||'home',true,'tab'); if(this.pro && !was) ui.toast('Pro unlocked — thank you!'); },
   devTap(){ /* dev unlock removed for the App Store / Play release — review cannot bypass payment */ },
   buyPro(){
     // Real in-app purchase is wired at store launch (needs the Play/Apple product set up).
