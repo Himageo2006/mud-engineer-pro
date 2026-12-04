@@ -42,6 +42,7 @@ workflows:
           # No App Tracking Transparency: ads are non-personalised (contextual) only, so the ATT key the
           # LevelPlay sync hook injects is removed again and the prompt never appears (same as the games).
           /usr/libexec/PlistBuddy -c "Delete :NSUserTrackingUsageDescription" ios/App/App/Info.plist 2>/dev/null || echo "ATT key already absent"
+          node scripts/add-skadnetworks.cjs ios/App/App/Info.plist
       - name: Raise iOS deployment target to 15 & mark app encryption-exempt
         script: |
           cd ios/App
