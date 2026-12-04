@@ -18,7 +18,7 @@
     "cap:ios": "npx cap open ios",
     "win:dev": "node copy-web.js && electron .",
     "win:build": "node copy-web.js && electron-builder --win --x64",
-    "capacitor:sync:after": "node node_modules/capacitor-levelplay-ads/scripts/levelplay-manifest.js"
+    "capacitor:sync:after": "node node_modules/capacitor-levelplay-ads/scripts/levelplay-manifest.js && node scripts/admob-ios-appid.cjs"
   },
   "build": {
     "appId": "com.mudengineer.pro",
@@ -62,11 +62,16 @@
   },
   "levelplay": {
     "networks": [
+      "admob",
       "unityads",
       "vungle",
       "yandex"
     ],
     "consentProvider": "custom",
-    "userTrackingDescription": "This lets us show ads that keep the free tools free. Mud Engineer Pro works fully either way."
+    "userTrackingDescription": "This lets us show ads that keep the free tools free. Mud Engineer Pro works fully either way.",
+    "admob": {
+      "appId": "ca-app-pub-2193407830061932~6822010206",
+      "iosAppId": "ca-app-pub-2193407830061932~5905560534"
+    }
   }
 }
