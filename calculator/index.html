@@ -52,15 +52,45 @@ input:focus{outline:2px solid #2dd4bf;outline-offset:1px}
 .final p{color:#aab6d3;max-width:56ch;margin:0 auto 20px}
 footer{color:#7785a8;font-size:.8rem;text-align:center;padding:10px 18px 40px}
 footer a{color:#aab6d3}
+
+header{padding:36px 0 34px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.15rem;margin-bottom:22px}
+.hero .brand img.icon{width:56px;height:56px;border-radius:14px;box-shadow:none}
+.free{display:inline-block;margin:0 0 14px;padding:6px 12px;border-radius:999px;background:rgba(45,212,191,.14);color:#5eead4;font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
+h1 em{font-style:normal;color:#2dd4bf}
+.tag{font-size:1.15rem;max-width:46ch;margin-bottom:26px}
+.badges{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.badges a{display:inline-block;line-height:0;border-radius:10px}
+.badges a:focus-visible{outline:2px solid #2dd4bf;outline-offset:3px}
+.badge.apple{height:56px;width:auto}
+.badge.google{height:83px;width:auto;margin:-13.5px -12px}
+.phone{justify-self:center}
+.phone img{width:min(100%,330px);height:auto;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);transform:rotate(3deg)}
+.final h2{font-size:clamp(1.8rem,5vw,2.8rem);margin-bottom:10px}
+.final .badges{justify-content:center}
+.sticky{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;background:rgba(10,15,30,.94);border-top:1px solid #1f2c4d;backdrop-filter:blur(8px);font-weight:700}
+.sticky .badge.apple{height:40px}
+.sticky .badge.google{height:59px;margin:-9.5px -8.5px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:26px}.phone img{width:min(78%,300px);transform:none}.sticky span{display:none}.sticky{justify-content:center}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<div class="hero"><img class="icon" src="icon.png" alt="Mud Engineer Pro app icon" width="112" height="112"><div class="txt"><h1>Mud Engineer Pro</h1><p class="tag">The offline toolkit for drilling-fluids engineers and mud loggers: field calculators, daily mud report and training, in your pocket at the rig site. Free download.</p><div class="btns"><a class="btn" href="https://play.google.com/store/apps/details?id=com.mudengineer.pro">Get it on Android</a><a class="btn" href="https://apps.apple.com/app/id6819994685">Get it on iPhone</a></div></div></div>
-<div class="stats"><div class="stat"><b>52</b><span>Calculators</span></div><div class="stat"><b>21</b><span>Training chapters</span></div><div class="stat"><b>105</b><span>Quiz questions</span></div><div class="stat"><b>13</b><span>Manual chapters</span></div></div>
-</div></header>
+<header><div class="wrap hero">
+<div class="txt">
+<div class="brand"><img class="icon" src="icon.png" alt="" width="56" height="56"><span>Mud Engineer Pro</span></div>
+<p class="free">Free download · Works offline</p>
+<h1>Every mud calculation.<br><em>In your pocket.</em></h1>
+<p class="tag">52 drilling-fluids calculators, kill sheet, daily mud report and training for mud engineers and mud loggers. No internet needed at the rig site.</p>
+<div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge apple" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge google" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play"></a></div>
+</div>
+<div class="phone"><img src="shot1.jpg" alt="Mud Engineer Pro home screen with 52 calculators, 21 courses, 105 quiz questions and 13 manual chapters" width="540" height="960"></div>
+</div>
+<div class="wrap"><div class="stats"><div class="stat"><b>52</b><span>Calculators</span></div><div class="stat"><b>21</b><span>Training chapters</span></div><div class="stat"><b>105</b><span>Quiz questions</span></div><div class="stat"><b>13</b><span>Manual chapters</span></div></div></div>
+</header>
 <main>
-<section class="blk"><div class="wrap"><h2>See it</h2></div><div class="shots"><figure><img src="shot1.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="eager"></figure><figure><img src="shot2.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="eager"></figure><figure><img src="shot3.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot4.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot5.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot6.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure></div></section>
+<section class="blk"><div class="wrap"><h2>See it</h2></div><div class="shots"><figure><img src="shot2.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="eager"></figure><figure><img src="shot3.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot4.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot5.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot6.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure></div></section>
 <section class="blk"><div class="wrap"><h2>What is inside</h2><div class="feats"><div class="feat"><h3>Field calculators</h3><p>52 calculators in 10 categories: density, volumes, hydraulics, rheology, solids, chemistry, well control, brine, cementing and basics. Every result shows the formula and the worked steps.</p></div><div class="feat"><h3>Kill sheet and well control</h3><p>Kill mud weight, ICP and FCP from shut-in pressures, formation pressure, fracture gradient, LOT and FIT.</p></div><div class="feat"><h3>Daily mud report</h3><p>Build and check the daily mud report from your own inputs and export it as a PDF. Mud proposal and hydraulics reports too.</p></div><div class="feat"><h3>Mud School</h3><p>21 illustrated training chapters in plain language, each with a short quiz. 105 quiz questions in total.</p></div><div class="feat"><h3>Reference manual</h3><p>13 quick-reference chapters: mud properties, solids control, losses, HSE and more.</p></div><div class="feat"><h3>Fully offline</h3><p>No account, no sign-in, no internet needed. Nothing you enter leaves your phone.</p></div></div></div></section>
 <section class="blk"><div class="wrap calc"><h2>Try two of the calculators here</h2>
 <section>
@@ -86,8 +116,9 @@ footer a{color:#aab6d3}
 </section>
 
 </div></section>
-<section class="final"><h2>Get all 52 calculators, offline</h2><p>Kill sheet, hydraulics, ECD, solids analysis, daily mud report and Mud School. Works with no internet at the rig site.</p><div class="btns"><a class="btn" href="https://play.google.com/store/apps/details?id=com.mudengineer.pro">Get it on Android</a><a class="btn" href="https://apps.apple.com/app/id6819994685">Get it on iPhone</a></div></section>
+<section class="final"><h2>Download Mud Engineer Pro free</h2><p>All 52 calculators, kill sheet, hydraulics, ECD, solids analysis, daily mud report and Mud School. Works with no internet at the rig site.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge apple" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge google" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play"></a></div></section>
 </main>
+<div class="sticky"><span>Mud Engineer Pro · Free</span><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge apple" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge google" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play"></a></div></div>
 <footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
 <script>
 const $ = id => document.getElementById(id);
