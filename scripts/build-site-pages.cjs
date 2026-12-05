@@ -182,9 +182,12 @@ const pages = [
   },
 ];
 
+// Hand-written pages that are linked and listed in the sitemap but not generated here.
+const extra = [{ slug: 'mud-formulas-cheat-sheet', nav: 'Formulas cheat sheet (free PDF)' }];
+
 function page(p) {
   const url = SITE + p.slug + '/';
-  const others = pages.filter(o => o !== p).map(o => '<a href="../' + o.slug + '/">' + o.nav + '</a>').join('');
+  const others = pages.filter(o => o !== p).concat(extra).map(o => '<a href="../' + o.slug + '/">' + o.nav + '</a>').join('');
   const calcBlock = p.calc
     ? '<section class="card"><div class="grid">' +
       p.inputs.map(([id, label, val, step]) => '<label>' + label + '<input id="' + id + '" type="number" step="' + step + '" value="' + val + '"></label>').join('') +
@@ -223,7 +226,7 @@ for (const p of pages) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [SITE].concat(pages.map(p => SITE + p.slug + '/'));
+const urls = [SITE].concat(pages.concat(extra).map(p => SITE + p.slug + '/'));
 fs.writeFileSync(path.join(DOCS, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(u => '<url><loc>' + u + '</loc><lastmod>' + today + '</lastmod></url>').join('\n') + '\n</urlset>\n');
@@ -233,7 +236,7 @@ const home = path.join(DOCS, 'index.html');
 let h = fs.readFileSync(home, 'utf8');
 const block = '<!--tools-->' +
   '<section class="blk"><div class="wrap"><h2>Free online calculators and formulas</h2><div class="tools">' +
-  pages.map(p => '<a href="' + p.slug + '/">' + p.nav + '</a>').join('') + '</div></div></section><!--/tools-->';
+  pages.concat(extra).map(p => '<a href="' + p.slug + '/">' + p.nav + '</a>').join('') + '</div></div></section><!--/tools-->';
 if (!/<!--tools-->[\s\S]*<!--\/tools-->/.test(h)) throw new Error('home page markers <!--tools--><!--/tools--> not found');
 h = h.replace(/<!--tools-->[\s\S]*<!--\/tools-->/, () => block);
 fs.writeFileSync(home, h);

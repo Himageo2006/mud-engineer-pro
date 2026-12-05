@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mud Engineer Formulas Cheat Sheet (free one-page PDF)</title>
+<meta name="description" content="Free one-page drilling fluids formulas cheat sheet: hydrostatic pressure, kill sheet, ECD, volumes, pump output, weight-up, rheology and unit conversions. Download the PDF.">
+<link rel="canonical" href="https://himageo2006.github.io/mud-engineer-pro/mud-formulas-cheat-sheet/">
+<meta property="og:title" content="Mud Engineer Formulas Cheat Sheet">
+<meta property="og:description" content="One page of the drilling fluids formulas you use every tour. Free PDF.">
+<meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/icon.png">
+<link rel="icon" href="../icon.png">
+<style>
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:#0a0f1e;color:#10192e}
+.bar{max-width:210mm;margin:0 auto;padding:18px 14px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#e8ecf6}
+.bar a.home{color:#e8ecf6;text-decoration:none;font-weight:700}
+.bar a.dl{background:#2dd4bf;color:#04231f;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:10px}
+.bar a.dl:hover,.bar a.dl:focus-visible{background:#5eead4;outline:none}
+.scroll{overflow-x:auto;padding:0 10px 30px}
+.sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:9mm 9mm 7mm;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;border-bottom:2.5px solid #0e7c6f;padding-bottom:6px;margin-bottom:8px}
+.top img{width:40px;height:40px;border-radius:9px}
+.top h1{font-size:19pt;line-height:1.05;margin:0;letter-spacing:-.01em}
+.top p{margin:1px 0 0;font-size:8.5pt;color:#48546e}
+.top .units{margin-left:auto;text-align:right;font-size:7.5pt;color:#48546e;line-height:1.35}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:7px 9px;flex:1}
+.col{display:flex;flex-direction:column;gap:10px}
+section{border:1px solid #cfd8e6;border-radius:7px;overflow:hidden}
+h2{margin:0;font-size:10.5pt;letter-spacing:.06em;text-transform:uppercase;background:#0e7c6f;color:#fff;padding:5px 8px}
+dl{margin:0;padding:4px 8px 5px}
+.r{display:grid;grid-template-columns:33% 67%;gap:6px;padding:4.6px 0;border-bottom:1px solid #e6ebf3;align-items:baseline}
+.r:last-child{border-bottom:0}
+dt{font-size:8.8pt;color:#33405c;font-weight:600}
+dd{margin:0;font-family:Consolas,"SFMono-Regular",ui-monospace,monospace;font-size:8.8pt;color:#10192e;overflow-wrap:anywhere}
+.note{font-size:7.8pt;color:#5a6680;padding:0 8px 6px;margin:0}
+.foot{margin-top:8px;border-top:2.5px solid #0e7c6f;padding-top:6px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.foot b{font-size:10pt}
+.foot p{margin:0;font-size:7.8pt;color:#33405c;line-height:1.45}
+.foot a{color:#0b5f56;font-weight:600}
+.foot .dis{text-align:right;max-width:62mm;font-size:6.8pt;color:#6a7690}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.bar{display:none}.scroll{padding:0;overflow:visible}.sheet{margin:0;height:297mm;min-height:0}}
+</style>
+</head>
+<body>
+<div class="bar"><a class="home" href="../">← Mud Engineer Pro</a><a class="dl" href="../mud-formulas-cheat-sheet.pdf" download>Download the PDF</a></div>
+<div class="scroll"><div class="sheet">
+<div class="top"><img src="../icon.png" alt=""><div><h1>Mud Engineer Formulas Cheat Sheet</h1><p>The drilling fluids formulas you use every tour, on one page.</p></div>
+<div class="units">Oilfield units: ppg, psi, ft, bbl, in<br>MW = mud weight · TVD = true vertical depth</div></div>
+<div class="cols">
+<div class="col">
+<section><h2>Pressure</h2><dl>
+<div class="r"><dt>Hydrostatic pressure</dt><dd>psi = 0.052 × MW × TVD</dd></div>
+<div class="r"><dt>Pressure gradient</dt><dd>psi/ft = 0.052 × MW</dd></div>
+<div class="r"><dt>Equivalent mud weight</dt><dd>ppg = psi ÷ 0.052 ÷ TVD</dd></div>
+<div class="r"><dt>ECD</dt><dd>ppg = MW + annular pressure loss ÷ (0.052 × TVD)</dd></div>
+<div class="r"><dt>Normal gradient</dt><dd>0.433 psi/ft fresh water · about 0.465 psi/ft formation brine</dd></div>
+</dl></section>
+<section><h2>Well control</h2><dl>
+<div class="r"><dt>Formation pressure</dt><dd>psi = SIDPP + 0.052 × MW × TVD</dd></div>
+<div class="r"><dt>Kill mud weight</dt><dd>ppg = MW + SIDPP ÷ (0.052 × TVD)</dd></div>
+<div class="r"><dt>Initial circ. pressure</dt><dd>ICP = SIDPP + SCR pressure</dd></div>
+<div class="r"><dt>Final circ. pressure</dt><dd>FCP = SCR pressure × kill MW ÷ MW</dd></div>
+<div class="r"><dt>MAASP</dt><dd>psi = (LOT EMW − MW) × 0.052 × shoe TVD</dd></div>
+<div class="r"><dt>LOT equivalent MW</dt><dd>ppg = MW + leak-off psi ÷ (0.052 × shoe TVD)</dd></div>
+</dl><p class="note">Always round kill mud weight up. SCR = slow circulating rate.</p></section>
+<section><h2>Density and weight-up</h2><dl>
+<div class="r"><dt>Barite to weight up</dt><dd>lb/bbl = 1470 × (W2 − W1) ÷ (35 − W2)</dd></div>
+<div class="r"><dt>Volume increase</dt><dd>bbl = V × (W2 − W1) ÷ (35 − W2)</dd></div>
+<div class="r"><dt>Dilute with water</dt><dd>bbl water = V × (W1 − W2) ÷ (W2 − 8.33)</dd></div>
+<div class="r"><dt>Mix two muds</dt><dd>W = (V1 × W1 + V2 × W2) ÷ (V1 + V2)</dd></div>
+<div class="r"><dt>Specific gravity</dt><dd>SG = ppg ÷ 8.33</dd></div>
+</dl><p class="note">W1 current, W2 required (ppg). Barite SG 4.2 = 35 ppg. 15 sacks of 100 lb add about 1 bbl.</p></section>
+<section><h2>Rheology (600 / 300 rpm)</h2><dl>
+<div class="r"><dt>Plastic viscosity</dt><dd>PV, cP = θ600 − θ300</dd></div>
+<div class="r"><dt>Yield point</dt><dd>YP, lb/100 ft² = θ300 − PV</dd></div>
+<div class="r"><dt>Apparent viscosity</dt><dd>AV, cP = θ600 ÷ 2</dd></div>
+<div class="r"><dt>Power law n</dt><dd>n = 3.32 × log (θ600 ÷ θ300)</dd></div>
+<div class="r"><dt>Power law K</dt><dd>K = θ300 ÷ 511ⁿ</dd></div>
+</dl></section>
+</div>
+<div class="col">
+<section><h2>Volumes and capacities</h2><dl>
+<div class="r"><dt>Pipe or hole capacity</dt><dd>bbl/ft = ID² ÷ 1029.4</dd></div>
+<div class="r"><dt>Annular capacity</dt><dd>bbl/ft = (Dh² − Dp²) ÷ 1029.4</dd></div>
+<div class="r"><dt>Steel displacement</dt><dd>bbl/ft = (OD² − ID²) ÷ 1029.4</dd></div>
+<div class="r"><dt>Rectangular tank</dt><dd>bbl = L × W × depth (ft) ÷ 5.615</dd></div>
+<div class="r"><dt>Volume</dt><dd>bbl = capacity × length (ft)</dd></div>
+</dl><p class="note">Dh = hole or casing ID, Dp = pipe OD, all diameters in inches.</p></section>
+<section><h2>Pumps and circulation</h2><dl>
+<div class="r"><dt>Triplex output</dt><dd>bbl/stk = 0.000243 × liner² × stroke × eff.</dd></div>
+<div class="r"><dt>Flow rate</dt><dd>gpm = bbl/stk × spm × 42</dd></div>
+<div class="r"><dt>Strokes</dt><dd>strokes = volume (bbl) ÷ bbl/stk</dd></div>
+<div class="r"><dt>Lag time (bottoms-up)</dt><dd>min = annular volume ÷ (bbl/stk × spm)</dd></div>
+<div class="r"><dt>Annular velocity</dt><dd>ft/min = 24.51 × gpm ÷ (Dh² − Dp²)</dd></div>
+</dl><p class="note">Liner and stroke in inches; efficiency as a fraction (95% = 0.95).</p></section>
+<section><h2>Filtrate chemistry</h2><dl>
+<div class="r"><dt>Chlorides (0.0282 N)</dt><dd>mg/L = mL AgNO₃ × 1,000 ÷ mL filtrate</dd></div>
+<div class="r"><dt>Chlorides (0.282 N)</dt><dd>mg/L = mL AgNO₃ × 10,000 ÷ mL filtrate</dd></div>
+<div class="r"><dt>Salt from chlorides</dt><dd>NaCl, mg/L = Cl⁻ × 1.65</dd></div>
+<div class="r"><dt>Total hardness as Ca</dt><dd>mg/L = mL EDTA (0.01 M) × 400 ÷ mL filtrate</dd></div>
+</dl></section>
+<section><h2>Conversions</h2><dl>
+<div class="r"><dt>Volume</dt><dd>1 bbl = 42 gal = 5.615 ft³ = 0.159 m³</dd></div>
+<div class="r"><dt>Density</dt><dd>1 ppg = 7.48 lb/ft³ = 0.1198 SG</dd></div>
+<div class="r"><dt>Pressure</dt><dd>1 psi = 6.895 kPa · 1 bar = 14.5 psi</dd></div>
+<div class="r"><dt>Length</dt><dd>1 ft = 0.3048 m · 1 in = 25.4 mm</dd></div>
+<div class="r"><dt>Concentration</dt><dd>1 lb/bbl = 2.853 kg/m³</dd></div>
+<div class="r"><dt>Temperature</dt><dd>°C = (°F − 32) ÷ 1.8</dd></div>
+</dl></section>
+</div>
+</div>
+<div class="foot">
+<div><b>Mud Engineer Pro</b><p>52 calculators with worked steps, kill sheet, daily mud report and training. Free, works offline.<br>
+iPhone: <a href="https://apps.apple.com/app/id6819994685">apps.apple.com/app/id6819994685</a><br>
+Android: <a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro">play.google.com/store/apps/details?id=com.mudengineer.pro</a></p></div>
+<p class="dis">For guidance only. Always verify against your company procedures and the well programme.<br>himageo2006.github.io/mud-engineer-pro</p>
+</div>
+</div></div>
+</body>
+</html>
