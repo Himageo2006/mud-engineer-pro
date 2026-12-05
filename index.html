@@ -2968,7 +2968,9 @@ const NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform==
 const PLATFORM = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
 const plug = n => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[n]) || null;   // native plugins register here (no bundler)
 const APP_VERSION = '1.2';
-const STORE_URL = PLATFORM==='ios' ? 'https://apps.apple.com/app/id6819994685' : 'https://play.google.com/store/apps/details?id=com.mudengineer.pro';
+const STORE_IOS = 'https://apps.apple.com/app/id6819994685', STORE_ANDROID = 'https://play.google.com/store/apps/details?id=com.mudengineer.pro';
+const STORE_URL = PLATFORM==='ios' ? STORE_IOS : STORE_ANDROID;
+const STORE_BOTH = 'Android: '+STORE_ANDROID+'\niPhone: '+STORE_IOS;
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const ui = {
@@ -3392,16 +3394,18 @@ const app = {
       if(!NATIVE || lsGet('mep_rated',false)) return;
       const first=lsGet('mep_first',0)||Date.now(); if(!lsGet('mep_first',0)) localStorage.setItem('mep_first',JSON.stringify(first));
       const uses=lsGet('mep_uses',0)+1; localStorage.setItem('mep_uses',JSON.stringify(uses));
-      if(uses>=10 && Date.now()-first > 2*864e5){ const R=plug('InAppReview'); if(R){ localStorage.setItem('mep_rated','true'); setTimeout(()=>R.requestReview().catch(()=>{}),1600); } }
+      if(uses>=6 && Date.now()-first > 864e5){ const R=plug('InAppReview'); if(R){ localStorage.setItem('mep_rated','true'); setTimeout(()=>R.requestReview().catch(()=>{}),1600); } }
     }catch(e){} },
   rateApp(){ ui.openUrl(PLATFORM==='ios' ? STORE_URL+'?action=write-review' : STORE_URL); },
-  shareApp(){ ui.share({title:'Mud Engineer Pro', text:'Mud Engineer Pro — drilling-fluid calculators, daily mud report and training that work offline at the rig site.', url:STORE_URL}); },
+  async shareApp(){ const ok=await ui.share({title:'Mud Engineer Pro', text:'Mud Engineer Pro — drilling-fluid calculators, daily mud report and training that work offline at the rig site.\n'+STORE_BOTH});
+    if(ok) this.hideShareCard(); },
+  hideShareCard(ev){ if(ev) ev.stopPropagation(); localStorage.setItem('mep_sharecard',JSON.stringify('done')); if(this.cur==='home') this.renderHome(document.getElementById('view')); },
   shareResult(btn){ try{
       const c=this.findCalc(this.cur.slice(5)); const box=document.getElementById('results');
       const rm=box.querySelector('.result-main'); let t=(c?c.name:'Result')+'\n';
       if(rm) t+=rm.querySelector('.rn').textContent.trim()+': '+rm.querySelector('.rv').textContent.trim().replace(/\s+/g,' ')+'\n';
       box.querySelectorAll('.result-row').forEach(r=>{ t+=r.querySelector('.k').textContent.trim()+': '+r.querySelector('.v').textContent.trim()+'\n'; });
-      ui.share({title:c?c.name:'Result', text:t+'— Mud Engineer Pro'});
+      ui.share({title:c?c.name:'Result', text:t+'— Mud Engineer Pro\n'+STORE_BOTH});
     }catch(e){} },
   /* ---------- visual effects: full on capable phones, reduced on slow ones ---------- */
   fxMode(){ const v=lsGet('mep_fx','auto'); return (v==='full'||v==='lite') ? v : 'auto'; },
@@ -3876,6 +3880,10 @@ const app = {
       h+=`<div class="sectlabel"><span class="si" style="--c:${catColor('Density')}">${svgi('clock')}</span>Quick Access<span style="flex:0;font-weight:500;color:var(--faint);text-transform:none;letter-spacing:0;font-size:11px;margin-left:2px">favorites &amp; recent</span></div><div class="grid">`;
       quick.forEach(id=>{ const c=this.findCalc(id); h+=this.calcCard(c,this.catOf(id)); });
       h+=`</div>`;
+    }
+    // One-time "share with your crew" card once the app has proved useful
+    if(lsGet('mep_uses',0)>=3 && lsGet('mep_sharecard','')!=='done'){
+      h+=`<div class="hubcard" style="--c:#2dd4bf" onclick="app.shareApp()"><span class="hub-ic">${svgi('share')}</span><div class="hub-b"><h4>Share with your crew</h4><p>Send Mud Engineer Pro to a colleague on the rig — Android and iPhone links included.</p></div><span class="hub-n" onclick="app.hideShareCard(event)" style="cursor:pointer">Not now</span><span class="hub-go">${svgi('arrow')}</span></div>`;
     }
     // Hub cards
     const hub=(col,icon,title,desc,count,route)=>`<div class="hubcard" style="--c:${col}" onclick="app.go('${route}')"><span class="hub-ic">${icon}</span><div class="hub-b"><h4>${title}</h4><p>${desc}</p></div><span class="hub-n">${count}</span><span class="hub-go">${svgi('arrow')}</span></div>`;
@@ -4924,7 +4932,7 @@ const app = {
     let h=`<div class="rtitle">Result</div>`;
     if(r.warn) h+=`<div class="warn">${r.warn}</div>`;
     if(r.main && r.main.v!=='—'){
-      h+=`<div class="result-main"><button class="copybtn" onclick="app.copyResult(this)" title="Copy result">${svgi('copy')}</button><button class="sharebtn" onclick="app.shareResult(this)" title="Share result">${svgi('share')}</button><button class="sharebtn" onclick="app.shareResult(this)" title="Share result">${svgi('share')}</button><div class="rn">${r.main.n}</div><div class="rv" data-val="${r.main.v}">${r.main.v}<small>${r.main.u}</small></div></div>`;
+      h+=`<div class="result-main"><button class="copybtn" onclick="app.copyResult(this)" title="Copy result">${svgi('copy')}</button><button class="sharebtn" onclick="app.shareResult(this)" title="Share result">${svgi('share')}</button><div class="rn">${r.main.n}</div><div class="rv" data-val="${r.main.v}">${r.main.v}<small>${r.main.u}</small></div></div>`;
     }
     if(r.rows&&r.rows.length) h+=`<div class="result-rows">`+r.rows.map(row=>`<div class="result-row"><span class="k">${row.k}</span><span class="v">${row.v}</span></div>`).join('')+`</div>`;
     if(r.note) h+=`<div class="note">💡 ${r.note}</div>`;
