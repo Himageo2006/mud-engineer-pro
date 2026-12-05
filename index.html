@@ -2965,6 +2965,11 @@ Object.assign(ICONS,{
   plus:'<path d="M12 5v14M5 12h14"/>'
 });
 const NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform==='function' && window.Capacitor.isNativePlatform());
+/* Public website: Pro stays locked and cannot be bought or ad-unlocked there (it sends people to the stores).
+   DESKTOP = the Windows wrapper, which stays fully open. DEV_HOST = local preview, where the test hooks still work. */
+const DESKTOP = /Electron/i.test(navigator.userAgent);
+const DEV_HOST = /^(localhost|127.0.0.1)$/.test(location.hostname);
+const CAN_UNLOCK = NATIVE || DEV_HOST;
 const PLATFORM = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
 const plug = n => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[n]) || null;   // native plugins register here (no bundler)
 const APP_VERSION = '1.2';
@@ -3136,7 +3141,7 @@ const Ads = {
   /* Show one rewarded ad. onReward only after a completed view; onFail('noad'|'closed'|'error'|'busy'|'left') otherwise.
      wanted() says whether the user is still on the screen that asked. */
   async show(onReward,onFail,wanted){
-    if(!NATIVE){ ui.toast('Test mode — simulated ad'); setTimeout(()=>onReward&&onReward(),900); return; }   // web test hook (mep_forcegate)
+    if(!NATIVE){ if(DEV_HOST){ ui.toast('Test mode — simulated ad'); setTimeout(()=>onReward&&onReward(),900); } else { onFail&&onFail('noad'); } return; }   // simulated ad only in local preview
     if(this.off()){ onFail&&onFail('left'); return; }
     if(this._busy){ onFail&&onFail('busy'); return; }
     this._busy=true;
@@ -3695,8 +3700,8 @@ const app = {
   },
   buildNav(){
     const nav=document.getElementById('nav'); let h='';
-    // Pro unlock entry — only in the native apps (web stays fully free)
-    if(this._gate()) h+= this.pro
+    // Pro unlock entry — native apps and the website (the Windows desktop wrapper is fully open)
+    if(this._gate()) h+= this.isPro()
       ? `<div class="pro-nav-on">${svgi('star-f')} Pro unlocked</div>`
       : `<div class="pro-cta" onclick="app.go('pro')"><span class="st">${svgi('star-f')}</span>Unlock Pro</div>`;
     // Calculators
@@ -3791,11 +3796,10 @@ const app = {
     if(isBack && mode!=='tab' && this._scroll && this._scroll[route]) mainEl.scrollTop=this._scroll[route];
   },
   head(t,c,s){ document.getElementById('ptitle').textContent=t; document.getElementById('crumb').textContent=c; document.getElementById('psub').textContent=s||''; },
-  _gate(){ // tiering applies only in the native apps; the web/PWA stays the free showcase
-    if(lsGet('mep_forcegate',false)) return true;   // test hook
-    return !!(window.Capacitor && (typeof window.Capacitor.isNativePlatform==='function' ? window.Capacitor.isNativePlatform() : true));
+  _gate(){ // tiering applies in the native apps and on the public website; only the Windows desktop wrapper is fully open
+    return !DESKTOP;
   },
-  isPro(){ return !this._gate() || !!this.pro; },
+  isPro(){ return !this._gate() || (CAN_UNLOCK && !!this.pro); },   // a stored flag does not unlock the website
   isFreeCalc(id){ return FREE_CALCS.has(id); },
   isFreeCourse(id){ const i=TRAINING.findIndex(t=>t.id===id); return i>=0 && i<FREE_COURSE_COUNT; },
   locked(kind,id){ if(this.isPro()) return false;
@@ -3813,7 +3817,8 @@ const app = {
       <h3>${title} <span class="pro-tag">PRO</span></h3>
       <p>${sub||'This is a Pro feature.'} Unlock the full professional toolkit with a one-time purchase — it works completely offline.</p>
       <div class="pro-cta-box" style="margin-top:4px"><button class="btn btn-primary pro-buy" onclick="app.go('pro')">${svgi('star-f')} Unlock all of Pro</button>
-        ${key?`<div><button class="adbtn" id="adbtn" onclick="app.adUnlock('${key}')"${Ads._busy?' disabled':''}>${svgi('play')}<span>${Ads._busy?' Loading ad…':' Watch an ad to unlock'}</span></button></div><div class="adnote">Opens this one feature while you keep the app open. Pro unlocks everything for good, with no ads.</div>`:''}</div>
+        ${!CAN_UNLOCK?`<div class="adnote" style="margin-top:10px">Pro is unlocked inside the app. Get Mud Engineer Pro free:</div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px"><a class="btn" href="${STORE_ANDROID}" target="_blank" rel="noopener">Android — Google Play</a><a class="btn" href="${STORE_IOS}" target="_blank" rel="noopener">iPhone — App Store</a></div>`:''}
+        ${key&&CAN_UNLOCK?`<div><button class="adbtn" id="adbtn" onclick="app.adUnlock('${key}')"${Ads._busy?' disabled':''}>${svgi('play')}<span>${Ads._busy?' Loading ad…':' Watch an ad to unlock'}</span></button></div><div class="adnote">Opens this one feature while you keep the app open. Pro unlocks everything for good, with no ads.</div>`:''}</div>
     </div></div>`;
     window.scrollTo(0,0); document.getElementById('main').scrollTo(0,0);
   },
@@ -3822,7 +3827,7 @@ const app = {
   buyPro(){
     // Real in-app purchase is wired at store launch (needs the Play/Apple product set up).
     if(window.__mepIAP && typeof window.__mepIAP.buy==='function'){ window.__mepIAP.buy(); return; }
-    ui.alert('The Pro unlock is a one-time purchase inside the iPhone and Android apps. In this web version everything is already open.','Unlock Pro');
+    ui.alert('The Pro unlock is a one-time purchase inside the iPhone and Android apps. Download Mud Engineer Pro free from Google Play or the App Store, then unlock Pro there.','Unlock Pro');
   },
   restorePro(){
     if(window.__mepIAP && typeof window.__mepIAP.restore==='function'){ window.__mepIAP.restore(); return; }
@@ -3851,9 +3856,11 @@ const app = {
     if(!pro){
       h+=`<div class="pro-cta-box">
         <div class="pro-price">One-time unlock <span>· no subscription</span></div>
-        <button class="btn btn-primary pro-buy" onclick="app.buyPro()">${svgi('star-f')} Unlock Pro</button>
+        ${CAN_UNLOCK?`<button class="btn btn-primary pro-buy" onclick="app.buyPro()">${svgi('star-f')} Unlock Pro</button>
         <button class="btn pro-restore" onclick="app.restorePro()">Restore purchase</button>
-        <p class="pro-fine">A one-time in-app purchase — no subscription. Restores free on any device signed in to the same store account.</p>
+        <p class="pro-fine">A one-time in-app purchase — no subscription. Restores free on any device signed in to the same store account.</p>`:`<a class="btn btn-primary pro-buy" href="${STORE_ANDROID}" target="_blank" rel="noopener">Get the app on Google Play</a>
+        <a class="btn btn-primary pro-buy" href="${STORE_IOS}" target="_blank" rel="noopener" style="margin-top:8px">Get the app on the App Store</a>
+        <p class="pro-fine">Pro is a one-time purchase inside the iPhone and Android apps. The app is a free download.</p>`}
       </div>`;
     } else {
       h+=`<div class="pro-cta-box"><button class="btn btn-primary" onclick="app.go('home')">← Back to the app</button></div>`;
