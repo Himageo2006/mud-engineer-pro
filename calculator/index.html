@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Mud Weight-Up & Lag Time Calculator | Mud Engineer Pro</title>
+<meta name="description" content="Free online drilling-fluids calculators: barite weight-up and lag time (bottoms-up). From Mud Engineer Pro, the offline mud engineer app for Android and iPhone.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b1620;color:#e6eef4;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:8px 0 4px;text-wrap:balance}
+h2{font-size:1.15rem;margin:0 0 12px;color:#2dd4bf}
+p.lead{color:#9fb3c2;margin:0 0 20px}
+section{background:#12222f;border:1px solid #1f3646;border-radius:14px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.82rem;color:#9fb3c2}
+input{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #2a475a;background:#0b1620;color:#e6eef4;font-size:1rem}
+input:focus{outline:2px solid #2dd4bf;outline-offset:1px}
+.out{margin-top:14px;padding:12px;border-radius:10px;background:#0b1620;border:1px solid #1f3646;font-variant-numeric:tabular-nums}
+.out b{color:#2dd4bf;font-size:1.15rem}
+.out small{display:block;color:#9fb3c2;margin-top:6px}
+.err{color:#fca5a5}
+.cta{text-align:center}
+.cta a{display:inline-block;margin:6px;padding:12px 18px;border-radius:10px;background:#2dd4bf;color:#06241f;font-weight:700;text-decoration:none}
+footer{color:#6f8798;font-size:.8rem;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Free mud weight-up and lag time calculator</h1>
+<p class="lead">Two of the 50+ calculators in Mud Engineer Pro. Field units. Each result shows the formula used.</p>
+
+<section>
+<h2>Barite weight-up</h2>
+<div class="grid">
+<label>Current mud weight (ppg)<input id="w1" type="number" step="0.1" value="10"></label>
+<label>Required mud weight (ppg)<input id="w2" type="number" step="0.1" value="11.5"></label>
+<label>System volume (bbl)<input id="vol" type="number" step="1" value="800"></label>
+</div>
+<div class="out" id="wuOut"></div>
+</section>
+
+<section>
+<h2>Lag time (bottoms-up)</h2>
+<div class="grid">
+<label>Hole or casing ID (in)<input id="dh" type="number" step="0.001" value="8.5"></label>
+<label>Pipe OD (in)<input id="dp" type="number" step="0.001" value="5"></label>
+<label>Bit depth (ft)<input id="md" type="number" step="1" value="10000"></label>
+<label>Pump output (bbl/stk)<input id="po" type="number" step="0.001" value="0.117"></label>
+<label>Pump rate (spm)<input id="spm" type="number" step="1" value="120"></label>
+</div>
+<div class="out" id="ltOut"></div>
+</section>
+
+<section class="cta">
+<h2>Get all 50+ calculators, offline</h2>
+<p class="lead">Kill sheet, hydraulics, ECD, solids analysis, daily mud report and training. Free download, works with no internet at the rig site.</p>
+<a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro">Get it on Android</a>
+<a href="https://apps.apple.com/app/id6819994685">Get it on iPhone</a>
+</section>
+<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value);
+const f = (x, d) => x.toLocaleString('en-US', {maximumFractionDigits: d});
+const bad = msg => '<span class="err">' + msg + '</span>';
+
+function weightUp() {
+  const w1 = num('w1'), w2 = num('w2'), v = num('vol');
+  if (![w1, w2, v].every(isFinite) || v <= 0) return bad('Enter all three values.');
+  if (w2 <= w1) return bad('Required weight must be higher than current weight.');
+  if (w2 >= 35) return bad('Required weight must be below 35 ppg (barite density).');
+  const lbPerBbl = 1470 * (w2 - w1) / (35 - w2);
+  const sacks = lbPerBbl * v / 100;
+  const volInc = v * (w2 - w1) / (35 - w2);
+  return 'Barite needed: <b>' + f(sacks, 0) + ' sacks</b> (100 lb) = ' + f(sacks * 100, 0) + ' lb<br>' +
+    'Volume increase: <b>' + f(volInc, 1) + ' bbl</b>' +
+    '<small>Barite, lb/bbl = 1470 × (W2 − W1) ÷ (35 − W2) = ' + f(lbPerBbl, 1) +
+    '. Volume increase, bbl = V × (W2 − W1) ÷ (35 − W2). Barite SG 4.2.</small>';
+}
+
+function lagTime() {
+  const dh = num('dh'), dp = num('dp'), md = num('md'), po = num('po'), spm = num('spm');
+  if (![dh, dp, md, po, spm].every(isFinite) || md <= 0 || po <= 0 || spm <= 0) return bad('Enter all five values.');
+  if (dh <= dp) return bad('Hole ID must be larger than pipe OD.');
+  const cap = (dh * dh - dp * dp) / 1029.4;
+  const annVol = cap * md;
+  const strokes = annVol / po;
+  return 'Lag: <b>' + f(strokes, 0) + ' strokes</b> = <b>' + f(strokes / spm, 1) + ' min</b><br>' +
+    'Annular volume: ' + f(annVol, 1) + ' bbl' +
+    '<small>Annular capacity, bbl/ft = (Dh² − Dp²) ÷ 1029.4 = ' + f(cap, 4) +
+    '. Strokes = annular volume ÷ pump output. Single annulus section.</small>';
+}
+
+function run() { $('wuOut').innerHTML = weightUp(); $('ltOut').innerHTML = lagTime(); }
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', run));
+run();
+</script>
+</body>
+</html>
