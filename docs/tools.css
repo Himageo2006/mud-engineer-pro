@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0a0f1e;color:#e8ecf6;line-height:1.6}
+a{color:#5eead4}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+header{background:radial-gradient(700px 380px at 90% -20%,#3b2a7a 0%,transparent 60%),radial-gradient(600px 340px at 0% 0%,#123a5a 0%,transparent 60%),#0a0f1e;padding:22px 0 26px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:#e8ecf6;text-decoration:none;margin-bottom:22px}
+.brand img{border-radius:10px}
+h1{font-size:clamp(1.8rem,5.5vw,2.7rem);line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.tag{font-size:1.08rem;color:#aab6d3;margin:0;max-width:58ch}
+main{padding-top:22px;padding-bottom:10px}
+h2{font-size:1.3rem;margin:30px 0 10px;text-wrap:balance}
+h3{font-size:1rem;margin:18px 0 4px;color:#e8ecf6}
+p{margin:0 0 10px;color:#c3cce3;max-width:68ch}
+.card{background:#111a30;border:1px solid #1f2c4d;border-radius:14px;padding:18px}
+.card.app p{color:#e8ecf6;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{display:block;font-size:.82rem;color:#aab6d3}
+input{width:100%;margin-top:4px;padding:11px 10px;border-radius:8px;border:1px solid #2b3a63;background:#0a0f1e;color:#e8ecf6;font-size:1rem}
+input:focus{outline:2px solid #2dd4bf;outline-offset:1px}
+.out{margin-top:14px;padding:12px 14px;border-radius:10px;background:#0a0f1e;border:1px solid #1f2c4d;font-variant-numeric:tabular-nums;line-height:1.8}
+.out b{color:#2dd4bf;font-size:1.15rem}
+.err{color:#fca5a5}
+.fx{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92rem;background:#111a30;border-left:3px solid #2dd4bf;border-radius:0 8px 8px 0;padding:10px 12px;color:#e8ecf6;max-width:none;overflow-wrap:anywhere}
+.badges{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.badges a{display:inline-block;line-height:0;border-radius:10px}
+.badges a:focus-visible,.links a:focus-visible,.brand:focus-visible{outline:2px solid #2dd4bf;outline-offset:3px}
+.badge{height:52px;width:auto}
+.final{margin-top:34px;padding:24px 20px;border-radius:16px;background:linear-gradient(135deg,#123a5a,#2a1f5c);text-align:center}
+.final h2{margin-top:0;font-size:1.5rem}
+.final p{margin:0 auto 16px;color:#d5dcf0}
+.final .badges{justify-content:center}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.links a{display:block;padding:12px 14px;border-radius:10px;background:#111a30;border:1px solid #1f2c4d;color:#e8ecf6;text-decoration:none}
+.links a:hover{border-color:#2dd4bf}
+footer{color:#7785a8;font-size:.8rem;text-align:center;padding:26px 18px 40px}
+footer a{color:#aab6d3}

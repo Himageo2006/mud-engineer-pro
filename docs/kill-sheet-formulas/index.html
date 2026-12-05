@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kill Sheet Formulas: kill mud weight, ICP and FCP with a worked example</title>
+<meta name="description" content="The three kill sheet formulas every driller and mud engineer needs: kill mud weight, initial circulating pressure and final circulating pressure, with a worked example.">
+<link rel="canonical" href="https://himageo2006.github.io/mud-engineer-pro/kill-sheet-formulas/">
+<meta property="og:title" content="Kill Sheet Formulas: kill mud weight, ICP and FCP with a worked example">
+<meta property="og:description" content="The three kill sheet formulas every driller and mud engineer needs: kill mud weight, initial circulating pressure and final circulating pressure, with a worked example.">
+<meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/icon.png">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../tools.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why use SIDPP and not SICP?","acceptedAnswer":{"@type":"Answer","text":"The drill pipe is full of clean mud of known weight, so SIDPP reads the true underbalance. The casing side is contaminated by the influx."}},{"@type":"Question","name":"How often should SCR pressures be taken?","acceptedAnswer":{"@type":"Answer","text":"At least every tour, and after any change in mud weight, mud properties, bit nozzles or bottomhole assembly, or after drilling a long section."}}]}</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="40" height="40"><span>Mud Engineer Pro</span></a><h1>Kill sheet formulas: kill mud weight, ICP and FCP</h1><p class="tag">The three numbers at the heart of every kill sheet, the formulas behind them, and a worked example.</p></div></header>
+<main class="wrap">
+<section class="card app"><p>The kill sheet in the Mud Engineer Pro app works out kill mud weight, ICP and FCP from your shut-in pressures, with the steps shown. It works offline at the rig site.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play"></a></div></section>
+<section><h2>Formula</h2><p class="fx">Kill mud weight, ppg = original mud weight + SIDPP ÷ (0.052 × TVD)</p><p class="fx">Initial circulating pressure (ICP), psi = SIDPP + slow circulating rate pressure</p><p class="fx">Final circulating pressure (FCP), psi = slow circulating rate pressure × kill mud weight ÷ original mud weight</p><p>SIDPP is the shut-in drill pipe pressure in psi and TVD the true vertical depth in feet. The slow circulating rate (SCR) pressure is the pump pressure recorded at the kill rate before the kick. Always round kill mud weight up, never down.</p></section>
+<section><h2>Worked example</h2><p>Well at 10,000 ft TVD with 10.0 ppg mud, SIDPP 500 psi and SCR pressure 800 psi. Kill mud weight = 10.0 + 500 ÷ (0.052 × 10,000) = 10.96, rounded up to 11.0 ppg. ICP = 500 + 800 = 1,300 psi. FCP = 800 × 11.0 ÷ 10.0 = 880 psi.</p></section>
+<section><h2>Questions</h2><h3>Why use SIDPP and not SICP?</h3><p>The drill pipe is full of clean mud of known weight, so SIDPP reads the true underbalance. The casing side is contaminated by the influx.</p><h3>How often should SCR pressures be taken?</h3><p>At least every tour, and after any change in mud weight, mud properties, bit nozzles or bottomhole assembly, or after drilling a long section.</p></section>
+<section class="final"><h2>52 calculators in your pocket</h2><p>Mud Engineer Pro has this and 51 more drilling-fluids calculators, a kill sheet, the daily mud report and Mud School training. Free to download, works with no internet at the rig site.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play"></a></div></section>
+<nav aria-label="More free tools"><h2>More free tools</h2><div class="links"><a href="../barite-weight-up-calculator/">Barite weight-up</a><a href="../hydrostatic-pressure-calculator/">Hydrostatic pressure</a><a href="../pump-output-calculator/">Pump output</a><a href="../annular-capacity-calculator/">Annular capacity and volume</a><a href="../pv-yp-calculator/">PV and YP</a><a href="../lag-time-calculator/">Lag time (bottoms-up)</a><a href="../ecd-formula/">ECD formula</a></div></nav>
+</main>
+<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
+
+</body>
+</html>
