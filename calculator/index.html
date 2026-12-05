@@ -3,39 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free Mud Weight-Up & Lag Time Calculator | Mud Engineer Pro</title>
-<meta name="description" content="Free online drilling-fluids calculators: barite weight-up and lag time (bottoms-up). From Mud Engineer Pro, the offline mud engineer app for Android and iPhone.">
+<title>Mud Engineer Pro: drilling-fluids calculators, mud report and training, offline</title>
+<meta name="description" content="Mud Engineer Pro: 52 offline drilling-fluids calculators, kill sheet, lag time, daily mud report and Mud School training for mud engineers. Free on Android and iPhone.">
+<meta property="og:title" content="Mud Engineer Pro">
+<meta property="og:description" content="52 offline drilling-fluids calculators, daily mud report and training. Free on Android and iPhone.">
+<meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/calculator/icon.png">
+<link rel="icon" href="icon.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b1620;color:#e6eef4;line-height:1.5}
-main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:1.6rem;margin:8px 0 4px;text-wrap:balance}
-h2{font-size:1.15rem;margin:0 0 12px;color:#2dd4bf}
-p.lead{color:#9fb3c2;margin:0 0 20px}
-section{background:#12222f;border:1px solid #1f3646;border-radius:14px;padding:16px;margin-bottom:16px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0a0f1e;color:#e8ecf6;line-height:1.55}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header{background:radial-gradient(900px 500px at 85% -10%,#3b2a7a 0%,transparent 60%),radial-gradient(700px 420px at 0% 0%,#123a5a 0%,transparent 60%),#0a0f1e;padding:44px 0 36px}
+.hero{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.hero img.icon{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.hero .txt{flex:1 1 320px}
+h1{font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+.tag{font-size:1.1rem;color:#aab6d3;margin:0 0 20px;max-width:52ch}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:14px 22px;border-radius:12px;background:#2dd4bf;color:#04231f;font-weight:700;text-decoration:none}
+.btn:hover,.btn:focus-visible{background:#5eead4;outline:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:30px}
+.stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:1.7rem;color:#2dd4bf;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#aab6d3}
+h2{font-size:1.45rem;margin:0 0 16px;text-wrap:balance}
+main section.blk{padding:38px 0 6px}
+.shots{display:flex;gap:14px;overflow-x:auto;padding:4px 18px 16px;scroll-snap-type:x mandatory;max-width:980px;margin:0 auto}
+.shots figure{flex:0 0 auto;margin:0;scroll-snap-align:start}
+.shots img{height:440px;width:auto;border-radius:18px;display:block;border:1px solid rgba(255,255,255,.1)}
+.shots figcaption{font-size:.8rem;color:#aab6d3;margin-top:6px;text-align:center}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.feat{background:#111a30;border:1px solid #1f2c4d;border-radius:14px;padding:18px}
+.feat h3{margin:0 0 6px;font-size:1.05rem;color:#2dd4bf}
+.feat p{margin:0;color:#c3cce3;font-size:.95rem}
+.calc section{background:#111a30;border:1px solid #1f2c4d;border-radius:14px;padding:18px;margin-bottom:14px}
+.calc h2{font-size:1.1rem;color:#2dd4bf;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-label{display:block;font-size:.82rem;color:#9fb3c2}
-input{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #2a475a;background:#0b1620;color:#e6eef4;font-size:1rem}
+label{display:block;font-size:.82rem;color:#aab6d3}
+input{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #2b3a63;background:#0a0f1e;color:#e8ecf6;font-size:1rem}
 input:focus{outline:2px solid #2dd4bf;outline-offset:1px}
-.out{margin-top:14px;padding:12px;border-radius:10px;background:#0b1620;border:1px solid #1f3646;font-variant-numeric:tabular-nums}
+.out{margin-top:14px;padding:12px;border-radius:10px;background:#0a0f1e;border:1px solid #1f2c4d;font-variant-numeric:tabular-nums}
 .out b{color:#2dd4bf;font-size:1.15rem}
-.out small{display:block;color:#9fb3c2;margin-top:6px}
+.out small{display:block;color:#aab6d3;margin-top:6px}
 .err{color:#fca5a5}
-.cta{text-align:center}
-.cta a{display:inline-block;margin:6px;padding:12px 18px;border-radius:10px;background:#2dd4bf;color:#06241f;font-weight:700;text-decoration:none}
-footer{color:#6f8798;font-size:.8rem;text-align:center;margin-top:20px}
+.final{text-align:center;padding:44px 18px 30px}
+.final .btns{justify-content:center}
+.final p{color:#aab6d3;max-width:56ch;margin:0 auto 20px}
+footer{color:#7785a8;font-size:.8rem;text-align:center;padding:10px 18px 40px}
+footer a{color:#aab6d3}
 </style>
 </head>
 <body>
+<header><div class="wrap">
+<div class="hero"><img class="icon" src="icon.png" alt="Mud Engineer Pro app icon" width="112" height="112"><div class="txt"><h1>Mud Engineer Pro</h1><p class="tag">The offline toolkit for drilling-fluids engineers and mud loggers: field calculators, daily mud report and training, in your pocket at the rig site. Free download.</p><div class="btns"><a class="btn" href="https://play.google.com/store/apps/details?id=com.mudengineer.pro">Get it on Android</a><a class="btn" href="https://apps.apple.com/app/id6819994685">Get it on iPhone</a></div></div></div>
+<div class="stats"><div class="stat"><b>52</b><span>Calculators</span></div><div class="stat"><b>21</b><span>Training chapters</span></div><div class="stat"><b>105</b><span>Quiz questions</span></div><div class="stat"><b>13</b><span>Manual chapters</span></div></div>
+</div></header>
 <main>
-<h1>Free mud weight-up and lag time calculator</h1>
-<p class="lead">Mud Engineer Pro: 50+ drilling-fluids calculators, daily mud report and training, offline at the rig site. Free download.</p>
-<div class="cta" id="topcta" style="margin-bottom:20px">
-<a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro">Get it on Android</a>
-<a href="https://apps.apple.com/app/id6819994685">Get it on iPhone</a>
-</div>
-<p class="lead">Try two of the calculators here. Field units. Each result shows the formula used.</p>
-
+<section class="blk"><div class="wrap"><h2>See it</h2></div><div class="shots"><figure><img src="shot1.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="eager"></figure><figure><img src="shot2.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="eager"></figure><figure><img src="shot3.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot4.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot5.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot6.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure></div></section>
+<section class="blk"><div class="wrap"><h2>What is inside</h2><div class="feats"><div class="feat"><h3>Field calculators</h3><p>52 calculators in 10 categories: density, volumes, hydraulics, rheology, solids, chemistry, well control, brine, cementing and basics. Every result shows the formula and the worked steps.</p></div><div class="feat"><h3>Kill sheet and well control</h3><p>Kill mud weight, ICP and FCP from shut-in pressures, formation pressure, fracture gradient, LOT and FIT.</p></div><div class="feat"><h3>Daily mud report</h3><p>Build and check the daily mud report from your own inputs and export it as a PDF. Mud proposal and hydraulics reports too.</p></div><div class="feat"><h3>Mud School</h3><p>21 illustrated training chapters in plain language, each with a short quiz. 105 quiz questions in total.</p></div><div class="feat"><h3>Reference manual</h3><p>13 quick-reference chapters: mud properties, solids control, losses, HSE and more.</p></div><div class="feat"><h3>Fully offline</h3><p>No account, no sign-in, no internet needed. Nothing you enter leaves your phone.</p></div></div></div></section>
+<section class="blk"><div class="wrap calc"><h2>Try two of the calculators here</h2>
 <section>
 <h2>Barite weight-up</h2>
 <div class="grid">
@@ -58,14 +85,10 @@ footer{color:#6f8798;font-size:.8rem;text-align:center;margin-top:20px}
 <div class="out" id="ltOut"></div>
 </section>
 
-<section class="cta">
-<h2>Get all 50+ calculators, offline</h2>
-<p class="lead">Kill sheet, hydraulics, ECD, solids analysis, daily mud report and training. Free download, works with no internet at the rig site.</p>
-<a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro">Get it on Android</a>
-<a href="https://apps.apple.com/app/id6819994685">Get it on iPhone</a>
-</section>
-<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures.</footer>
+</div></section>
+<section class="final"><h2>Get all 52 calculators, offline</h2><p>Kill sheet, hydraulics, ECD, solids analysis, daily mud report and Mud School. Works with no internet at the rig site.</p><div class="btns"><a class="btn" href="https://play.google.com/store/apps/details?id=com.mudengineer.pro">Get it on Android</a><a class="btn" href="https://apps.apple.com/app/id6819994685">Get it on iPhone</a></div></section>
 </main>
+<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
 <script>
 const $ = id => document.getElementById(id);
 const num = id => parseFloat($(id).value);
