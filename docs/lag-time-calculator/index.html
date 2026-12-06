@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lag Time Calculator: bottoms-up strokes and minutes</title>
-<meta name="description" content="Free lag time calculator for mud loggers and mud engineers. Enter hole size, pipe OD, bit depth and pump output to get bottoms-up strokes and minutes.">
+<title>Lag Time Formula: bottoms-up strokes and minutes</title>
+<meta name="description" content="How to calculate lag time (bottoms-up) for mud loggers and mud engineers: the formula, a worked example, and where to run it with your own numbers.">
 <link rel="canonical" href="https://himageo2006.github.io/mud-engineer-pro/lag-time-calculator/">
-<meta property="og:title" content="Lag Time Calculator: bottoms-up strokes and minutes">
-<meta property="og:description" content="Free lag time calculator for mud loggers and mud engineers. Enter hole size, pipe OD, bit depth and pump output to get bottoms-up strokes and minutes.">
+<meta property="og:title" content="Lag Time Formula: bottoms-up strokes and minutes">
+<meta property="og:description" content="How to calculate lag time (bottoms-up) for mud loggers and mud engineers: the formula, a worked example, and where to run it with your own numbers.">
 <meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/icon.png">
 <link rel="icon" href="../icon.png">
 <link rel="stylesheet" href="../tools.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why count strokes instead of minutes?","acceptedAnswer":{"@type":"Answer","text":"Strokes stay correct when the pump rate changes or the pumps stop. Minutes do not."}},{"@type":"Question","name":"Why do my cuttings arrive later than calculated?","acceptedAnswer":{"@type":"Answer","text":"Cuttings slip downward through the mud and washed-out hole adds volume. A carbide or tracer check gives the true lag."}}]}</script>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="40" height="40"><span>Mud Engineer Pro</span></a><h1>Lag time (bottoms-up) calculator</h1><p class="tag">Find how many pump strokes and minutes it takes for mud and cuttings to travel from the bit to surface.</p></div></header>
+<header><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="40" height="40"><span>Mud Engineer Pro</span></a><h1>Lag time (bottoms-up) formula</h1><p class="tag">Find how many pump strokes and minutes it takes for mud and cuttings to travel from the bit to surface.</p></div></header>
 <main class="wrap">
-<section class="card"><div class="grid"><label>Hole or casing ID (in)<input id="dh" type="number" step="0.001" value="8.5"></label><label>Pipe OD (in)<input id="dp" type="number" step="0.001" value="5"></label><label>Bit depth (ft)<input id="md" type="number" step="1" value="10000"></label><label>Pump output (bbl/stk)<input id="po" type="number" step="0.001" value="0.117"></label><label>Pump rate (spm)<input id="spm" type="number" step="1" value="120"></label></div><div class="out" id="out" aria-live="polite"></div></section>
+<section class="card"><p>Run it with your own hole sizes, depths and pump output in the Mud Engineer Pro app: the lag time calculator there handles every annulus section and shows the worked steps. Download links are below.</p></section>
 <section><h2>Formula</h2><p class="fx">Annular volume, bbl = (Dh² − Dp²) ÷ 1029.4 × depth (ft)</p><p class="fx">Lag strokes = annular volume ÷ pump output (bbl/stk)</p><p class="fx">Lag time, min = lag strokes ÷ pump rate (spm)</p><p>This page treats the annulus as one section. In a real well, add the volumes of each section (riser, casing, open hole, around collars) before dividing by pump output.</p></section>
 <section><h2>Worked example</h2><p>5 in pipe in 8.5 in hole at 10,000 ft: annular volume = 0.0459 × 10,000 = 459.0 bbl. With 0.117 bbl/stk that is 3,923 strokes, or 32.7 minutes at 120 spm.</p></section>
 <section><h2>Questions</h2><h3>Why count strokes instead of minutes?</h3><p>Strokes stay correct when the pump rate changes or the pumps stop. Minutes do not.</p><h3>Why do my cuttings arrive later than calculated?</h3><p>Cuttings slip downward through the mud and washed-out hole adds volume. A carbide or tracer check gives the true lag.</p></section>
@@ -24,6 +24,5 @@
 <nav aria-label="More free tools"><h2>More free tools</h2><div class="links"><a href="../barite-weight-up-calculator/">Barite weight-up</a><a href="../hydrostatic-pressure-calculator/">Hydrostatic pressure</a><a href="../pump-output-calculator/">Pump output</a><a href="../annular-capacity-calculator/">Annular capacity and volume</a><a href="../pv-yp-calculator/">PV and YP</a><a href="../kill-sheet-formulas/">Kill sheet formulas</a><a href="../ecd-formula/">ECD formula</a><a href="../mud-formulas-cheat-sheet/">Formulas cheat sheet (free PDF)</a></div></nav>
 </main>
 <footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
-<script>const $=id=>document.getElementById(id);const num=id=>parseFloat($(id).value);const f=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d});const bad=m=>'<span class="err">'+m+'</span>';function calc(){const dh=num('dh'),dp=num('dp'),md=num('md'),po=num('po'),s=num('spm');if(![dh,dp,md,po,s].every(isFinite)||md<=0||po<=0||s<=0)return bad('Enter all five values.');if(dh<=dp)return bad('Hole ID must be larger than pipe OD.');const c=(dh*dh-dp*dp)/1029.4,v=c*md,st=v/po;return 'Lag: <b>'+f(st,0)+' strokes</b> = <b>'+f(st/s,1)+' min</b><br>Annular volume: '+f(v,1)+' bbl';}function run(){$('out').innerHTML=calc();}document.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();</script>
 </body>
 </html>

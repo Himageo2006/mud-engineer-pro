@@ -95,7 +95,7 @@ h1 em{font-style:normal;color:#2dd4bf}
 <main>
 <section class="blk"><div class="wrap"><h2>See it</h2></div><div class="shots"><figure><img src="shot2.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="eager"></figure><figure><img src="shot3.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot4.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot5.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot6.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure></div></section>
 <section class="blk"><div class="wrap"><h2>What is inside</h2><div class="feats"><div class="feat"><h3>Field calculators</h3><p>52 calculators in 10 categories: density, volumes, hydraulics, rheology, solids, chemistry, well control, brine, cementing and basics. Every result shows the formula and the worked steps.</p></div><div class="feat"><h3>Kill sheet and well control</h3><p>Kill mud weight, ICP and FCP from shut-in pressures, formation pressure, fracture gradient, LOT and FIT.</p></div><div class="feat"><h3>Daily mud report</h3><p>Build and check the daily mud report from your own inputs and export it as a PDF. Mud proposal and hydraulics reports too.</p></div><div class="feat"><h3>Mud School</h3><p>21 illustrated training chapters in plain language, each with a short quiz. 105 quiz questions in total.</p></div><div class="feat"><h3>Reference manual</h3><p>13 quick-reference chapters: mud properties, solids control, losses, HSE and more.</p></div><div class="feat"><h3>Fully offline</h3><p>No account, no sign-in, no internet needed. Nothing you enter leaves your phone.</p></div></div></div></section>
-<section class="blk"><div class="wrap calc"><h2>Try two of the calculators here</h2>
+<section class="blk"><div class="wrap calc"><h2>Try a calculator here</h2>
 <section>
 <h2>Barite weight-up</h2>
 <div class="grid">
@@ -104,18 +104,6 @@ h1 em{font-style:normal;color:#2dd4bf}
 <label>System volume (bbl)<input id="vol" type="number" step="1" value="800"></label>
 </div>
 <div class="out" id="wuOut"></div>
-</section>
-
-<section>
-<h2>Lag time (bottoms-up)</h2>
-<div class="grid">
-<label>Hole or casing ID (in)<input id="dh" type="number" step="0.001" value="8.5"></label>
-<label>Pipe OD (in)<input id="dp" type="number" step="0.001" value="5"></label>
-<label>Bit depth (ft)<input id="md" type="number" step="1" value="10000"></label>
-<label>Pump output (bbl/stk)<input id="po" type="number" step="0.001" value="0.117"></label>
-<label>Pump rate (spm)<input id="spm" type="number" step="1" value="120"></label>
-</div>
-<div class="out" id="ltOut"></div>
 </section>
 
 </div></section>
@@ -144,20 +132,7 @@ function weightUp() {
     '. Volume increase, bbl = V × (W2 − W1) ÷ (35 − W2). Barite SG 4.2.</small>';
 }
 
-function lagTime() {
-  const dh = num('dh'), dp = num('dp'), md = num('md'), po = num('po'), spm = num('spm');
-  if (![dh, dp, md, po, spm].every(isFinite) || md <= 0 || po <= 0 || spm <= 0) return bad('Enter all five values.');
-  if (dh <= dp) return bad('Hole ID must be larger than pipe OD.');
-  const cap = (dh * dh - dp * dp) / 1029.4;
-  const annVol = cap * md;
-  const strokes = annVol / po;
-  return 'Lag: <b>' + f(strokes, 0) + ' strokes</b> = <b>' + f(strokes / spm, 1) + ' min</b><br>' +
-    'Annular volume: ' + f(annVol, 1) + ' bbl' +
-    '<small>Annular capacity, bbl/ft = (Dh² − Dp²) ÷ 1029.4 = ' + f(cap, 4) +
-    '. Strokes = annular volume ÷ pump output. Single annulus section.</small>';
-}
-
-function run() { $('wuOut').innerHTML = weightUp(); $('ltOut').innerHTML = lagTime(); }
+function run() { $('wuOut').innerHTML = weightUp(); }
 document.querySelectorAll('input').forEach(i => i.addEventListener('input', run));
 run();
 </script>
