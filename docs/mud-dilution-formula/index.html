@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mud Dilution Formula – reduce mud weight with water or base oil</title>
+<meta name="description" content="Mud weight reduction formula: barrels of water or base oil to cut mud weight = V1 × (W1 − W2) ÷ (W2 − Wd). Terms explained, with one fully worked example in ppg and bbl.">
+<link rel="canonical" href="https://himageo2006.github.io/mud-engineer-pro/mud-dilution-formula/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mud Engineer Pro">
+<meta property="og:title" content="Mud Dilution Formula – reduce mud weight with water or base oil">
+<meta property="og:description" content="Mud weight reduction formula: barrels of water or base oil to cut mud weight = V1 × (W1 − W2) ÷ (W2 − Wd). Terms explained, with one fully worked example in ppg and bbl.">
+<meta property="og:url" content="https://himageo2006.github.io/mud-engineer-pro/mud-dilution-formula/">
+<meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0a0f1e;color:#e8ecf6;line-height:1.6}
+a{color:#5eead4}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+header{background:radial-gradient(700px 380px at 90% -20%,#3b2a7a 0%,transparent 60%),radial-gradient(600px 340px at 0% 0%,#123a5a 0%,transparent 60%),#0a0f1e;padding:22px 0 26px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:#e8ecf6;text-decoration:none;margin-bottom:20px}
+.brand img{border-radius:10px}
+h1{font-size:clamp(1.7rem,5.5vw,2.6rem);line-height:1.12;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.tag{font-size:1.06rem;color:#aab6d3;margin:0 0 18px;max-width:58ch}
+main{padding-top:22px;padding-bottom:10px}
+h2{font-size:1.3rem;margin:30px 0 10px;text-wrap:balance}
+h3{font-size:1rem;margin:18px 0 4px;color:#e8ecf6}
+p{margin:0 0 10px;color:#c3cce3;max-width:68ch}
+ul,ol{margin:0 0 10px;padding-left:22px;color:#c3cce3;max-width:68ch}
+li{margin-bottom:4px}
+li b{color:#e8ecf6}
+.card{background:#111a30;border:1px solid #1f2c4d;border-radius:14px;padding:18px}
+.card h2{margin-top:0;font-size:1.1rem;color:#2dd4bf}
+.card.pro p:last-child{margin-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{display:block;font-size:.82rem;color:#aab6d3}
+label.wide{grid-column:1/-1}
+input,select{width:100%;margin-top:4px;padding:11px 10px;border-radius:8px;border:1px solid #2b3a63;background:#0a0f1e;color:#e8ecf6;font-size:1rem;font-family:inherit}
+input:focus,select:focus{outline:2px solid #2dd4bf;outline-offset:1px}
+.out{margin-top:14px;padding:12px 14px;border-radius:10px;background:#0a0f1e;border:1px solid #1f2c4d;font-variant-numeric:tabular-nums}
+.res span{display:block;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#aab6d3}
+.res b{color:#2dd4bf;font-size:1.7rem}
+.out table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.93rem}
+.out td{padding:6px 0;border-top:1px solid #1f2c4d;vertical-align:top;color:#c3cce3}
+.out td:last-child{text-align:right;color:#e8ecf6;padding-left:10px}
+.out td b{color:#2dd4bf}
+.lbl{margin-top:10px;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#aab6d3}
+.steps{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:#e8ecf6;margin:6px 0 10px}
+section>.steps{background:#111a30;border:1px solid #1f2c4d;border-radius:10px;padding:12px 14px}
+.steps b{color:#2dd4bf}
+.err{color:#fca5a5}
+.fx{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92rem;background:#111a30;border-left:3px solid #2dd4bf;border-radius:0 8px 8px 0;padding:10px 12px;color:#e8ecf6;max-width:none;overflow-wrap:anywhere}
+.badges{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.badges a{display:inline-block;line-height:0;border-radius:10px}
+a:focus-visible{outline:2px solid #2dd4bf;outline-offset:3px}
+.badge{height:48px;width:auto}
+.final{margin-top:34px;padding:24px 20px;border-radius:16px;background:linear-gradient(135deg,#123a5a,#2a1f5c);text-align:center}
+.final h2{margin-top:0;font-size:1.45rem}
+.final p{margin:0 auto 16px;color:#d5dcf0}
+.final .badges{justify-content:center}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.links a{display:block;padding:12px 14px;border-radius:10px;background:#111a30;border:1px solid #1f2c4d;color:#e8ecf6;text-decoration:none}
+.links a:hover{border-color:#2dd4bf}
+.links a small{display:block;color:#aab6d3;font-size:.78rem}
+.more{margin-top:14px}
+footer{color:#7785a8;font-size:.8rem;text-align:center;padding:26px 18px 40px}
+footer a{color:#aab6d3}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does dilution do to the rest of the mud?","acceptedAnswer":{"@type":"Answer","text":"It thins out every product in the system. Re-check rheology, fluid loss and chemical concentrations after diluting."}},{"@type":"Question","name":"What if I have no pit space?","acceptedAnswer":{"@type":"Answer","text":"Dump or transfer some mud first, then dilute the smaller volume. The formula works the same with the new V1."}},{"@type":"Question","name":"Which fluid weight do I use for oil-based mud?","acceptedAnswer":{"@type":"Answer","text":"Use the weight of your base oil, often 6.6 to 7.0 ppg. Check the product data sheet."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Mud Engineer Pro","item":"https://himageo2006.github.io/mud-engineer-pro/"},{"@type":"ListItem","position":2,"name":"Dilution (mud weight reduction)","item":"https://himageo2006.github.io/mud-engineer-pro/mud-dilution-formula/"}]}</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="40" height="40"><span>Mud Engineer Pro</span></a><h1>Mud dilution formula: reduce mud weight</h1><p class="tag">How many barrels of water or base oil to add to bring the mud weight down.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" height="48"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" height="48"></a></div></div></header>
+<main class="wrap">
+<section class="card pro"><h2>Formula and worked example</h2><p>This page gives the formula, what each term means and one full example with numbers. To run it with your own numbers, use the “Dilution to Reduce Weight” calculator in the Mud Engineer Pro app.</p></section>
+<section><h2>The formula</h2><p class="fx">V add (bbl) = V1 × (W1 − W2) ÷ (W2 − Wd)</p><p class="fx">Final volume (bbl) = V1 + V add</p><h3>What each term means</h3><ul><li><b>V add</b>: volume of dilution fluid to add, in bbl</li><li><b>V1</b>: present mud volume, in bbl</li><li><b>W1</b>: present mud weight, in ppg</li><li><b>W2</b>: desired mud weight, in ppg</li><li><b>Wd</b>: weight of the dilution fluid, in ppg. Fresh water is 8.33 ppg</li></ul></section>
+<section><h2>In plain words</h2><ol><li>Light fluid pulls the mud weight down. The closer its weight is to your target, the more of it you need.</li><li>Take the weight you want to lose: W1 minus W2.</li><li>Divide by the gap between the target and the dilution fluid: W2 minus Wd.</li><li>Multiply by your mud volume. The pits must have room for the extra barrels.</li></ol></section>
+<section><h2>Worked example</h2><p>Cut 500 bbl of 12.0 ppg mud back to 11.0 ppg with fresh water (8.33 ppg).</p>
+<div class="steps">V add = 500 × (12.0 − 11.0) ÷ (11.0 − 8.33)
+V add = 500 × 1.0 ÷ 2.67 = <b>187.3 bbl</b> of water (7,865 US gal)
+Final volume = 500 + 187.3 = <b>687.3 bbl</b> (37.5% more)</div>
+<p>With 6.7 ppg base oil instead of water the same job takes 500 × 1.0 ÷ (11.0 − 6.7) = <b>116.3 bbl</b>.</p></section>
+<section class="final"><h2>Run it with your own numbers in the free app</h2><p>Mud Engineer Pro is free to download and works with no internet. “Dilution to Reduce Weight” is one of its Pro calculators: open it for an hour with one short ad, or keep every calculator with the one-time Pro upgrade.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" height="48"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" height="48"></a></div></section>
+<section><h2>Questions</h2><h3>What does dilution do to the rest of the mud?</h3><p>It thins out every product in the system. Re-check rheology, fluid loss and chemical concentrations after diluting.</p><h3>What if I have no pit space?</h3><p>Dump or transfer some mud first, then dilute the smaller volume. The formula works the same with the new V1.</p><h3>Which fluid weight do I use for oil-based mud?</h3><p>Use the weight of your base oil, often 6.6 to 7.0 ppg. Check the product data sheet.</p></section>
+<nav aria-label="Related calculators"><h2>Related calculators</h2><div class="links"><a href="../barite-weight-up-calculator/">Barite weight-up</a><a href="../hydrostatic-pressure-calculator/">Hydrostatic pressure</a><a href="../unit-converter/">Oilfield unit converter</a></div><div class="links more"><a href="../mud-formulas-cheat-sheet/">Free mud formulas cheat sheet</a><a href="../">Mud Engineer Pro home</a></div></nav>
+</main>
+<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
+</body>
+</html>

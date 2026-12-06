@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oilfield Unit Converter (ppg to SG, psi to bar, bbl to m³) – free</title>
+<meta name="description" content="Free oilfield unit converter: mud weight ppg to SG, kg/m³ and psi/ft, pressure psi to bar and kPa, volume bbl to m³, plus depth, flow rate, mass and temperature.">
+<link rel="canonical" href="https://himageo2006.github.io/mud-engineer-pro/unit-converter/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mud Engineer Pro">
+<meta property="og:title" content="Oilfield Unit Converter (ppg to SG, psi to bar, bbl to m³) – free">
+<meta property="og:description" content="Free oilfield unit converter: mud weight ppg to SG, kg/m³ and psi/ft, pressure psi to bar and kPa, volume bbl to m³, plus depth, flow rate, mass and temperature.">
+<meta property="og:url" content="https://himageo2006.github.io/mud-engineer-pro/unit-converter/">
+<meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0a0f1e;color:#e8ecf6;line-height:1.6}
+a{color:#5eead4}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+header{background:radial-gradient(700px 380px at 90% -20%,#3b2a7a 0%,transparent 60%),radial-gradient(600px 340px at 0% 0%,#123a5a 0%,transparent 60%),#0a0f1e;padding:22px 0 26px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:#e8ecf6;text-decoration:none;margin-bottom:20px}
+.brand img{border-radius:10px}
+h1{font-size:clamp(1.7rem,5.5vw,2.6rem);line-height:1.12;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.tag{font-size:1.06rem;color:#aab6d3;margin:0 0 18px;max-width:58ch}
+main{padding-top:22px;padding-bottom:10px}
+h2{font-size:1.3rem;margin:30px 0 10px;text-wrap:balance}
+h3{font-size:1rem;margin:18px 0 4px;color:#e8ecf6}
+p{margin:0 0 10px;color:#c3cce3;max-width:68ch}
+ul,ol{margin:0 0 10px;padding-left:22px;color:#c3cce3;max-width:68ch}
+li{margin-bottom:4px}
+li b{color:#e8ecf6}
+.card{background:#111a30;border:1px solid #1f2c4d;border-radius:14px;padding:18px}
+.card h2{margin-top:0;font-size:1.1rem;color:#2dd4bf}
+.card.pro p:last-child{margin-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{display:block;font-size:.82rem;color:#aab6d3}
+label.wide{grid-column:1/-1}
+input,select{width:100%;margin-top:4px;padding:11px 10px;border-radius:8px;border:1px solid #2b3a63;background:#0a0f1e;color:#e8ecf6;font-size:1rem;font-family:inherit}
+input:focus,select:focus{outline:2px solid #2dd4bf;outline-offset:1px}
+.out{margin-top:14px;padding:12px 14px;border-radius:10px;background:#0a0f1e;border:1px solid #1f2c4d;font-variant-numeric:tabular-nums}
+.res span{display:block;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#aab6d3}
+.res b{color:#2dd4bf;font-size:1.7rem}
+.out table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.93rem}
+.out td{padding:6px 0;border-top:1px solid #1f2c4d;vertical-align:top;color:#c3cce3}
+.out td:last-child{text-align:right;color:#e8ecf6;padding-left:10px}
+.out td b{color:#2dd4bf}
+.lbl{margin-top:10px;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#aab6d3}
+.steps{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:#e8ecf6;margin:6px 0 10px}
+section>.steps{background:#111a30;border:1px solid #1f2c4d;border-radius:10px;padding:12px 14px}
+.steps b{color:#2dd4bf}
+.err{color:#fca5a5}
+.fx{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92rem;background:#111a30;border-left:3px solid #2dd4bf;border-radius:0 8px 8px 0;padding:10px 12px;color:#e8ecf6;max-width:none;overflow-wrap:anywhere}
+.badges{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.badges a{display:inline-block;line-height:0;border-radius:10px}
+a:focus-visible{outline:2px solid #2dd4bf;outline-offset:3px}
+.badge{height:48px;width:auto}
+.final{margin-top:34px;padding:24px 20px;border-radius:16px;background:linear-gradient(135deg,#123a5a,#2a1f5c);text-align:center}
+.final h2{margin-top:0;font-size:1.45rem}
+.final p{margin:0 auto 16px;color:#d5dcf0}
+.final .badges{justify-content:center}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.links a{display:block;padding:12px 14px;border-radius:10px;background:#111a30;border:1px solid #1f2c4d;color:#e8ecf6;text-decoration:none}
+.links a:hover{border-color:#2dd4bf}
+.links a small{display:block;color:#aab6d3;font-size:.78rem}
+.more{margin-top:14px}
+footer{color:#7785a8;font-size:.8rem;text-align:center;padding:26px 18px 40px}
+footer a{color:#aab6d3}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I convert ppg to SG?","acceptedAnswer":{"@type":"Answer","text":"Divide ppg by 8.345. For example 12.0 ppg ÷ 8.345 = 1.438 SG. Many people use 8.33 or 8.34; the difference is very small."}},{"@type":"Question","name":"How do I convert ppg to psi/ft?","acceptedAnswer":{"@type":"Answer","text":"Multiply ppg by 0.052 for the field shortcut. 12.0 ppg gives 0.624 psi/ft. The converter uses SG × 0.433527, which gives 0.6234."}},{"@type":"Question","name":"How many cubic metres in a barrel?","acceptedAnswer":{"@type":"Answer","text":"One oilfield barrel is 0.158987 m³, or 158.987 litres. One cubic metre is about 6.29 bbl."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Mud Engineer Pro","item":"https://himageo2006.github.io/mud-engineer-pro/"},{"@type":"ListItem","position":2,"name":"Oilfield unit converter","item":"https://himageo2006.github.io/mud-engineer-pro/unit-converter/"}]}</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="40" height="40"><span>Mud Engineer Pro</span></a><h1>Oilfield unit converter for mud engineers</h1><p class="tag">Convert mud weight, pressure, volume, depth, flow rate, mass and temperature between field and metric units.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" height="48"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" height="48"></a></div></div></header>
+<main class="wrap">
+<section class="card"><h2>Unit converter</h2><div class="grid"><label>Quantity<select id="grp"></select></label><label>Value<input id="val" type="number" inputmode="decimal" step="any" value="12"></label><label>From unit<select id="unit"></select></label></div><div class="out" id="out" aria-live="polite"></div></section>
+<section><h2>The formula</h2><p class="fx">SG = ppg ÷ 8.345</p><p class="fx">kg/m³ = SG × 1000</p><p class="fx">Pressure gradient (psi/ft) = SG × 0.433527</p><p class="fx">bar = psi × 0.0689476</p><p class="fx">m³ = bbl × 0.158987</p><p class="fx">°F = °C × 9 ÷ 5 + 32</p><h3>What each term means</h3><ul><li><b>ppg</b>: pounds per US gallon</li><li><b>SG</b>: specific gravity. Fresh water = 1.00</li><li><b>psi/ft</b>: pressure gradient of the fluid column</li><li><b>bbl</b>: oilfield barrel, 42 US gallons</li><li><b>sack</b>: 100 lb, the usual barite sack</li></ul></section>
+<section><h2>In plain words</h2><ol><li>Every group has one base unit. Mud weight uses SG, pressure uses psi, volume uses bbl.</li><li>First turn your number into the base unit.</li><li>Then multiply by the factor for each other unit.</li><li>All results show at once, so you can read off the unit your report needs.</li></ol></section>
+<section><h2>Worked example</h2><p>Convert 12.0 ppg mud.</p>
+<div class="steps">SG = 12.0 ÷ 8.345 = <b>1.43799</b>
+kg/m³ = 1.43799 × 1000 = <b>1,437.99</b>
+lb/ft³ = 1.43799 × 62.428 = <b>89.7706</b>
+Gradient = 1.43799 × 0.433527 = <b>0.623406 psi/ft</b></div>
+<p>Two more: 6,240 psi = <b>430.233 bar</b>, and 500 bbl = <b>79.4935 m³</b>.</p></section>
+<section class="final"><h2>Take it to the rig site</h2><p>This calculator is free in the Mud Engineer Pro app, and it works with no internet. The app has 52 drilling-fluids calculators, a kill sheet, the daily mud report and Mud School training.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" height="48"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" height="48"></a></div></section>
+<section><h2>Questions</h2><h3>How do I convert ppg to SG?</h3><p>Divide ppg by 8.345. For example 12.0 ppg ÷ 8.345 = 1.438 SG. Many people use 8.33 or 8.34; the difference is very small.</p><h3>How do I convert ppg to psi/ft?</h3><p>Multiply ppg by 0.052 for the field shortcut. 12.0 ppg gives 0.624 psi/ft. The converter uses SG × 0.433527, which gives 0.6234.</p><h3>How many cubic metres in a barrel?</h3><p>One oilfield barrel is 0.158987 m³, or 158.987 litres. One cubic metre is about 6.29 bbl.</p></section>
+<nav aria-label="Related calculators"><h2>Related calculators</h2><div class="links"><a href="../hydrostatic-pressure-calculator/">Hydrostatic pressure</a><a href="../mud-dilution-formula/">Dilution (mud weight reduction)</a><a href="../annular-velocity-formula/">Annular velocity</a></div><div class="links more"><a href="../mud-formulas-cheat-sheet/">Free mud formulas cheat sheet</a><a href="../">Mud Engineer Pro home</a></div></nav>
+</main>
+<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
+<script>
+function convert(group, val, from) {
+  const U = UNITS[group];
+  if (!isFinite(val)) return { err: 'Enter a value.' };
+  const sig = x => { if (!isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x); return a >= 1e6 || a < 1e-4 ? x.toExponential(4) : String(+x.toPrecision(6)); };
+  if (group === 'Temperature') {
+    const c = from === '°C' ? val : from === '°F' ? (val - 32) * 5 / 9 : val - 273.15;
+    return { rows: [['°C', sig(c)], ['°F', sig(c * 9 / 5 + 32)], ['K', sig(c + 273.15)]], steps: '°F = °C × 9 ÷ 5 + 32\nK = °C + 273.15' };
+  }
+  const f = U.find(u => u[0] === from)[1], base = val / f;
+  return { rows: U.map(u => [u[0], sig(base * u[1])]), steps: 'Base value in ' + U[0][0] + ' = ' + sig(val) + ' ÷ ' + f + ' = <b>' + sig(base) + '</b>\nEach line = base value × that unit’s factor' };
+}
+const UNITS={"Mud weight":[["SG",1],["ppg",8.345],["g/cm³",1],["kg/m³",1000],["lb/ft³",62.428],["psi/ft (gradient)",0.433527]],"Pressure":[["psi",1],["bar",0.0689476],["kPa",6.89476],["MPa",0.00689476],["atm",0.0680459],["kg/cm²",0.070307]],"Volume":[["bbl",1],["m³",0.158987],["US gal",42],["litre",158.987],["ft³",5.61458],["UK gal",34.9723]],"Length / depth":[["ft",1],["m",0.3048],["inch",12],["cm",30.48],["yard",0.333333]],"Flow rate":[["gpm",1],["bbl/min",0.0238095],["L/min",3.78541],["m³/hr",0.227125],["bbl/hr",1.42857]],"Mass / weight":[["lb",1],["kg",0.453592],["tonne (t)",0.000453592],["US ton",0.0005],["sack (100 lb)",0.01]],"Temperature":[["°C"],["°F"],["K"]]};
+const g=document.getElementById('grp'),u=document.getElementById('unit'),x=document.getElementById('val'),$out=document.getElementById('out');
+function fill(){u.innerHTML=UNITS[g.value].map(a=>'<option>'+a[0]+'</option>').join('');if(g.value==='Mud weight')u.value='ppg';}
+function render(){const r=convert(g.value,parseFloat(x.value),u.value);
+  if(r.err){$out.innerHTML='<span class="err">'+r.err+'</span>';return;}
+  $out.innerHTML='<table>'+r.rows.map(a=>'<tr><td>'+a[0]+'</td><td><b>'+a[1]+'</b></td></tr>').join('')+'</table><div class="lbl">Worked steps</div><div class="steps">'+r.steps+'</div>';}
+g.innerHTML=Object.keys(UNITS).map(k=>'<option>'+k+'</option>').join('');fill();
+g.addEventListener('change',()=>{fill();render();});u.addEventListener('change',render);x.addEventListener('input',render);render();
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annular Velocity Formula (ft/min) – explained, with worked steps</title>
+<meta name="description" content="Annular velocity formula for hole cleaning: AV (ft/min) = 24.51 × gpm ÷ (Dh² − Dp²). Each term explained in plain words, with one fully worked example.">
+<link rel="canonical" href="https://himageo2006.github.io/mud-engineer-pro/annular-velocity-formula/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mud Engineer Pro">
+<meta property="og:title" content="Annular Velocity Formula (ft/min) – explained, with worked steps">
+<meta property="og:description" content="Annular velocity formula for hole cleaning: AV (ft/min) = 24.51 × gpm ÷ (Dh² − Dp²). Each term explained in plain words, with one fully worked example.">
+<meta property="og:url" content="https://himageo2006.github.io/mud-engineer-pro/annular-velocity-formula/">
+<meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0a0f1e;color:#e8ecf6;line-height:1.6}
+a{color:#5eead4}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+header{background:radial-gradient(700px 380px at 90% -20%,#3b2a7a 0%,transparent 60%),radial-gradient(600px 340px at 0% 0%,#123a5a 0%,transparent 60%),#0a0f1e;padding:22px 0 26px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:#e8ecf6;text-decoration:none;margin-bottom:20px}
+.brand img{border-radius:10px}
+h1{font-size:clamp(1.7rem,5.5vw,2.6rem);line-height:1.12;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.tag{font-size:1.06rem;color:#aab6d3;margin:0 0 18px;max-width:58ch}
+main{padding-top:22px;padding-bottom:10px}
+h2{font-size:1.3rem;margin:30px 0 10px;text-wrap:balance}
+h3{font-size:1rem;margin:18px 0 4px;color:#e8ecf6}
+p{margin:0 0 10px;color:#c3cce3;max-width:68ch}
+ul,ol{margin:0 0 10px;padding-left:22px;color:#c3cce3;max-width:68ch}
+li{margin-bottom:4px}
+li b{color:#e8ecf6}
+.card{background:#111a30;border:1px solid #1f2c4d;border-radius:14px;padding:18px}
+.card h2{margin-top:0;font-size:1.1rem;color:#2dd4bf}
+.card.pro p:last-child{margin-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{display:block;font-size:.82rem;color:#aab6d3}
+label.wide{grid-column:1/-1}
+input,select{width:100%;margin-top:4px;padding:11px 10px;border-radius:8px;border:1px solid #2b3a63;background:#0a0f1e;color:#e8ecf6;font-size:1rem;font-family:inherit}
+input:focus,select:focus{outline:2px solid #2dd4bf;outline-offset:1px}
+.out{margin-top:14px;padding:12px 14px;border-radius:10px;background:#0a0f1e;border:1px solid #1f2c4d;font-variant-numeric:tabular-nums}
+.res span{display:block;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#aab6d3}
+.res b{color:#2dd4bf;font-size:1.7rem}
+.out table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.93rem}
+.out td{padding:6px 0;border-top:1px solid #1f2c4d;vertical-align:top;color:#c3cce3}
+.out td:last-child{text-align:right;color:#e8ecf6;padding-left:10px}
+.out td b{color:#2dd4bf}
+.lbl{margin-top:10px;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#aab6d3}
+.steps{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:#e8ecf6;margin:6px 0 10px}
+section>.steps{background:#111a30;border:1px solid #1f2c4d;border-radius:10px;padding:12px 14px}
+.steps b{color:#2dd4bf}
+.err{color:#fca5a5}
+.fx{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92rem;background:#111a30;border-left:3px solid #2dd4bf;border-radius:0 8px 8px 0;padding:10px 12px;color:#e8ecf6;max-width:none;overflow-wrap:anywhere}
+.badges{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.badges a{display:inline-block;line-height:0;border-radius:10px}
+a:focus-visible{outline:2px solid #2dd4bf;outline-offset:3px}
+.badge{height:48px;width:auto}
+.final{margin-top:34px;padding:24px 20px;border-radius:16px;background:linear-gradient(135deg,#123a5a,#2a1f5c);text-align:center}
+.final h2{margin-top:0;font-size:1.45rem}
+.final p{margin:0 auto 16px;color:#d5dcf0}
+.final .badges{justify-content:center}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.links a{display:block;padding:12px 14px;border-radius:10px;background:#111a30;border:1px solid #1f2c4d;color:#e8ecf6;text-decoration:none}
+.links a:hover{border-color:#2dd4bf}
+.links a small{display:block;color:#aab6d3;font-size:.78rem}
+.more{margin-top:14px}
+footer{color:#7785a8;font-size:.8rem;text-align:center;padding:26px 18px 40px}
+footer a{color:#aab6d3}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a good annular velocity?","acceptedAnswer":{"@type":"Answer","text":"A common rule of thumb is at least 100 to 120 ft/min in vertical holes. Large and deviated holes need more, or better mud rheology."}},{"@type":"Question","name":"Where is annular velocity lowest?","acceptedAnswer":{"@type":"Answer","text":"In the largest annulus, usually the riser or the biggest casing around drill pipe. That is where cuttings settle first."}},{"@type":"Question","name":"Can annular velocity be too high?","acceptedAnswer":{"@type":"Answer","text":"Yes. High velocity raises annular pressure loss and ECD, and can wash out soft formations."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Mud Engineer Pro","item":"https://himageo2006.github.io/mud-engineer-pro/"},{"@type":"ListItem","position":2,"name":"Annular velocity","item":"https://himageo2006.github.io/mud-engineer-pro/annular-velocity-formula/"}]}</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="40" height="40"><span>Mud Engineer Pro</span></a><h1>Annular velocity formula</h1><p class="tag">How fast the mud travels up the annulus, the first check for hole cleaning.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" height="48"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" height="48"></a></div></div></header>
+<main class="wrap">
+<section class="card pro"><h2>Formula and worked example</h2><p>This page gives the formula, what each term means and one full example with numbers. To run it with your own numbers, use the “Annular Velocity &amp; Bottoms-Up” calculator in the Mud Engineer Pro app.</p></section>
+<section><h2>The formula</h2><p class="fx">AV (ft/min) = 24.51 × Q ÷ (Dh² − Dp²)</p><p class="fx">Bottoms-up (min) = annular volume (bbl) ÷ (Q ÷ 42)</p><h3>What each term means</h3><ul><li><b>AV</b>: annular velocity, in ft/min</li><li><b>Q</b>: flow rate, in gpm</li><li><b>Dh</b>: hole or casing inside diameter, in inches</li><li><b>Dp</b>: pipe outside diameter, in inches</li><li><b>24.51</b>: the constant that turns gpm and square inches into ft/min</li></ul></section>
+<section><h2>In plain words</h2><ol><li>The pump pushes a fixed volume each minute. The annulus is the space it has to pass through.</li><li>A small annulus means the mud moves fast. A large annulus means it moves slowly.</li><li>Square the hole size, square the pipe size, and subtract. Divide the flow rate by that, then multiply by 24.51.</li><li>The largest annulus has the slowest mud. Check that section first for hole cleaning.</li></ol></section>
+<section><h2>Worked example</h2><p>Flow rate 600 gpm in 8.5 in hole with 5 in drill pipe. Annulus length 10,000 ft.</p>
+<div class="steps">Dh² − Dp² = 72.25 − 25 = 47.25
+AV = 24.51 × 600 ÷ 47.25 = <b>311 ft/min</b> (94.9 m/min)
+
+Annular volume = 47.25 ÷ 1029.4 × 10,000 = 459.0 bbl
+Pump rate = 600 ÷ 42 = 14.29 bbl/min
+Bottoms-up = 459.0 ÷ 14.29 = <b>32.1 min</b></div></section>
+<section class="final"><h2>Run it with your own numbers in the free app</h2><p>Mud Engineer Pro is free to download and works with no internet. “Annular Velocity &amp; Bottoms-Up” is one of its Pro calculators: open it for an hour with one short ad, or keep every calculator with the one-time Pro upgrade.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" height="48"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" height="48"></a></div></section>
+<section><h2>Questions</h2><h3>What is a good annular velocity?</h3><p>A common rule of thumb is at least 100 to 120 ft/min in vertical holes. Large and deviated holes need more, or better mud rheology.</p><h3>Where is annular velocity lowest?</h3><p>In the largest annulus, usually the riser or the biggest casing around drill pipe. That is where cuttings settle first.</p><h3>Can annular velocity be too high?</h3><p>Yes. High velocity raises annular pressure loss and ECD, and can wash out soft formations.</p></section>
+<nav aria-label="Related calculators"><h2>Related calculators</h2><div class="links"><a href="../annular-capacity-calculator/">Annular capacity and volume</a><a href="../lag-time-calculator/">Lag time (bottoms-up)</a><a href="../ecd-formula/">ECD formula</a></div><div class="links more"><a href="../mud-formulas-cheat-sheet/">Free mud formulas cheat sheet</a><a href="../">Mud Engineer Pro home</a></div></nav>
+</main>
+<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
+</body>
+</html>
