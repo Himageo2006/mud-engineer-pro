@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triplex Mud Pump Output Calculator: bbl/stroke and gpm</title>
+<meta name="description" content="Free triplex mud pump output calculator. Enter liner size, stroke length, efficiency and pump rate to get bbl per stroke, bbl per minute and gallons per minute.">
+<link rel="canonical" href="https://himageo2006.github.io/mud-engineer-pro/pump-output-calculator/">
+<meta property="og:title" content="Triplex Mud Pump Output Calculator: bbl/stroke and gpm">
+<meta property="og:description" content="Free triplex mud pump output calculator. Enter liner size, stroke length, efficiency and pump rate to get bbl per stroke, bbl per minute and gallons per minute.">
+<meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/icon.png">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../tools.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this the same for a duplex pump?","acceptedAnswer":{"@type":"Answer","text":"No. A duplex pump is double-acting and the rod diameter has to be subtracted. The formula here is for single-acting triplex pumps only."}},{"@type":"Question","name":"Why does pump output matter to the mud engineer?","acceptedAnswer":{"@type":"Answer","text":"Lag time, bottoms-up strokes, annular velocity and displacement volumes all depend on the true output per stroke."}}]}</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="40" height="40"><span>Mud Engineer Pro</span></a><h1>Triplex pump output calculator</h1><p class="tag">Get the output of a triplex mud pump per stroke and per minute from the liner size and stroke length.</p></div></header>
+<main class="wrap">
+<section class="card"><div class="grid"><label>Liner ID (in)<input id="d" type="number" step="0.25" value="6"></label><label>Stroke length (in)<input id="l" type="number" step="0.5" value="12"></label><label>Efficiency (%)<input id="e" type="number" step="1" value="95"></label><label>Pump rate (spm)<input id="spm" type="number" step="1" value="120"></label></div><div class="out" id="out" aria-live="polite"></div></section>
+<section><h2>Formula</h2><p class="fx">Triplex output, bbl/stk = 0.000243 × liner ID² (in) × stroke length (in) × efficiency</p><p class="fx">Flow rate, gpm = bbl/stk × spm × 42</p><p>Efficiency is entered as a fraction in the formula (95% = 0.95). Most triplex pumps in good condition run at 95 to 97%.</p></section>
+<section><h2>Worked example</h2><p>A 6 in liner with a 12 in stroke at 95%: 0.000243 × 36 × 12 × 0.95 = 0.0997 bbl/stk. At 120 spm that is 11.97 bbl/min, or 503 gpm.</p></section>
+<section><h2>Questions</h2><h3>Is this the same for a duplex pump?</h3><p>No. A duplex pump is double-acting and the rod diameter has to be subtracted. The formula here is for single-acting triplex pumps only.</p><h3>Why does pump output matter to the mud engineer?</h3><p>Lag time, bottoms-up strokes, annular velocity and displacement volumes all depend on the true output per stroke.</p></section>
+<section class="final"><h2>52 calculators in your pocket</h2><p>Mud Engineer Pro has this and 51 more drilling-fluids calculators, a kill sheet, the daily mud report and Mud School training. Free to download, works with no internet at the rig site.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play"></a></div></section>
+<nav aria-label="More free tools"><h2>More free tools</h2><div class="links"><a href="../barite-weight-up-calculator/">Barite weight-up</a><a href="../hydrostatic-pressure-calculator/">Hydrostatic pressure</a><a href="../annular-capacity-calculator/">Annular capacity and volume</a><a href="../pv-yp-calculator/">PV and YP</a><a href="../lag-time-calculator/">Lag time (bottoms-up)</a><a href="../kill-sheet-formulas/">Kill sheet formulas</a><a href="../ecd-formula/">ECD formula</a><a href="../mud-formulas-cheat-sheet/">Formulas cheat sheet (free PDF)</a></div></nav>
+</main>
+<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
+<script>const $=id=>document.getElementById(id);const num=id=>parseFloat($(id).value);const f=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d});const bad=m=>'<span class="err">'+m+'</span>';function calc(){const d=num('d'),l=num('l'),e=num('e'),s=num('spm');if(![d,l,e,s].every(isFinite)||d<=0||l<=0||e<=0||s<0)return bad('Enter all four values.');if(e>100)return bad('Efficiency cannot be above 100%.');const o=0.000243*d*d*l*e/100;return 'Output: <b>'+f(o,4)+' bbl/stk</b> ('+f(o*42,2)+' gal/stk)<br>At '+f(s,0)+' spm: <b>'+f(o*s,2)+' bbl/min</b> = <b>'+f(o*s*42,0)+' gpm</b>';}function run(){$('out').innerHTML=calc();}document.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();</script>
+</body>
+</html>

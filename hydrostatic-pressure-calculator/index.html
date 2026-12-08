@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hydrostatic Pressure Calculator: mud weight (ppg) and TVD to psi</title>
+<meta name="description" content="Free hydrostatic pressure calculator for drilling. Enter mud weight in ppg and true vertical depth in feet to get pressure in psi and the pressure gradient.">
+<link rel="canonical" href="https://himageo2006.github.io/mud-engineer-pro/hydrostatic-pressure-calculator/">
+<meta property="og:title" content="Hydrostatic Pressure Calculator: mud weight (ppg) and TVD to psi">
+<meta property="og:description" content="Free hydrostatic pressure calculator for drilling. Enter mud weight in ppg and true vertical depth in feet to get pressure in psi and the pressure gradient.">
+<meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/icon.png">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../tools.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where does 0.052 come from?","acceptedAnswer":{"@type":"Answer","text":"It converts ppg and feet to psi: one foot of a 1 ppg fluid exerts 0.052 psi (7.48 gal/ft³ ÷ 144 in²/ft²)."}},{"@type":"Question","name":"What mud weight balances a known formation pressure?","acceptedAnswer":{"@type":"Answer","text":"Rearrange the formula: mud weight, ppg = pressure (psi) ÷ 0.052 ÷ TVD (ft). Add your trip margin on top."}}]}</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="40" height="40"><span>Mud Engineer Pro</span></a><h1>Hydrostatic pressure calculator</h1><p class="tag">Find the pressure a mud column exerts at any depth from the mud weight and the true vertical depth.</p></div></header>
+<main class="wrap">
+<section class="card"><div class="grid"><label>Mud weight (ppg)<input id="mw" type="number" step="0.1" value="10"></label><label>True vertical depth (ft)<input id="tvd" type="number" step="1" value="10000"></label></div><div class="out" id="out" aria-live="polite"></div></section>
+<section><h2>Formula</h2><p class="fx">Hydrostatic pressure, psi = 0.052 × mud weight (ppg) × TVD (ft)</p><p class="fx">Pressure gradient, psi/ft = 0.052 × mud weight (ppg)</p><p>Always use true vertical depth, not measured depth. In a deviated well the mud column is only as tall as the vertical depth, however long the hole is.</p></section>
+<section><h2>Worked example</h2><p>A 10.0 ppg mud at 10,000 ft TVD gives 0.052 × 10.0 × 10,000 = 5,200 psi. The gradient is 0.052 × 10.0 = 0.520 psi/ft.</p></section>
+<section><h2>Questions</h2><h3>Where does 0.052 come from?</h3><p>It converts ppg and feet to psi: one foot of a 1 ppg fluid exerts 0.052 psi (7.48 gal/ft³ ÷ 144 in²/ft²).</p><h3>What mud weight balances a known formation pressure?</h3><p>Rearrange the formula: mud weight, ppg = pressure (psi) ÷ 0.052 ÷ TVD (ft). Add your trip margin on top.</p></section>
+<section class="final"><h2>52 calculators in your pocket</h2><p>Mud Engineer Pro has this and 51 more drilling-fluids calculators, a kill sheet, the daily mud report and Mud School training. Free to download, works with no internet at the rig site.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play"></a></div></section>
+<nav aria-label="More free tools"><h2>More free tools</h2><div class="links"><a href="../barite-weight-up-calculator/">Barite weight-up</a><a href="../pump-output-calculator/">Pump output</a><a href="../annular-capacity-calculator/">Annular capacity and volume</a><a href="../pv-yp-calculator/">PV and YP</a><a href="../lag-time-calculator/">Lag time (bottoms-up)</a><a href="../kill-sheet-formulas/">Kill sheet formulas</a><a href="../ecd-formula/">ECD formula</a><a href="../mud-formulas-cheat-sheet/">Formulas cheat sheet (free PDF)</a></div></nav>
+</main>
+<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
+<script>const $=id=>document.getElementById(id);const num=id=>parseFloat($(id).value);const f=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d});const bad=m=>'<span class="err">'+m+'</span>';function calc(){const mw=num('mw'),t=num('tvd');if(![mw,t].every(isFinite)||mw<=0||t<=0)return bad('Enter both values.');const p=0.052*mw*t;return 'Hydrostatic pressure: <b>'+f(p,0)+' psi</b> ('+f(p*0.0689476,1)+' bar)<br>Pressure gradient: <b>'+f(0.052*mw,3)+' psi/ft</b>';}function run(){$('out').innerHTML=calc();}document.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();</script>
+</body>
+</html>

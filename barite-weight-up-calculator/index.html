@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barite Weight-Up Calculator: sacks of barite to raise mud weight</title>
+<meta name="description" content="Free barite weight-up calculator. Enter current mud weight, required mud weight and system volume to get sacks of barite and the volume increase, with the formula.">
+<link rel="canonical" href="https://himageo2006.github.io/mud-engineer-pro/barite-weight-up-calculator/">
+<meta property="og:title" content="Barite Weight-Up Calculator: sacks of barite to raise mud weight">
+<meta property="og:description" content="Free barite weight-up calculator. Enter current mud weight, required mud weight and system volume to get sacks of barite and the volume increase, with the formula.">
+<meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/icon.png">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../tools.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much does the pit volume increase when I add barite?","acceptedAnswer":{"@type":"Answer","text":"About one barrel for every 1470 lb (roughly 15 sacks of 100 lb) of barite added. Check you have the pit space before weighting up."}},{"@type":"Question","name":"Does this work for hematite or calcium carbonate?","acceptedAnswer":{"@type":"Answer","text":"No. The constants 1470 and 35 are for barite at SG 4.2. Other weighting materials have a different density, so the constants change."}}]}</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="40" height="40"><span>Mud Engineer Pro</span></a><h1>Barite weight-up calculator</h1><p class="tag">Work out how many sacks of barite you need to raise the mud weight, and how much the system volume will grow.</p></div></header>
+<main class="wrap">
+<section class="card"><div class="grid"><label>Current mud weight (ppg)<input id="w1" type="number" step="0.1" value="10"></label><label>Required mud weight (ppg)<input id="w2" type="number" step="0.1" value="11.5"></label><label>System volume (bbl)<input id="vol" type="number" step="1" value="800"></label></div><div class="out" id="out" aria-live="polite"></div></section>
+<section><h2>Formula</h2><p class="fx">Barite, lb/bbl = 1470 × (W2 − W1) ÷ (35 − W2)</p><p class="fx">Volume increase, bbl = V × (W2 − W1) ÷ (35 − W2)</p><p>W1 is the current mud weight and W2 the required mud weight, both in ppg. V is the starting volume in barrels. The constants assume API barite with a specific gravity of 4.2 (35 ppg), and 1470 lb is the weight of one barrel of barite.</p></section>
+<section><h2>Worked example</h2><p>Raise 800 bbl of mud from 10.0 to 11.5 ppg. Barite = 1470 × 1.5 ÷ 23.5 = 93.8 lb/bbl. Total = 93.8 × 800 = 75,064 lb, or 751 sacks of 100 lb. Volume increase = 800 × 1.5 ÷ 23.5 = 51.1 bbl.</p></section>
+<section><h2>Questions</h2><h3>How much does the pit volume increase when I add barite?</h3><p>About one barrel for every 1470 lb (roughly 15 sacks of 100 lb) of barite added. Check you have the pit space before weighting up.</p><h3>Does this work for hematite or calcium carbonate?</h3><p>No. The constants 1470 and 35 are for barite at SG 4.2. Other weighting materials have a different density, so the constants change.</p></section>
+<section class="final"><h2>52 calculators in your pocket</h2><p>Mud Engineer Pro has this and 51 more drilling-fluids calculators, a kill sheet, the daily mud report and Mud School training. Free to download, works with no internet at the rig site.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play"></a></div></section>
+<nav aria-label="More free tools"><h2>More free tools</h2><div class="links"><a href="../hydrostatic-pressure-calculator/">Hydrostatic pressure</a><a href="../pump-output-calculator/">Pump output</a><a href="../annular-capacity-calculator/">Annular capacity and volume</a><a href="../pv-yp-calculator/">PV and YP</a><a href="../lag-time-calculator/">Lag time (bottoms-up)</a><a href="../kill-sheet-formulas/">Kill sheet formulas</a><a href="../ecd-formula/">ECD formula</a><a href="../mud-formulas-cheat-sheet/">Formulas cheat sheet (free PDF)</a></div></nav>
+</main>
+<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
+<script>const $=id=>document.getElementById(id);const num=id=>parseFloat($(id).value);const f=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d});const bad=m=>'<span class="err">'+m+'</span>';function calc(){const w1=num('w1'),w2=num('w2'),v=num('vol');if(![w1,w2,v].every(isFinite)||v<=0)return bad('Enter all three values.');if(w2<=w1)return bad('Required weight must be higher than current weight.');if(w2>=35)return bad('Required weight must be below 35 ppg (barite density).');const lb=1470*(w2-w1)/(35-w2),s=lb*v/100,vi=v*(w2-w1)/(35-w2);return 'Barite needed: <b>'+f(s,0)+' sacks</b> (100 lb) = '+f(s*100,0)+' lb<br>Barite per barrel: '+f(lb,1)+' lb/bbl<br>Volume increase: <b>'+f(vi,1)+' bbl</b>';}function run(){$('out').innerHTML=calc();}document.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();</script>
+</body>
+</html>

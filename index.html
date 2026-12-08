@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mud Engineer Pro: drilling-fluids calculators, mud report and training, offline</title>
+<meta name="description" content="Mud Engineer Pro: 52 offline drilling-fluids calculators, kill sheet, lag time, daily mud report and Mud School training for mud engineers. Free on Android and iPhone.">
+<meta property="og:title" content="Mud Engineer Pro">
+<meta property="og:description" content="52 offline drilling-fluids calculators, daily mud report and training. Free on Android and iPhone.">
+<meta property="og:image" content="https://himageo2006.github.io/mud-engineer-pro/icon.png">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0a0f1e;color:#e8ecf6;line-height:1.55}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header{background:radial-gradient(900px 500px at 85% -10%,#3b2a7a 0%,transparent 60%),radial-gradient(700px 420px at 0% 0%,#123a5a 0%,transparent 60%),#0a0f1e;padding:44px 0 36px}
+.hero{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.hero img.icon{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.hero .txt{flex:1 1 320px}
+h1{font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+.tag{font-size:1.1rem;color:#aab6d3;margin:0 0 20px;max-width:52ch}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:14px 22px;border-radius:12px;background:#2dd4bf;color:#04231f;font-weight:700;text-decoration:none}
+.btn:hover,.btn:focus-visible{background:#5eead4;outline:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:30px}
+.stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:1.7rem;color:#2dd4bf;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#aab6d3}
+h2{font-size:1.45rem;margin:0 0 16px;text-wrap:balance}
+main section.blk{padding:38px 0 6px}
+.shots{display:flex;gap:14px;overflow-x:auto;padding:4px 18px 16px;scroll-snap-type:x mandatory;max-width:980px;margin:0 auto}
+.shots figure{flex:0 0 auto;margin:0;scroll-snap-align:start}
+.shots img{height:440px;width:auto;border-radius:18px;display:block;border:1px solid rgba(255,255,255,.1)}
+.shots figcaption{font-size:.8rem;color:#aab6d3;margin-top:6px;text-align:center}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.feat{background:#111a30;border:1px solid #1f2c4d;border-radius:14px;padding:18px}
+.feat h3{margin:0 0 6px;font-size:1.05rem;color:#2dd4bf}
+.feat p{margin:0;color:#c3cce3;font-size:.95rem}
+.calc section{background:#111a30;border:1px solid #1f2c4d;border-radius:14px;padding:18px;margin-bottom:14px}
+.calc h2{font-size:1.1rem;color:#2dd4bf;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.82rem;color:#aab6d3}
+input{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #2b3a63;background:#0a0f1e;color:#e8ecf6;font-size:1rem}
+input:focus{outline:2px solid #2dd4bf;outline-offset:1px}
+.out{margin-top:14px;padding:12px;border-radius:10px;background:#0a0f1e;border:1px solid #1f2c4d;font-variant-numeric:tabular-nums}
+.out b{color:#2dd4bf;font-size:1.15rem}
+.out small{display:block;color:#aab6d3;margin-top:6px}
+.err{color:#fca5a5}
+.final{text-align:center;padding:44px 18px 30px}
+.final .btns{justify-content:center}
+.final p{color:#aab6d3;max-width:56ch;margin:0 auto 20px}
+footer{color:#7785a8;font-size:.8rem;text-align:center;padding:10px 18px 40px}
+footer a{color:#aab6d3}
+
+header{padding:36px 0 34px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.15rem;margin-bottom:22px}
+.hero .brand img.icon{width:56px;height:56px;border-radius:14px;box-shadow:none}
+.free{display:inline-block;margin:0 0 14px;padding:6px 12px;border-radius:999px;background:rgba(45,212,191,.14);color:#5eead4;font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
+h1 em{font-style:normal;color:#2dd4bf}
+.tag{font-size:1.15rem;max-width:46ch;margin-bottom:26px}
+.badges{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.badges a{display:inline-block;line-height:0;border-radius:10px}
+.badges a:focus-visible{outline:2px solid #2dd4bf;outline-offset:3px}
+.badge.apple{height:56px;width:auto}
+.badge.google{height:56px;width:auto}
+.phone{justify-self:center}
+.phone img{width:min(100%,330px);height:auto;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);transform:rotate(3deg)}
+.final h2{font-size:clamp(1.8rem,5vw,2.8rem);margin-bottom:10px}
+.final .badges{justify-content:center}
+.sticky{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;background:rgba(10,15,30,.94);border-top:1px solid #1f2c4d;backdrop-filter:blur(8px);font-weight:700}
+.sticky .badge.apple{height:40px}
+.sticky .badge.google{height:40px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.tools a{display:block;padding:12px 14px;border-radius:10px;background:#111a30;border:1px solid #1f2c4d;text-decoration:none}
+.tools a:hover,.tools a:focus-visible{border-color:#2dd4bf;outline:none}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:26px}.phone img{width:min(78%,300px);transform:none}.sticky span{display:none}.sticky{justify-content:center}}
+</style>
+</head>
+<body>
+<header><div class="wrap hero">
+<div class="txt">
+<div class="brand"><img class="icon" src="icon.png" alt="" width="56" height="56"><span>Mud Engineer Pro</span></div>
+<p class="free">Free download · Works offline</p>
+<h1>Every mud calculation.<br><em>In your pocket.</em></h1>
+<p class="tag">52 drilling-fluids calculators, kill sheet, daily mud report and training for mud engineers and mud loggers. No internet needed at the rig site.</p>
+<div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge apple" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge google" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play"></a></div>
+</div>
+<div class="phone"><img src="shot1.jpg" alt="Mud Engineer Pro home screen with 52 calculators, 21 courses, 105 quiz questions and 13 manual chapters" width="540" height="960"></div>
+</div>
+<div class="wrap"><div class="stats"><div class="stat"><b>52</b><span>Calculators</span></div><div class="stat"><b>21</b><span>Training chapters</span></div><div class="stat"><b>105</b><span>Quiz questions</span></div><div class="stat"><b>13</b><span>Manual chapters</span></div></div></div>
+</header>
+<main>
+<section class="blk"><div class="wrap"><h2>See it</h2></div><div class="shots"><figure><img src="shot2.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="eager"></figure><figure><img src="shot3.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot4.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot5.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure><figure><img src="shot6.jpg" alt="Mud Engineer Pro app screenshot" width="248" height="440" loading="lazy"></figure></div></section>
+<section class="blk"><div class="wrap"><h2>What is inside</h2><div class="feats"><div class="feat"><h3>Field calculators</h3><p>52 calculators in 10 categories: density, volumes, hydraulics, rheology, solids, chemistry, well control, brine, cementing and basics. Every result shows the formula and the worked steps.</p></div><div class="feat"><h3>Kill sheet and well control</h3><p>Kill mud weight, ICP and FCP from shut-in pressures, formation pressure, fracture gradient, LOT and FIT.</p></div><div class="feat"><h3>Daily mud report</h3><p>Build and check the daily mud report from your own inputs and export it as a PDF. Mud proposal and hydraulics reports too.</p></div><div class="feat"><h3>Mud School</h3><p>21 illustrated training chapters in plain language, each with a short quiz. 105 quiz questions in total.</p></div><div class="feat"><h3>Reference manual</h3><p>13 quick-reference chapters: mud properties, solids control, losses, HSE and more.</p></div><div class="feat"><h3>Fully offline</h3><p>No account, no sign-in, no internet needed. Nothing you enter leaves your phone.</p></div></div></div></section>
+<section class="blk"><div class="wrap calc"><h2>Try a calculator here</h2>
+<section>
+<h2>Barite weight-up</h2>
+<div class="grid">
+<label>Current mud weight (ppg)<input id="w1" type="number" step="0.1" value="10"></label>
+<label>Required mud weight (ppg)<input id="w2" type="number" step="0.1" value="11.5"></label>
+<label>System volume (bbl)<input id="vol" type="number" step="1" value="800"></label>
+</div>
+<div class="out" id="wuOut"></div>
+</section>
+
+</div></section>
+<!--tools--><section class="blk"><div class="wrap"><h2>Free online calculators and formulas</h2><div class="tools"><a href="barite-weight-up-calculator/">Barite weight-up</a><a href="hydrostatic-pressure-calculator/">Hydrostatic pressure</a><a href="pump-output-calculator/">Pump output</a><a href="annular-capacity-calculator/">Annular capacity and volume</a><a href="pv-yp-calculator/">PV and YP</a><a href="lag-time-calculator/">Lag time (bottoms-up)</a><a href="kill-sheet-formulas/">Kill sheet formulas</a><a href="ecd-formula/">ECD formula</a><a href="annular-velocity-formula/">Annular velocity formula</a><a href="mud-dilution-formula/">Mud dilution formula</a><a href="unit-converter/">Oilfield unit converter</a><a href="mud-formulas-cheat-sheet/">Formulas cheat sheet (free PDF)</a></div></div></section><!--/tools-->
+<section class="final"><h2>Download Mud Engineer Pro free</h2><p>All 52 calculators, kill sheet, hydraulics, ECD, solids analysis, daily mud report and Mud School. Works with no internet at the rig site.</p><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge apple" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge google" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play"></a></div></section>
+</main>
+<div class="sticky"><span>Mud Engineer Pro · Free</span><div class="badges"><a href="https://apps.apple.com/app/id6819994685" aria-label="Download Mud Engineer Pro on the App Store"><img class="badge apple" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.mudengineer.pro" aria-label="Get Mud Engineer Pro on Google Play"><img class="badge google" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play"></a></div></div>
+<footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></footer>
+<script>
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value);
+const f = (x, d) => x.toLocaleString('en-US', {maximumFractionDigits: d});
+const bad = msg => '<span class="err">' + msg + '</span>';
+
+function weightUp() {
+  const w1 = num('w1'), w2 = num('w2'), v = num('vol');
+  if (![w1, w2, v].every(isFinite) || v <= 0) return bad('Enter all three values.');
+  if (w2 <= w1) return bad('Required weight must be higher than current weight.');
+  if (w2 >= 35) return bad('Required weight must be below 35 ppg (barite density).');
+  const lbPerBbl = 1470 * (w2 - w1) / (35 - w2);
+  const sacks = lbPerBbl * v / 100;
+  const volInc = v * (w2 - w1) / (35 - w2);
+  return 'Barite needed: <b>' + f(sacks, 0) + ' sacks</b> (100 lb) = ' + f(sacks * 100, 0) + ' lb<br>' +
+    'Volume increase: <b>' + f(volInc, 1) + ' bbl</b>' +
+    '<small>Barite, lb/bbl = 1470 × (W2 − W1) ÷ (35 − W2) = ' + f(lbPerBbl, 1) +
+    '. Volume increase, bbl = V × (W2 − W1) ÷ (35 − W2). Barite SG 4.2.</small>';
+}
+
+function run() { $('wuOut').innerHTML = weightUp(); }
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', run));
+run();
+</script>
+</body>
+</html>
