@@ -65,7 +65,7 @@
     </div>
     <div class="card" style="margin-top:10px">
       <h2>Countries</h2>
-      <table><thead><tr><th>Country</th><th>Android</th><th>iPhone</th><th>PC</th><th>Total</th></tr></thead><tbody id="ccs"></tbody></table>
+      <table><thead><tr><th>Country</th><th>Android</th><th>iPhone</th><th>PC</th><th>Total</th><th>Pro</th></tr></thead><tbody id="ccs"></tbody></table>
       <button class="ghost" id="ccmore" style="margin-top:10px" hidden>Show all countries</button>
     </div>
     <div class="card" style="margin-top:10px">
@@ -73,7 +73,7 @@
       <table><tbody id="last"></tbody></table>
     </div>
     <div class="msg" id="vmsg"></div>
-    <div class="note">Installs and Pro users start from the totals read from Google Play and App Store Connect on 21 Dec 2026 and add what our own server has seen since. New phone installs are counted from app version 1.8 on, when the phone first opens the app online (a phone on an older version is added when it updates). New Pro purchases are counted when a phone on version 1.7 or later confirms its purchase with the server. A reinstall counts as a new install here, so the number can drift a little above the stores: re-read the store totals now and then. PC browsers have no store figure and are counted by our server only. Countries start from the store split of the same date; devices counted since are placed by the country our server saw them connect from. Refreshes every 20 seconds.</div>
+    <div class="note">Installs and Pro users start from the totals read from Google Play and App Store Connect on 21 Dec 2026 and add what our own server has seen since. New phone installs are counted from app version 1.8 on, when the phone first opens the app online (a phone on an older version is added when it updates). New Pro purchases are counted when a phone on version 1.7 or later confirms its purchase with the server. A reinstall counts as a new install here, so the number can drift a little above the stores: re-read the store totals now and then. PC browsers have no store figure and are counted by our server only. Countries start from the store split of the same date (Pro by the buyer's store country); devices counted since are placed by the country our server saw them connect from. Refreshes every 20 seconds.</div>
   </div>
 </main>
 <script>
@@ -98,7 +98,7 @@
       cell(tr,a); cell(tr,i); cell(tr,w); cell(tr,a+i+w); b.appendChild(tr);
     });
     var cb=$('ccs'), list=j.countries||[]; cb.textContent='';
-    (ccAll?list:list.slice(0,15)).forEach(function(r){ var tr=document.createElement('tr'); cell(tr,country(r.cc)); cell(tr,r.android||0); cell(tr,r.ios||0); cell(tr,r.web||0); cell(tr,r.total||0); cb.appendChild(tr); });
+    (ccAll?list:list.slice(0,15)).forEach(function(r){ var tr=document.createElement('tr'); cell(tr,country(r.cc)); cell(tr,r.android||0); cell(tr,r.ios||0); cell(tr,r.web||0); cell(tr,r.total||0); cell(tr,r.pro||0); cb.appendChild(tr); });
     $('ccmore').hidden=ccAll||list.length<=15; $('ccmore').textContent='Show all '+list.length+' countries'; window.__last=j;
     var l=$('last'); l.textContent='';
     (j.last||[]).forEach(function(d){ var tr=document.createElement('tr'); cell(tr,name(d.platform)); cell(tr,d.cc?country(d.cc):''); cell(tr,new Date(d.at).toLocaleString()); l.appendChild(tr); });
