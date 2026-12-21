@@ -845,7 +845,7 @@ button,.card,.hubcard,.navitem,.tab,.topbtn,.btn,.sheet-o{-webkit-tap-highlight-
       </div>
       <div>
         <h1>Mud Engineer <span>Pro</span></h1>
-        <small>Drilling Fluids Toolkit · <b style="color:var(--brand2)">v1.7</b></small>
+        <small>Drilling Fluids Toolkit · <b style="color:var(--brand2)">v1.8</b></small>
       </div>
     </div>
     <div class="search"><div class="sbox"><input id="search" placeholder="Search calculators, courses, manual…" autocomplete="off"/></div></div>
@@ -973,6 +973,7 @@ const CALCICON = {
   retort:'layers',mbt:'flask',diln:'droplet',sag:'trend',
   alkalinity:'flask',chlorides:'crystal',hardness:'crystal',owr:'droplet',owradj:'mix',
   brine:'beaker',gyp:'crystal',sodaash:'droplet',corrate:'shield',
+  hydrocorr:'gauge',brinedh:'trend',brinetss:'layers',brinebuf:'flask',brinefe:'crystal',
   porepred:'gauge',dexp:'trend',fracgrad:'alert',lot:'gauge',kick:'alert',tripmargin:'shield',gascut:'wind',
   plug:'bricks',
   dispobm:'swap',dispwbm:'swap',lcmnoz:'nozzle',lcmrecipe:'layers'
@@ -2361,6 +2362,226 @@ def('Brine',{
       note:'Mix the two stock brines first, then add the sacked CaCl₂ slowly: it gives off heat. Bromide brines are corrosive and costly: handle per the supplier safety sheet and keep them clean for return. Confirm the crystallization point of the final brine before use.'};
   }
 });
+/* ---------- heavy brine testing (method: API RP 13J, Testing of Heavy Brines) ---------- */
+const HB_REF='Method: API RP 13J (Testing of Heavy Brines). For field decisions follow the current published edition and the brine supplier\'s data.';
+/* typical thermal expansion (×10⁻⁴ per °F) and compressibility (×10⁻⁶ per psi) of clear brines */
+const HB_COEF={
+  NACL:['NaCl',2.5,2.0], CACL2:['CaCl₂',2.4,1.5], NABR:['NaBr',2.7,1.7], CABR2:['CaBr₂',2.3,1.5],
+  ZNCA:['ZnBr₂/CaBr₂/CaCl₂',2.3,1.4], ZNBR:['ZnBr₂/CaBr₂',2.5,1.6]
+};
+const hbBad=m=>({main:{n:'—',v:'—',u:''},rows:[],warn:m});
+/* brine expansion factor in g/mL per °C from the density in g/mL (fits brines from 1.02 to 2.30 g/mL) */
+const hbExp=d=>1e-3*(-0.12868+1.4999*d-1.036*d*d+0.2727*d*d*d);
+def('Brine',{
+  id:'hydrocorr', name:'Hydrometer Density Correction', icon:'🌡️',
+  desc:'Hydrometer reading taken warm or cold, corrected for the glass and for the brine, and reported at 70 °F and 20 °C.',
+  inputs:[
+    {k:'type',label:'Hydrometer',unit:'',def:'SG',opts:[['SG','SG hydrometer (60/60 °F)'],['D','Density hydrometer (g/mL)']]},
+    {k:'r',label:'Hydrometer reading',unit:'SG or g/mL',def:1.392},
+    {k:'tu',label:'Temperature unit',unit:'',def:'F',rerender:true,opts:[['F','°F'],['C','°C']]},
+    {k:'tF',label:'Brine temperature at the reading',unit:'°F',def:95,when:v=>v.tu!=='C'},
+    {k:'tC',label:'Brine temperature at the reading',unit:'°C',def:35,when:v=>v.tu==='C'},
+    {k:'rF',label:'Hydrometer reference temperature (on the stem)',unit:'°F',def:60,when:v=>v.tu!=='C'},
+    {k:'rC',label:'Hydrometer reference temperature (on the stem)',unit:'°C',def:15.56,when:v=>v.tu==='C'}
+  ],
+  calc(v){
+    const isC=v.tu==='C';
+    const tm=isC?v.tC:(v.tF-32)*5/9, tr=isC?v.rC:(v.rF-32)*5/9;       // work in °C
+    if(!(v.r>=1&&v.r<=2.4)) return hbBad('Enter the hydrometer reading as SG or g/mL, between 1.000 and 2.400.');
+    if(!(tm>=-10&&tm<=105)) return hbBad('Brine temperature must be between '+(isC?'−10 and 105 °C':'14 and 220 °F')+'.');
+    if(!(tr>=0&&tr<=40)) return hbBad('Hydrometer reference temperature is normally 60 °F (15.56 °C) or 68 °F (20 °C). Check the value on the stem.');
+    const cg=25e-6*v.r*(tr-tm);                 // glass expansion correction
+    const rc=v.r+cg;                            // corrected reading
+    const dm=v.type==='SG'?0.999*rc:rc;         // g/mL at the measured temperature
+    const C=hbExp(dm);                          // g/mL per °C
+    const d20=dm+(tm-20)*C, d70=dm+(tm-(70-32)*5/9)*C;
+    const tf=tm*9/5+32;
+    const tTxt=isC?round(tm,1)+' °C':round(tf,1)+' °F';
+    return {main:{n:'Density at 70 °F',v:round(d70*8.345,2),u:'ppg'},
+      rows:[
+        {k:'Density at 20 °C',v:d20.toFixed(3)+' g/mL  ('+round(d20*1000,0)+' kg/m³, '+round(d20*8.345,2)+' ppg)'},
+        {k:'Density at 70 °F',v:d70.toFixed(3)+' g/mL  ('+round(d70*1000,0)+' kg/m³)'},
+        {k:'Density at '+tTxt+' (as measured)',v:round(dm,4)+' g/mL  ('+round(dm*8.345,2)+' ppg)'},
+        {k:'Gradient at '+tTxt,v:round(dm*8.345*0.052,4)+' psi/ft'},
+        {k:'Glass correction',v:(cg>=0?'+':'−')+Math.abs(cg).toFixed(4)},
+        {k:'Corrected reading',v:rc.toFixed(4)},
+        {k:'Brine expansion factor',v:round(C*1000,2)+' kg/m³ per °C  ('+(C*8.345/1.8).toFixed(5)+' ppg per °F)'}
+      ],
+      formula:'Glass correction = 0.000025 × reading × (T ref − T brine), in °C\n'
+        +'Corrected reading = reading + glass correction\n'
+        +'Density at T brine (g/mL) = corrected reading'+(v.type==='SG'?' × 0.999  (water at 60 °F)':'')+'\n'
+        +'C (kg/m³ per °C) = −0.12868 + 1.4999·ρ − 1.036·ρ² + 0.2727·ρ³,  ρ in g/mL\n'
+        +'Density at 20 °C = ρ + (T brine − 20) × C ÷ 1000\n'
+        +'Density at 70 °F = ρ + (T brine − 21.11) × C ÷ 1000\n'
+        +'ppg = g/mL × 8.345',
+      steps:'T brine = '+round(tm,2)+' °C, T ref = '+round(tr,2)+' °C\n'
+        +'Glass = 0.000025 × '+round(v.r,4)+' × ('+round(tr,2)+' − '+round(tm,2)+') = '+cg.toFixed(5)+'\n'
+        +'ρ = '+(v.type==='SG'?'0.999 × ':'')+rc.toFixed(4)+' = '+dm.toFixed(4)+' g/mL\n'
+        +'C = '+round(C*1000,3)+' kg/m³ per °C\n'
+        +'At 20 °C = '+dm.toFixed(4)+' + ('+round(tm,2)+' − 20) × '+(C).toFixed(6)+' = <b>'+d20.toFixed(4)+' g/mL</b>\n'
+        +'At 70 °F = '+dm.toFixed(4)+' + ('+round(tm,2)+' − 21.11) × '+(C).toFixed(6)+' = '+d70.toFixed(4)+' g/mL = <b>'+round(d70*8.345,2)+' ppg</b>',
+      note:'Use the as-measured density for hydrostatic pressure at surface, and the 70 °F / 20 °C figure for the report. The expansion factor is an average for clear halide brines from 1.02 to 2.30 g/mL: for formates, or for the best accuracy, measure your own brine at two temperatures. A mud balance shows the trend but is not accurate enough to report brine density. '+HB_REF};
+  }
+});
+def('Brine',{
+  id:'brinedh', name:'Brine Density Downhole (Temp & Pressure)', icon:'🌡️',
+  desc:'Heat makes brine lighter and pressure makes it heavier. Average density in the well and bottom-hole pressure, or the surface density to mix for the density you need downhole.',
+  inputs:[
+    {k:'mode',label:'I want to find',unit:'',def:'av',rerender:true,opts:[['av','Average density in the well (from surface density)'],['surf','Surface density to mix (from the density needed downhole)']]},
+    {k:'brine',label:'Brine type',unit:'',def:'CACL2',opts:Object.keys(HB_COEF).map(k=>[k,HB_COEF[k][0]])},
+    {k:'ps',label:'Brine density measured at surface',unit:'ppg',def:11.6,when:v=>v.mode!=='surf'},
+    {k:'pn',label:'Average density needed in the well',unit:'ppg',def:11.6,when:v=>v.mode==='surf'},
+    {k:'tvd',label:'True vertical depth',unit:'ft',def:10000},
+    {k:'tu',label:'Temperature unit',unit:'',def:'F',rerender:true,opts:[['F','°F'],['C','°C']]},
+    {k:'tsF',label:'Brine temperature at surface (where density is measured)',unit:'°F',def:70,when:v=>v.tu!=='C'},
+    {k:'tsC',label:'Brine temperature at surface (where density is measured)',unit:'°C',def:21,when:v=>v.tu==='C'},
+    {k:'tbF',label:'Bottom-hole temperature',unit:'°F',def:250,when:v=>v.tu!=='C'},
+    {k:'tbC',label:'Bottom-hole temperature',unit:'°C',def:121,when:v=>v.tu==='C'}
+  ],
+  calc(v){
+    const isC=v.tu==='C'; const surfMode=v.mode==='surf';
+    const ts=isC?v.tsC*9/5+32:v.tsF, tb=isC?v.tbC*9/5+32:v.tbF;      // work in °F
+    const co=HB_COEF[v.brine]||HB_COEF.CACL2; const beta=co[1]*1e-4, comp=co[2]*1e-6;
+    const pin=surfMode?v.pn:v.ps;
+    if(!(pin>=8.33&&pin<=20)) return hbBad('Enter a brine density between 8.33 and 20 ppg.');
+    if(!(v.tvd>0&&v.tvd<=40000)) return hbBad('Enter the true vertical depth (up to 40,000 ft).');
+    if(!(ts>=0&&ts<=200)) return hbBad('Surface brine temperature must be between '+(isC?'−18 and 93 °C':'0 and 200 °F')+'.');
+    if(!(tb>=0&&tb<=500)) return hbBad('Bottom-hole temperature must be between '+(isC?'−18 and 260 °C':'0 and 500 °F')+'.');
+    const dT=tb-ts;
+    const a=beta*dT/2;                    // average fractional loss from heat
+    const k=comp*0.052*v.tvd/2;           // average fractional gain per ppg from pressure
+    let s,av;
+    if(surfMode){ av=pin; s=av/(1-a+k*av); } else { s=pin; av=s*(1-a)/(1-s*k); }
+    if(!(s>0&&av>0&&isFinite(s)&&isFinite(av))) return hbBad('Check the inputs.');
+    const bhp=0.052*av*v.tvd, bhp0=0.052*s*v.tvd;
+    const dTemp=-s*a, dPres=av-s*(1-a);
+    const sg=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(3);
+    const rows=[
+      {k:surfMode?'Average density in the well':'Surface density',v:round(surfMode?av:s,2)+' ppg  (SG '+round((surfMode?av:s)/8.345,3)+')'},
+      {k:'Change from heat',v:sg(dTemp)+' ppg'},
+      {k:'Change from pressure',v:sg(dPres)+' ppg'},
+      {k:'Bottom-hole pressure, corrected',v:Math.round(bhp).toLocaleString('en-US')+' psi  ('+Math.round(bhp*6.89476).toLocaleString('en-US')+' kPa)'},
+      {k:'Bottom-hole pressure from surface density',v:Math.round(bhp0).toLocaleString('en-US')+' psi  (difference '+(bhp<bhp0?'−':'+')+Math.abs(Math.round(bhp-bhp0)).toLocaleString('en-US')+' psi)'},
+      {k:'Temperature factor',v:round(beta*s*100,3)+' ppg per 100 °F'},
+      {k:'Pressure factor',v:round(comp*s*1000,4)+' ppg per 1,000 psi'}
+    ];
+    const f='ρ at depth = ρ surface × [1 − β × (T − T surface) + c × P]\n'
+      +'With temperature and pressure rising evenly from surface to bottom, the average is:\n'
+      +'A = β × (T bottom − T surface) ÷ 2\n'
+      +'K = c × 0.052 × TVD ÷ 2\n'
+      +'ρ average = ρ surface × (1 − A) ÷ (1 − K × ρ surface)\n'
+      +'ρ surface = ρ average ÷ (1 − A + K × ρ average)\n'
+      +'BHP (psi) = 0.052 × ρ average × TVD\n'
+      +co[0]+': β = '+co[1]+' × 10⁻⁴ per °F,  c = '+co[2]+' × 10⁻⁶ per psi';
+    const st='A = '+co[1]+'e-4 × ('+round(tb,1)+' − '+round(ts,1)+') ÷ 2 = '+a.toFixed(5)+'\n'
+      +'K = '+co[2]+'e-6 × 0.052 × '+round(v.tvd,0)+' ÷ 2 = '+k.toFixed(6)+'\n'
+      +(surfMode
+        ? 'ρ surface = '+round(av,2)+' ÷ (1 − '+a.toFixed(5)+' + '+k.toFixed(6)+' × '+round(av,2)+') = <b>'+round(s,2)+' ppg</b>'
+        : 'ρ average = '+round(s,2)+' × (1 − '+a.toFixed(5)+') ÷ (1 − '+k.toFixed(6)+' × '+round(s,2)+') = <b>'+round(av,2)+' ppg</b>')
+      +'\nBHP = 0.052 × '+round(av,3)+' × '+round(v.tvd,0)+' = <b>'+Math.round(bhp).toLocaleString('en-US')+' psi</b>';
+    return {main:surfMode?{n:'Surface Density to Mix',v:round(s,2),u:'ppg'}:{n:'Average Density in the Well',v:round(av,2),u:'ppg'},
+      rows, formula:f, steps:st,
+      note:'A two-point estimate with typical factors for clear halide brines: it treats the well as one column that warms evenly with depth. Deepwater wells need the cold riser worked separately (the brine gets heavier there), and formate brines need the supplier\'s factors. For the final brine weight use the supplier\'s temperature and pressure model. '+HB_REF};
+  }
+});
+def('Brine',{
+  id:'brinetss', name:'Brine Total Suspended Solids (TSS)', icon:'🧫',
+  desc:'Solids in a completion brine from the filter weights and the sample volume, in mg/L, with the split between what burns off and what stays.',
+  inputs:[
+    {k:'vs',label:'Brine filtered',unit:'mL',def:100},
+    {k:'m1',label:'Pan + filter, clean and dry',unit:'g',def:1.2500},
+    {k:'m2',label:'Pan + filter + solids, dried at 105 °C',unit:'g',def:1.2534},
+    {k:'ppg',label:'Brine density',unit:'ppg',def:11.6},
+    {k:'ig',label:'Ignition test at 550 °C',unit:'',def:'n',rerender:true,opts:[['n','Not run'],['y','Run: split volatile and non-volatile']]},
+    {k:'m3',label:'Dish + filter, clean',unit:'g',def:25.1000,when:v=>v.ig==='y'},
+    {k:'m4',label:'Dish + filter + solids, dried at 105 °C',unit:'g',def:25.1034,when:v=>v.ig==='y'},
+    {k:'m5',label:'Dish + filter + solids, after 550 °C',unit:'g',def:25.1026,when:v=>v.ig==='y'}
+  ],
+  calc(v){
+    if(!(v.vs>0)) return hbBad('Enter the volume of brine filtered, in mL.');
+    if(!(v.m2>=v.m1)) return hbBad('The weight with solids must not be less than the clean weight. Dry and weigh again.');
+    if(!(v.ppg>=8.33&&v.ppg<=20)) return hbBad('Enter a brine density between 8.33 and 20 ppg.');
+    const res=(v.m2-v.m1)*1000;                  // mg of solids on the filter
+    const tss=res*1000/v.vs;                     // mg/L
+    const sgb=v.ppg/8.345;
+    const f0=x=>x<10?round(x,1):Math.round(x).toLocaleString('en-US');
+    const rows=[
+      {k:'Solids on the filter',v:round(res,1)+' mg'},
+      {k:'By weight',v:round(tss/sgb,1)+' mg/kg (ppm)'},
+      {k:'In the pits',v:round(tss*0.35051,1)+' lb per 1,000 bbl'}
+    ];
+    let formula='TSS (mg/L) = (weight after − weight before, in mg) × 1,000 ÷ sample (mL)\nmg/kg = mg/L ÷ brine SG\nlb per 1,000 bbl = mg/L × 0.3505';
+    let steps='TSS = ('+v.m2.toFixed(4)+' − '+v.m1.toFixed(4)+') g × 1,000 = '+round(res,1)+' mg\n'+round(res,1)+' × 1,000 ÷ '+round(v.vs,1)+' = <b>'+f0(tss)+' mg/L</b>';
+    let warn='';
+    if(v.ig==='y'){
+      if(!(v.m4>=v.m5&&v.m5>=v.m3)) return hbBad('For the ignition test the weights must go: dried at 105 °C ≥ after 550 °C ≥ clean dish.');
+      const nv=(v.m5-v.m3)*1e6/v.vs, vol=(v.m4-v.m5)*1e6/v.vs, tot=nv+vol;
+      rows.push({k:'Non-volatile solids (stay after 550 °C)',v:f0(nv)+' mg/L'+(tot>0?'  ('+round(nv/tot*100,0)+'%)':'')});
+      rows.push({k:'Volatile solids (burn off)',v:f0(vol)+' mg/L'+(tot>0?'  ('+round(vol/tot*100,0)+'%)':'')});
+      rows.push({k:'TSS from the dish',v:f0(tot)+' mg/L'});
+      formula+='\nNon-volatile (mg/L) = (after 550 °C − clean dish, in mg) × 1,000 ÷ sample (mL)\nVolatile (mg/L) = (dried at 105 °C − after 550 °C, in mg) × 1,000 ÷ sample (mL)';
+      steps+='\nNon-volatile = ('+v.m5.toFixed(4)+' − '+v.m3.toFixed(4)+') × 1,000,000 ÷ '+round(v.vs,1)+' = <b>'+f0(nv)+' mg/L</b>\nVolatile = ('+v.m4.toFixed(4)+' − '+v.m5.toFixed(4)+') × 1,000,000 ÷ '+round(v.vs,1)+' = <b>'+f0(vol)+' mg/L</b>';
+    }
+    if(res<1) warn='Less than 1 mg of solids on the filter: the balance cannot weigh that reliably. Filter a larger sample and repeat.';
+    const out={main:{n:'Total Suspended Solids',v:f0(tss),u:'mg/L'},rows,formula,steps,
+      note:'Wash the filter with distilled water before drying, or dried salt is weighed as solids and the result reads high. Non-volatile solids are mostly mineral (formation fines, rust, scale, barite); volatile solids are mostly organic (polymer, oil, pipe dope). NTU is quicker for every load; TSS is the weighed check. '+HB_REF};
+    if(warn) out.warn=warn;
+    return out;
+  }
+});
+def('Brine',{
+  id:'brinebuf', name:'Brine Buffer Capacity (acid titration)', icon:'⚗️',
+  desc:'How much acid a brine can take before its pH falls, from an HCl titration with a pH meter: first endpoint, second endpoint and total, in meq per mL.',
+  inputs:[
+    {k:'vs',label:'Undiluted brine in the sample',unit:'mL',def:10},
+    {k:'m',label:'HCl strength',unit:'mol/L',def:0.5},
+    {k:'va',label:'HCl to the first endpoint',unit:'mL',def:1.2},
+    {k:'vb',label:'HCl to the second endpoint (total from the start)',unit:'mL',def:2.0}
+  ],
+  calc(v){
+    if(!(v.vs>0)) return hbBad('Enter the volume of undiluted brine in the sample, in mL.');
+    if(!(v.m>0&&v.m<=2)) return hbBad('Enter the HCl strength in mol/L (0.5 is the usual titrant).');
+    if(v.va<0) return hbBad('Acid volume cannot be negative.');
+    const two=v.vb>0;
+    if(two&&v.vb<v.va) return hbBad('The second endpoint is the total acid from the start, so it cannot be less than the first. Enter 0 if you stopped at the first endpoint.');
+    const r3=x=>Math.round(x*1000+1e-9)/1000;
+    const b1=r3(v.va*v.m/v.vs), b2=two?r3((v.vb-v.va)*v.m/v.vs):0, tot=r3((two?v.vb:v.va)*v.m/v.vs);
+    const rows=[{k:'First endpoint',v:b1.toFixed(3)+' meq/mL'}];
+    if(two){ rows.push({k:'Second endpoint',v:b2.toFixed(3)+' meq/mL'}); rows.push({k:'Total to the second endpoint',v:tot.toFixed(3)+' meq/mL'}); }
+    rows.push({k:'Acid the brine absorbs to the first endpoint',v:round(b1*158.987,1)+' mol H⁺ per bbl  ('+round(b1*1000,0)+' mol per m³)'});
+    return {main:{n:'Buffer Capacity (first endpoint)',v:b1.toFixed(3),u:'meq/mL'},rows,
+      formula:'First endpoint (meq/mL) = HCl to first endpoint (mL) × HCl strength (mol/L) ÷ brine (mL)\nSecond endpoint (meq/mL) = (HCl to second − HCl to first) × strength ÷ brine (mL)\n1 meq/mL = 1 mol of acid per litre of brine',
+      steps:'First = '+round(v.va,2)+' × '+round(v.m,3)+' ÷ '+round(v.vs,2)+' = <b>'+b1.toFixed(3)+' meq/mL</b>'
+        +(two?'\nSecond = ('+round(v.vb,2)+' − '+round(v.va,2)+') × '+round(v.m,3)+' ÷ '+round(v.vs,2)+' = <b>'+b2.toFixed(3)+' meq/mL</b>':''),
+      note:'Always use the volume of brine before any dilution with water. Run the titration twice and repeat if the two results differ by 5% or more. In a carbonate-buffered brine the first endpoint is the hydroxide and carbonate, the second is the bicarbonate. Track the number from day to day: a falling value means acid gas (CO₂, H₂S) is using up the buffer. Not for formate brines: use the supplier\'s method. '+HB_REF};
+  }
+});
+def('Brine',{
+  id:'brinefe', name:'Iron in Brine (mg/L and ppm)', icon:'🧲',
+  desc:'Iron from the colour-match test: corrects for any extra dilution, converts mg/L to ppm by weight and gives the iron carried by the whole volume.',
+  inputs:[
+    {k:'fe',label:'Iron reading from the colour match',unit:'mg/L',def:60},
+    {k:'dil',label:'Extra dilution before the test (1 = none)',unit:'×',def:1},
+    {k:'ppg',label:'Brine density',unit:'ppg',def:14.2},
+    {k:'vol',label:'Brine volume',unit:'bbl',def:500}
+  ],
+  calc(v){
+    if(v.fe<0) return hbBad('The iron reading cannot be negative.');
+    if(!(v.dil>=1)) return hbBad('Dilution is 1 when the brine was tested as it is, 2 when it was cut 1:1 with iron-free water, and so on.');
+    if(!(v.ppg>=8.33&&v.ppg<=20)) return hbBad('Enter a brine density between 8.33 and 20 ppg.');
+    if(v.vol<0) return hbBad('Volume cannot be negative.');
+    const mgl=v.fe*v.dil, sgb=v.ppg/8.345, ppm=mgl/sgb, lb=mgl*0.00035051*v.vol;
+    return {main:{n:'Total Iron',v:round(mgl,0),u:'mg/L'},
+      rows:[
+        {k:'By weight',v:round(ppm,1)+' mg/kg (ppm)'},
+        {k:'Brine SG',v:round(sgb,3)},
+        {k:'Iron in '+round(v.vol,0)+' bbl',v:round(lb,2)+' lb  ('+round(lb*0.453592,2)+' kg)'}
+      ],
+      formula:'Iron (mg/L) = reading × dilution\nIron (mg/kg or ppm) = mg/L ÷ brine SG,  SG = ppg ÷ 8.345\nIron (lb) = mg/L × 0.0003505 × volume (bbl)',
+      steps:'Iron = '+round(v.fe,1)+' × '+round(v.dil,2)+' = <b>'+round(mgl,0)+' mg/L</b>\nppm = '+round(mgl,0)+' ÷ '+round(sgb,3)+' = <b>'+round(ppm,1)+' mg/kg</b>',
+      note:'mg/L and ppm are not the same number in a heavy brine: always write the unit on the report. The colour match gives total iron and is good to about one step of the standards (10 mg/L below 100 mg/L). If the test and the standards are prepared the same way the reading needs no correction: leave the dilution at 1. The acceptance limit is set by the operator and the brine supplier. Not for formate brines. '+HB_REF};
+  }
+});
 def('Brine',{
   id:'gyp', name:'Available Gypsum (gyp mud)', icon:'⚪',
   desc:'Soluble calcium-sulphate reserve in a gyp system from Versenate titrations.',
@@ -3158,6 +3379,84 @@ ${''}<tr><td><b>7 or smaller</b></td><td>5.56</td><td>1,852</td><td>Fine only. M
   <div class="box"><b>Remember:</b> sizes drop while circulating. Barite and calcium carbonate grind down at the bit and in the pumps, and the shakers remove the coarse end, so test and top up the coarse grade.</div>
  `},
  {id:'m_salt', name:'Salt Tables (brines)', icon:'🧂', html:saltManualHtml()},
+ {id:'m_hbrine', name:'Heavy Brine Testing', icon:'🧪', html:`
+  <h3>Heavy Brine Testing</h3>
+  <p class="lead">A heavy brine is a clear, solids-free salt solution used as a completion, workover or packer fluid. Its weight comes from dissolved salt, not barite, so it holds the well without plugging the reservoir. It only works if it is the right weight, clean and stable: that is what the tests check.</p>
+  <p>The methods are in <b>API RP 13J (Testing of Heavy Brines)</b>. This is a plain-language summary: for field decisions follow the current published edition and the brine supplier's data.</p>
+  <h4>1. Density with a hydrometer</h4>
+  <ul>
+   <li>A mud balance only shows the trend. To report brine density use calibrated glass hydrometers or a density meter: read within 0.05 ppg, report to 0.1 ppg.</li>
+   <li>Pour gently into a clean, dry cylinder, remove bubbles, let the hydrometer float free of the wall and read at the bottom of the meniscus.</li>
+   <li>Take the brine temperature straight after. A density with no temperature beside it means nothing. Gas in the sample reads low: de-aerate first.</li>
+  </ul>
+  <p><b>Two corrections.</b> The glass grows a little when warm (a small correction, last digit only). The brine expands much more, so a warm sample reads light. Report the density at <b>70 °F</b> (US units) or <b>20 °C</b> (metric).</p>
+  <div class="fbox">Glass correction     = 0.000025 × reading × (T ref − T brine)   [°C]
+Density at T (g/mL)  = corrected reading  (× 0.999 for an SG hydrometer)
+Density at 20 °C     = density at T + (T − 20) × C ÷ 1000
+C (kg/m³ per °C)     = −0.12868 + 1.4999ρ − 1.036ρ² + 0.2727ρ³   (ρ in g/mL)</div>
+  <p>C is about 0.003 ppg per °F at 10 ppg, 0.0035 at 14 ppg and 0.005 at 19 ppg, so a 14 ppg brine read at 100 °F is about 0.1 ppg heavier at 70 °F. The best factor is your own: measure the same brine at two temperatures well apart.</p>
+  <h4>2. Downhole density is not surface density</h4>
+  <ul>
+   <li><b>Heat makes brine lighter:</b> roughly 0.25 to 0.5 ppg per 100 °F, most for zinc brines.</li>
+   <li><b>Pressure makes it heavier,</b> but only about 0.02 to 0.03 ppg per 1,000 psi.</li>
+   <li>On land or shelf the heat wins. At 10,000 ft and 250 °F an 11.6 ppg brine averages about 11.4 ppg: about 100 psi less at bottom than the simple sum. So the brine is mixed a little heavier than the weight needed downhole.</li>
+   <li>In deep water the cold riser first makes the brine heavier down to the mudline. Work riser and well separately.</li>
+  </ul>
+  <h4>3. Crystallization temperature</h4>
+  <p>Cool a brine far enough and solid comes out: salt from a strong brine, ice from a weak one. Crystals plug filters, lines and pumps, and salt settling in the pit leaves a lighter brine going downhole. Warming and stirring dissolves them again with no lasting harm.</p>
+  <p>In the test a small seeded sample is stirred, cooled slowly, then warmed again:</p>
+  <ul>
+   <li><b>FCTA, first crystal to appear:</b> the lowest point on cooling. Usually too low, because brine can cool below its true point before crystals start (super-cooling).</li>
+   <li><b>TCT, true crystallization temperature:</b> the forming crystals give off heat, so the temperature climbs back and holds for a few seconds. That peak is the TCT.</li>
+   <li><b>LCTD, last crystal to dissolve:</b> on warming, where the last crystal disappears. Usually a little above TCT.</li>
+  </ul>
+  <p><b>TCT is the one to report and order by:</b> it is closest to where the brine really crystallizes in tanks and lines. If FCTA is more than about 5 °F (3 °C) below TCT, repeat with slower cooling. Average at least three cycles.</p>
+  <ul>
+   <li>Keep the TCT safely below the coldest point the brine will meet: winter air, sea bed, cold riser. A lower TCT costs more.</li>
+   <li>A little NaCl or KCl in a calcium or zinc brine can haze well above the TCT. That haze is not the TCT.</li>
+   <li><b>Pressure</b> can raise the crystallization temperature of a salt-rich brine. Deepwater mudline and BOP tests (cold and high pressure) are the danger points: ask the supplier for the pressure crystallization temperature (PCT).</li>
+  </ul>
+  <h4>4. Clarity (NTU) and suspended solids</h4>
+  <ul>
+   <li><b>Turbidity</b> in NTU is how much light the particles scatter. It is fast, so use it on every load and at the filter outlet, with a clean, bubble-free cuvette and a meter checked on its standards.</li>
+   <li>NTU is relative: it gives neither mg/L nor particle size. The limit is agreed between operator and supplier.</li>
+   <li><b>Total suspended solids (TSS)</b> is the weighed check: filter a measured volume through a weighed glass-fibre filter, wash out the salt with distilled water, dry at 105 °C, weigh. Burning at 550 °C splits the solids into volatile (polymer, oil, pipe dope) and non-volatile (fines, rust, scale).</li>
+   <li>Collect at least 1 mg of solids. For zinc brines wash with slightly acid water (pH 4 to 5).</li>
+  </ul>
+  <div class="fbox">TSS (mg/L) = (mg after − mg before) × 1,000 ÷ mL of brine filtered</div>
+  <h4>5. pH</h4>
+  <ul>
+   <li>A heavy brine is too concentrated for a pH meter to read true acidity. Treat the number as <b>indicative</b>: the change from yesterday matters more than the value.</li>
+   <li>Use a glass-electrode meter, not pH paper, calibrated daily with fresh buffers. Rinse the electrode straight after.</li>
+   <li>Measure <b>neat</b> or cut <b>1:1</b> with distilled water at about 75 °F (formates also 1:10), and write which on the report: the numbers differ.</li>
+   <li>Typical: sodium and potassium brines about 7.5, calcium brines 6 to 7.5, zinc brines 2 to 7. A falling pH points to acid gas or zinc brine mixing in.</li>
+  </ul>
+  <h4>6. Iron</h4>
+  <ul>
+   <li>Iron comes from corrosion of tanks, lines and tubulars. Dissolved iron turns into insoluble solids with oxygen or a higher pH and plugs the formation. It also cross-links polymers and stabilises emulsions.</li>
+   <li>Field check: acidify a small sample, add peroxide, then thiocyanate. Iron gives a red-orange colour, matched against standards made the same way (10 mg/L steps up to 100 mg/L).</li>
+   <li>The result is total iron in mg/L. For ppm by weight divide by the brine SG. Not for formate brines.</li>
+  </ul>
+  <h4>7. Buffering capacity</h4>
+  <p>The buffer is the reserve that holds the pH when acid gas enters. Titrate a known volume of brine with 0.5 mol/L hydrochloric acid on a pH meter and plot pH against acid added: each steep fall is an endpoint.</p>
+  <ul>
+   <li><b>First endpoint:</b> in a carbonate-buffered sodium or potassium brine, the hydroxide and carbonate: the working reserve that keeps the pH high.</li>
+   <li><b>Second endpoint:</b> the bicarbonate: what is left after the first is spent.</li>
+   <li>Report in meq of acid per mL of undiluted brine. Test neat or 1:1, no thinner, and run it twice.</li>
+   <li>Carbonate drops out as scale in calcium and zinc brines: those are buffered with lime or magnesium oxide, to a modest pH only.</li>
+  </ul>
+  <h4>Daily checklist for the completion-fluid report</h4>
+  <ul>
+   <li>Brine type and volumes in pits and hole; received, built, returned, lost.</li>
+   <li>Density in and out with sample temperature, and corrected to 70 °F (20 °C).</li>
+   <li>TCT on location against the coldest temperature expected.</li>
+   <li>NTU at suction, return and filter outlet; TSS when run.</li>
+   <li>pH (neat or 1:1), iron in mg/L, buffer capacity, each with its trend.</li>
+   <li>Filter type and micron rating, differential pressure, volume filtered.</li>
+   <li>Additives mixed, and anything unusual: colour, haze, oil sheen, crystals.</li>
+  </ul>
+  <div class="box">The Brine category has the calculators: <b>Hydrometer Density Correction</b>, <b>Brine Density Downhole</b>, <b>Brine Total Suspended Solids</b>, <b>Brine Buffer Capacity</b> and <b>Iron in Brine</b>. Crystallization points are in <b>Salt Tables (brines)</b>.</div>
+ `},
  {id:'m_formulas', name:'Formula Quick-Reference', icon:'📐', html:`
   <h3>Field Formula Quick-Reference</h3>
   <p class="lead">Every working formula in this app, in one place. US oilfield units unless noted.</p>
@@ -3439,7 +3738,7 @@ const WEB_ADDR = 'mudengineerpro.com/app';      // address of the PC version, sh
 const LINK_HOST = NATIVE || (DEV_HOST && localStorage.getItem('mep_devapp')==='1');   // behaves as a phone app (second value: local tests only)
 const PLATFORM = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
 const plug = n => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[n]) || null;   // native plugins register here (no bundler)
-const APP_VERSION = '1.7';
+const APP_VERSION = '1.8';
 const STORE_IOS = 'https://apps.apple.com/app/id6819994685', STORE_ANDROID = 'https://play.google.com/store/apps/details?id=com.mudengineer.pro';
 const STORE_URL = PLATFORM==='ios' ? STORE_IOS : STORE_ANDROID;
 const STORE_BOTH = 'Android: '+STORE_ANDROID+'\niPhone: '+STORE_IOS;
@@ -4434,7 +4733,7 @@ const app = {
   },
   async linkScan(){
     try{
-      const r=await plug('CapacitorBarcodeScanner').scanBarcode({hint:0,scanInstructions:'Point the camera at the code on your PC',scanButton:false});
+      const r=await plug('CapacitorBarcodeScanner').scanBarcode({hint:0,scanInstructions:'Point the camera at the code on your PC',scanButton:false,scanText:' ',cameraDirection:1,scanOrientation:3});
       const m=/MEP:(\d{6})/.exec((r&&r.ScanResult)||'');
       if(m) this.linkConfirm(m[1]); else this.linkMsg('That is not a Mud Engineer Pro code.');
     }catch(e){}
@@ -4700,7 +4999,7 @@ const app = {
   renderPro(view){
     const pro=this.isPro();
     const feats=[
-      ['calc','All 53 field calculators','Every category — density, hydraulics, rheology, solids, chemistry, brine, well control, cementing.'],
+      ['calc','All '+Object.values(CALC).flat().length+' field calculators','Every category — density, hydraulics, rheology, solids, chemistry, brine, well control, cementing.'],
       ['cap','All 21 Mud School courses','The full training programme with quizzes, plus the per-chapter slide generator.'],
       ['flask','All '+TESTS.length+' mud test videos','Every water-based and oil-based mud test shown step by step, offline.'],
       ['target','All interview levels',IQ.length+' mud engineer interview questions with model answers: trainee, junior and senior.'],
