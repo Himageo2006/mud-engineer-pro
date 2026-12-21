@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Live counter</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:#0b1220;color:#e8eef7}
+  main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:#8fa3bd;font-size:13px;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .card{background:#131d30;border:1px solid #22314d;border-radius:14px;padding:14px}
+  .card h2{font-size:13px;font-weight:600;color:#8fa3bd;margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+  .big{font-size:34px;font-weight:700;line-height:1.1}
+  .small{font-size:13px;color:#8fa3bd;margin-top:4px}
+  .small b{color:#2dd4bf;font-weight:600}
+  .row{display:flex;gap:10px;margin-top:10px}
+  .row .card{flex:1}
+  table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+  th,td{padding:6px 4px;text-align:right;border-bottom:1px solid #1c2940}
+  th:first-child,td:first-child{text-align:left}
+  th{color:#8fa3bd;font-weight:600;font-size:12px}
+  form{display:flex;gap:8px;margin-top:14px}
+  input{flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid #2a3b5c;background:#0f1828;color:inherit;font:inherit}
+  button{padding:11px 16px;border-radius:10px;border:0;background:#2dd4bf;color:#06241f;font:inherit;font-weight:700;cursor:pointer}
+  button.ghost{background:transparent;color:#8fa3bd;border:1px solid #2a3b5c;font-weight:500;padding:6px 10px;font-size:13px}
+  .msg{color:#fbbf24;font-size:14px;margin-top:10px;min-height:20px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .note{color:#8fa3bd;font-size:12.5px;margin-top:18px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}.big{font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Mud Engineer Pro: live counter</h1><div class="sub" id="sub">Private page</div></div>
+    <button class="ghost" id="out" hidden>Forget key</button>
+  </div>
+
+  <div id="gate">
+    <div class="card">
+      <div>Enter the admin key to see the numbers. It is kept only in this browser.</div>
+      <form id="f"><input id="k" type="password" autocomplete="off" placeholder="Admin key" aria-label="Admin key"><button>Show</button></form>
+      <div class="msg" id="gmsg"></div>
+    </div>
+  </div>
+
+  <div id="view" hidden>
+    <div class="grid">
+      <div class="card"><h2>Android installs</h2><div class="big" id="a_t">-</div><div class="small" id="a_b"></div><div class="small"><b id="a_d">-</b> new today · <span id="a_a">-</span> active 24 h</div></div>
+      <div class="card"><h2>iPhone installs</h2><div class="big" id="i_t">-</div><div class="small" id="i_b"></div><div class="small"><b id="i_d">-</b> new today · <span id="i_a">-</span> active 24 h</div></div>
+      <div class="card"><h2>PC browser</h2><div class="big" id="w_t">-</div><div class="small"><b id="w_d">-</b> new today · <span id="w_a">-</span> active 24 h</div></div>
+    </div>
+    <div class="row">
+      <div class="card"><h2>Pro users</h2><div class="big" id="pro">-</div><div class="small">Android <b id="pro_a">-</b> · iPhone <b id="pro_i">-</b></div><div class="small" id="pro_b"></div></div>
+      <div class="card"><h2>PCs linked to a phone</h2><div class="big" id="pcs">-</div></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <h2>New devices, last 7 days</h2>
+      <table><thead><tr><th>Day</th><th>Android</th><th>iPhone</th><th>PC</th><th>Total</th></tr></thead><tbody id="days"></tbody></table>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <h2>Latest new devices</h2>
+      <table><tbody id="last"></tbody></table>
+    </div>
+    <div class="msg" id="vmsg"></div>
+    <div class="note">Installs and Pro users start from the totals read from Google Play and App Store Connect on 21 Dec 2026 and add what our own server has seen since. New phone installs are counted from app version 1.8 on, when the phone first opens the app online (a phone on an older version is added when it updates). New Pro purchases are counted when a phone on version 1.7 or later confirms its purchase with the server. A reinstall counts as a new install here, so the number can drift a little above the stores: re-read the store totals now and then. PC browsers have no store figure and are counted by our server only. Refreshes every 20 seconds.</div>
+  </div>
+</main>
+<script>
+(function(){
+  var API='https://ostazai-server-production.up.railway.app/api/admin/mep', KEY='mep_stats_key', timer=null;
+  var $=function(id){return document.getElementById(id);};
+  var key=''; try{ key=localStorage.getItem(KEY)||''; }catch(e){}
+  function txt(id,v){ $(id).textContent=(v===undefined||v===null)?'-':String(v); }
+  function show(on){ $('gate').hidden=on; $('view').hidden=!on; $('out').hidden=!on; }
+  function name(p){ return p==='android'?'Android':p==='ios'?'iPhone':p==='web'?'PC browser':(p||'unknown'); }
+  function cell(tr,t){ var td=document.createElement('td'); td.textContent=t; tr.appendChild(td); }
+  function draw(j){
+    var m={android:'a',ios:'i',web:'w'};
+    Object.keys(m).forEach(function(p){ var x=(j.platforms||{})[p]||{}; txt(m[p]+'_t',x.total); txt(m[p]+'_d',x.today); txt(m[p]+'_a',x.active24h); });
+    var B=j.base||{}, pb=((B.android||{}).pro||0)+((B.ios||{}).pro||0); ['android','ios'].forEach(function(p){ var b=B[p], x=(j.platforms||{})[p]||{}; $(m[p]+'_b').textContent=b?(b.installs+' from the store + '+(x.added||0)+' counted since'):''; }); $('pro_b').textContent=pb+' from the stores + '+Math.max(0,(j.pro||0)-pb)+' counted since'; txt('pro',j.pro); txt('pro_a',(j.proBy||{}).android); txt('pro_i',(j.proBy||{}).ios); txt('pcs',j.linkedPcs);
+    var b=$('days'); b.textContent='';
+    (j.days||[]).slice().reverse().forEach(function(d){
+      var tr=document.createElement('tr'), a=d.android||0, i=d.ios||0, w=d.web||0;
+      cell(tr,new Date(d.day).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}));
+      cell(tr,a); cell(tr,i); cell(tr,w); cell(tr,a+i+w); b.appendChild(tr);
+    });
+    var l=$('last'); l.textContent='';
+    (j.last||[]).forEach(function(d){ var tr=document.createElement('tr'); cell(tr,name(d.platform)); cell(tr,new Date(d.at).toLocaleString()); l.appendChild(tr); });
+    $('sub').textContent='Updated '+new Date().toLocaleTimeString();
+  }
+  function load(first){
+    return fetch(API+'?tz='+(-new Date().getTimezoneOffset()),{headers:{'x-admin-key':key},cache:'no-store'}).then(function(r){
+      if(r.status===403){ stop(); forget(); $('gmsg').textContent='That key was not accepted.'; return; }
+      if(!r.ok) throw new Error('status '+r.status);
+      return r.json().then(function(j){ try{ localStorage.setItem(KEY,key); }catch(e){} show(true); $('vmsg').textContent=''; draw(j); });
+    }).catch(function(){ (first?$('gmsg'):$('vmsg')).textContent='Could not reach the server. Trying again.'; });
+  }
+  function start(){ stop(); load(true); timer=setInterval(function(){ if(!document.hidden) load(false); },20000); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  function forget(){ key=''; try{ localStorage.removeItem(KEY); }catch(e){} show(false); $('sub').textContent='Private page'; }
+  $('f').addEventListener('submit',function(e){ e.preventDefault(); key=$('k').value.trim(); $('k').value=''; $('gmsg').textContent=''; if(key) start(); });
+  $('out').addEventListener('click',function(){ stop(); forget(); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden && key && timer) load(false); });
+  if(key) start();
+})();
+</script>
+</body>
+</html>

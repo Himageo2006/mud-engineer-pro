@@ -3644,12 +3644,16 @@ const Link = {
     const r=await fetch(MEP_API+p,{method:m,cache:'no-store',headers:Object.assign({'Content-Type':'application/json'},this.tok?{'X-Mep-Token':this.tok}:{}),body:body?JSON.stringify(body):undefined});
     let j={}; try{ j=await r.json(); }catch(e){} j._s=r.status; return j;
   },
-  reset(){ this.tok=''; localStorage.removeItem('mep_dev'); localStorage.removeItem('mep_cl'); },
+  reset(){ this.tok=''; localStorage.removeItem('mep_dev'); localStorage.removeItem('mep_cl'); localStorage.removeItem('mep_fs'); },
+  // When the app was first opened on this device (the rating prompt keeps the same date). Lets the server tell a new install from an old one that updated.
+  first(){ let f=lsGet('mep_first',0); if(!f){ f=Date.now(); localStorage.setItem('mep_first',JSON.stringify(f)); } return f; },
+  // A device that registered before this version reports that date once.
+  async hello(){ try{ if(!this.tok || lsGet('mep_fs',false)) return; const j=await this.call('POST','/hello',{first:this.first()}); if(j._s===200) localStorage.setItem('mep_fs','true'); }catch(e){} },
   async ensure(){
     if(this.tok) return true;
-    const j=await this.call('POST','/register',{kind:LINK_HOST?'app':'web',platform:NATIVE?PLATFORM:'web'});
+    const j=await this.call('POST','/register',{kind:LINK_HOST?'app':'web',platform:NATIVE?PLATFORM:'web',first:this.first()});
     if(!j.token) return false;
-    this.tok=j.token; localStorage.setItem('mep_dev',JSON.stringify(j.token)); return true;
+    this.tok=j.token; localStorage.setItem('mep_dev',JSON.stringify(j.token)); localStorage.setItem('mep_fs','true'); return true;
   },
   save(pro){ if(pro) localStorage.setItem('mep_lk',JSON.stringify({pro:true,t:Date.now()})); else localStorage.removeItem('mep_lk'); },
   // Is this device still linked to a phone that has Pro? Quiet when offline: the last answer is kept for 14 days.
@@ -3686,7 +3690,7 @@ const Link = {
   claimSoon(){ if(this._cs) return; this._cs=setTimeout(()=>{ this._cs=0; this.claim().catch(()=>{}); },3000); },
   // Ready to link others: own purchase confirmed by the server, or this phone is itself linked.
   async ready(){ if(app.linkOk() && this.tok) return true; return this.claim(); },
-  boot(){ if(DESKTOP) return; this.refresh(); if(LINK_HOST && app.pro) this.claimSoon(); }
+  boot(){ if(DESKTOP) return; if(!this.tok && !DEV_HOST && !navigator.webdriver) this.ensure().catch(()=>{}); this.hello(); this.refresh(); if(LINK_HOST && app.pro) this.claimSoon(); }
 };
 const app = {
   cur:'home', vals: lsGet('mep_vals',{}),          // calculator inputs are remembered between sessions
