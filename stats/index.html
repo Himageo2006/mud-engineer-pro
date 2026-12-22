@@ -31,6 +31,14 @@
   .msg{color:#fbbf24;font-size:14px;margin-top:10px;min-height:20px}
   .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
   .note{color:#8fa3bd;font-size:12.5px;margin-top:18px}
+  .chart{position:relative;margin-top:8px}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart text{fill:#8fa3bd;font-size:11px;font-family:inherit}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#8fa3bd;margin-top:6px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .tip{position:absolute;pointer-events:none;background:#0b1220;border:1px solid #2a3b5c;border-radius:8px;padding:6px 9px;font-size:12.5px;color:#e8eef7;white-space:nowrap;z-index:5;transform:translate(-50%,-100%);margin-top:-6px}
+  .tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+  .tip span{color:#8fa3bd}
   @media(max-width:520px){.grid{grid-template-columns:1fr}.big{font-size:30px}}
 </style>
 </head>
@@ -61,6 +69,20 @@
       <div class="card"><h2>Website visits today</h2><div class="big" id="v_t">-</div><div class="small"><b id="v_p">-</b> visitors today · <b id="v_all">-</b> page views in total</div><div class="small" id="v_d"></div></div>
     </div>
     <div class="card" style="margin-top:10px">
+      <h2>New installs per day, last 30 days</h2>
+      <div class="legend"><span><i style="background:#338ced"></i>Android</span><span><i style="background:#e76624"></i>iPhone</span><span><i style="background:#00a888"></i>PC</span></div>
+      <div class="chart" id="c_inst"></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <h2>Pro purchases per day, last 30 days</h2>
+      <div class="chart" id="c_pro"></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <h2>Earned per day (estimate, USD), last 30 days</h2>
+      <div class="chart" id="c_rev"></div>
+      <div class="small">Charts show what our own server has counted (from about 21 Dec 2026). Earlier store totals have no daily split here.</div>
+    </div>
+    <div class="card" style="margin-top:10px">
       <h2>New devices, last 7 days</h2>
       <table><thead><tr><th>Day</th><th>Android</th><th>iPhone</th><th>PC</th><th>Total</th></tr></thead><tbody id="days"></tbody></table>
     </div>
@@ -89,12 +111,44 @@
   function country(c){ if(!c||c==='ZZ') return 'Other / unknown'; try{ return (ccNames&&ccNames.of(c))||c; }catch(e){ return c; } }
   function usd(v){ return '$'+(Math.round((v||0)*100)/100).toFixed(2); }
   function cell(tr,t){ var td=document.createElement('td'); td.textContent=t; tr.appendChild(td); }
+  // Daily bar chart: one measure per chart, stacked by series, with a hover / tap tooltip per day.
+  function bars(id,rows,series,fmt){
+    var box=$(id), NS='http://www.w3.org/2000/svg', W=700, H=190, L=34, R=6, T=10, B=22, pw=W-L-R, ph=H-T-B;
+    box.textContent=''; if(!rows.length) return;
+    function el(n,a){ var e=document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); return e; }
+    function tot(r){ var s=0; series.forEach(function(q){ s+=(+r[q[0]]||0); }); return s; }
+    var max=0; rows.forEach(function(r){ max=Math.max(max,tot(r)); });
+    var top=max<=4?4:Math.ceil(max/4)*4, svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img'}), n=rows.length, step=pw/n, bw=Math.max(3,step-2);
+    [0,0.5,1].forEach(function(f){ var y=T+ph-ph*f; svg.appendChild(el('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:f?'#1c2940':'#2a3b5c','stroke-width':1}));
+      var t=el('text',{x:L-6,y:y+4,'text-anchor':'end'}); t.textContent=fmt(Math.round(top*f*100)/100); svg.appendChild(t); });
+    function dlab(r){ return new Date(r.day).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }
+    var tip=document.createElement('div'); tip.className='tip'; tip.hidden=true;
+    rows.forEach(function(r,i){
+      var x=L+i*step+(step-bw)/2, y=T+ph, segs=series.filter(function(q){ return (+r[q[0]]||0)>0; });
+      segs.forEach(function(q,k){ var h=ph*(+r[q[0]])/top, last=k===segs.length-1, g=(k>0&&h>4)?2:0;
+        y-=h; var rx=last?Math.min(3,bw/2,Math.max(h-g,0)/2):0;
+        svg.appendChild(el('rect',{x:x,y:y,width:bw,height:Math.max(h-g,1),rx:rx,fill:q[2]})); });
+      if(i===0||i===n-1||i===Math.floor(n/2)){ var t=el('text',{x:L+i*step+step/2,y:H-6,'text-anchor':i===0?'start':i===n-1?'end':'middle'}); t.textContent=dlab(r); svg.appendChild(t); }
+      var hit=el('rect',{x:L+i*step,y:T,width:step,height:ph,fill:'transparent'});
+      function show(){ tip.textContent=''; var h=document.createElement('div'); h.textContent=dlab(r)+(series.length>1?' · '+fmt(tot(r))+' total':''); tip.appendChild(h);
+        series.forEach(function(q){ var d=document.createElement('div'), c=document.createElement('i'), s=document.createElement('span'); c.style.background=q[2]; s.textContent=q[1]+': '; d.appendChild(c); d.appendChild(s); d.appendChild(document.createTextNode(fmt(+r[q[0]]||0))); tip.appendChild(d); });
+        var bx=box.getBoundingClientRect(), cx=(L+i*step+step/2)/W*bx.width; tip.style.left=Math.max(70,Math.min(bx.width-70,cx))+'px';
+        tip.style.top=((T+ph-ph*tot(r)/top)/H*bx.height)+'px'; tip.hidden=false; }
+      hit.addEventListener('pointerenter',show); hit.addEventListener('pointerdown',show); hit.addEventListener('pointerleave',function(){ tip.hidden=true; });
+      svg.appendChild(hit);
+    });
+    box.appendChild(svg); box.appendChild(tip);
+  }
   function draw(j){
     var m={android:'a',ios:'i',web:'w'};
     Object.keys(m).forEach(function(p){ var x=(j.platforms||{})[p]||{}; txt(m[p]+'_t',x.total); txt(m[p]+'_d',x.today); txt(m[p]+'_a',x.active24h); });
     var B=j.base||{}, pb=((B.android||{}).pro||0)+((B.ios||{}).pro||0); ['android','ios'].forEach(function(p){ var b=B[p], x=(j.platforms||{})[p]||{}; $(m[p]+'_b').textContent=b?(b.installs+' from the store + '+(x.added||0)+' counted since'):''; }); $('pro_b').textContent=pb+' from the stores + '+Math.max(0,(j.pro||0)-pb)+' counted since'; txt('pro',j.pro); txt('pro_a',(j.proBy||{}).android); txt('pro_i',(j.proBy||{}).ios); txt('pcs',j.linkedPcs);
     var vv=j.visits||{}; txt('v_t',vv.today); txt('v_p',vv.todayPeople); txt('v_all',vv.total);
     $('v_d').textContent=(vv.days||[]).slice(1,4).map(function(d){ return new Date(d.day+'T00:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'})+': '+d.count; }).join(' · ');
+    var dl=j.daily||[];
+    bars('c_inst',dl,[['android','Android','#338ced'],['ios','iPhone','#e76624'],['web','PC','#00a888']],function(v){return String(v);});
+    bars('c_pro',dl,[['pro','Pro purchases','#338ced']],function(v){return String(v);});
+    bars('c_rev',dl,[['rev','Earned','#338ced']],function(v){return usd(v);});
     var b=$('days'); b.textContent='';
     (j.days||[]).slice().reverse().forEach(function(d){
       var tr=document.createElement('tr'), a=d.android||0, i=d.ios||0, w=d.web||0;
