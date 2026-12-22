@@ -109,21 +109,24 @@
     (j.last||[]).forEach(function(d){ var tr=document.createElement('tr'); cell(tr,name(d.platform)); cell(tr,d.cc?country(d.cc):''); cell(tr,new Date(d.at).toLocaleString()); l.appendChild(tr); });
     $('sub').textContent='Updated '+new Date().toLocaleTimeString();
   }
+  // A private link (…/stats/#v=TOKEN) opens the counter with no key to type: the token is kept on this device and taken out of the address bar.
+  var VIEW='mep_stats_view', view='';
+  try{ var hm=location.hash.match(/v=([A-Za-z0-9_-]{24,})/); if(hm){ localStorage.setItem(VIEW,hm[1]); history.replaceState(null,'',location.pathname); } view=localStorage.getItem(VIEW)||''; }catch(e){}
   function load(first){
-    return fetch(API+'?tz='+(-new Date().getTimezoneOffset()),{headers:{'x-admin-key':key},cache:'no-store'}).then(function(r){
+    return fetch(API+'?tz='+(-new Date().getTimezoneOffset()),{headers:view?{'x-view-key':view}:{'x-admin-key':key},cache:'no-store'}).then(function(r){
       if(r.status===403){ stop(); forget(); $('gmsg').textContent='That key was not accepted.'; return; }
       if(!r.ok) throw new Error('status '+r.status);
-      return r.json().then(function(j){ try{ localStorage.setItem(KEY,key); }catch(e){} show(true); $('vmsg').textContent=''; draw(j); });
+      return r.json().then(function(j){ try{ if(key) localStorage.setItem(KEY,key); }catch(e){} show(true); $('vmsg').textContent=''; draw(j); });
     }).catch(function(){ (first?$('gmsg'):$('vmsg')).textContent='Could not reach the server. Trying again.'; });
   }
   function start(){ stop(); load(true); timer=setInterval(function(){ if(!document.hidden) load(false); },20000); }
   function stop(){ if(timer){ clearInterval(timer); timer=null; } }
-  function forget(){ key=''; try{ localStorage.removeItem(KEY); }catch(e){} show(false); $('sub').textContent='Private page'; }
+  function forget(){ key=''; view=''; try{ localStorage.removeItem(KEY); localStorage.removeItem(VIEW); }catch(e){} show(false); $('sub').textContent='Private page'; }
   $('f').addEventListener('submit',function(e){ e.preventDefault(); key=$('k').value.trim(); $('k').value=''; $('gmsg').textContent=''; if(key) start(); });
   $('ccmore').addEventListener('click',function(){ ccAll=true; if(window.__last) draw(window.__last); });
   $('out').addEventListener('click',function(){ stop(); forget(); });
-  document.addEventListener('visibilitychange',function(){ if(!document.hidden && key && timer) load(false); });
-  if(key) start();
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden && (key||view) && timer) load(false); });
+  if(key||view) start();
 })();
 </script>
 </body>
