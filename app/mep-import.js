@@ -142,7 +142,7 @@ Object.assign(app,{
   }
 });
 const rp0=app.renderProposal, pc0=app.propCompute;
-app.renderProposal=function(view){ rp0.call(this,view); const box=view.querySelector('.rep-in'); if(box && !document.getElementById('impbox')) box.insertAdjacentHTML('afterbegin',this.impPanel()); };
+app.renderProposal=function(view){ rp0.call(this,view); const box=view.querySelector('.rep-in'); if(box && !document.getElementById('impbox')) { box.insertAdjacentHTML('afterbegin',this.impPanel()); if(this.restep) this.restep(); } };
 app.propCompute=function(){ pc0.call(this); const p=this.prop, out=document.getElementById('propout'); if(out && (p.profile||p.hazards)){ const band=out.querySelector('.dmr-band'); const h=`<div class="prop-frame" style="margin:10px 0">${p.profile?'<b>Well profile:</b> '+esc(p.profile):''}${p.profile&&p.hazards?'<br>':''}${p.hazards?'<b>Hazards noted in the well files:</b> '+esc(p.hazards):''}</div>`; if(band) band.insertAdjacentHTML('afterend',h); else out.insertAdjacentHTML('afterbegin',h); } };
 window.MEPI={readFile,parsePlan,parseProgram,build,readText};
 })();

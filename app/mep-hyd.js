@@ -131,5 +131,5 @@ Object.assign(app,{
 });
 const rr0=app.renderReport, hc0=app.hydCompute;
 app.hydCompute=function(){ hc0.call(this); this.hydExtra(); };
-app.renderReport=function(view){ this._hxSkip=true; try{ rr0.call(this,view); } finally{ this._hxSkip=false; } const out=document.getElementById('hydout'); const box=view.querySelector('.rep-in'); if(box && !document.getElementById('hxin')) box.insertAdjacentHTML('beforeend',this.hxInputs()); this.hydExtra(); };
+app.renderReport=function(view){ this._hxSkip=true; try{ rr0.call(this,view); } finally{ this._hxSkip=false; } const out=document.getElementById('hydout'); const box=view.querySelector('.rep-in'); if(box && !document.getElementById('hxin')) { box.insertAdjacentHTML('beforeend',this.hxInputs()); if(this.restep) this.restep(); } this.hydExtra(); };
 })();

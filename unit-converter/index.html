@@ -110,5 +110,6 @@ function render(){const r=convert(g.value,parseFloat(x.value),u.value);
 g.innerHTML=Object.keys(UNITS).map(k=>'<option>'+k+'</option>').join('');fill();
 g.addEventListener('change',()=>{fill();render();});u.addEventListener('change',render);x.addEventListener('input',render);render();
 </script>
+<script src="/v.js" defer></script>
 </body>
 </html>

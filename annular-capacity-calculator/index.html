@@ -25,5 +25,6 @@
 </main>
 <footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
 <script>const $=id=>document.getElementById(id);const num=id=>parseFloat($(id).value);const f=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d});const bad=m=>'<span class="err">'+m+'</span>';function calc(){const dh=num('dh'),dp=num('dp'),l=num('len');if(![dh,dp,l].every(isFinite)||dh<=0||dp<0||l<=0)return bad('Enter all three values.');if(dh<=dp)return bad('Hole ID must be larger than pipe OD.');const c=(dh*dh-dp*dp)/1029.4;return 'Capacity: <b>'+f(c,4)+' bbl/ft</b> ('+f(1/c,2)+' ft/bbl)<br>Volume: <b>'+f(c*l,1)+' bbl</b>';}function run(){$('out').innerHTML=calc();}document.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();</script>
+<script src="/v.js" defer></script>
 </body>
 </html>

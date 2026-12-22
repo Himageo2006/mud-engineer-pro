@@ -25,5 +25,6 @@
 </main>
 <footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
 <script>const $=id=>document.getElementById(id);const num=id=>parseFloat($(id).value);const f=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d});const bad=m=>'<span class="err">'+m+'</span>';function calc(){const d=num('d'),l=num('l'),e=num('e'),s=num('spm');if(![d,l,e,s].every(isFinite)||d<=0||l<=0||e<=0||s<0)return bad('Enter all four values.');if(e>100)return bad('Efficiency cannot be above 100%.');const o=0.000243*d*d*l*e/100;return 'Output: <b>'+f(o,4)+' bbl/stk</b> ('+f(o*42,2)+' gal/stk)<br>At '+f(s,0)+' spm: <b>'+f(o*s,2)+' bbl/min</b> = <b>'+f(o*s*42,0)+' gpm</b>';}function run(){$('out').innerHTML=calc();}document.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();</script>
+<script src="/v.js" defer></script>
 </body>
 </html>

@@ -58,6 +58,7 @@
     <div class="row">
       <div class="card"><h2>Pro users</h2><div class="big" id="pro">-</div><div class="small">Android <b id="pro_a">-</b> · iPhone <b id="pro_i">-</b></div><div class="small" id="pro_b"></div><div class="small">Earned about <b id="rev">-</b> (Android <b id="rev_a">-</b> · iPhone <b id="rev_i">-</b>)</div></div>
       <div class="card"><h2>PCs linked to a phone</h2><div class="big" id="pcs">-</div></div>
+      <div class="card"><h2>Website visits today</h2><div class="big" id="v_t">-</div><div class="small"><b id="v_p">-</b> visitors today · <b id="v_all">-</b> page views in total</div><div class="small" id="v_d"></div></div>
     </div>
     <div class="card" style="margin-top:10px">
       <h2>New devices, last 7 days</h2>
@@ -92,6 +93,8 @@
     var m={android:'a',ios:'i',web:'w'};
     Object.keys(m).forEach(function(p){ var x=(j.platforms||{})[p]||{}; txt(m[p]+'_t',x.total); txt(m[p]+'_d',x.today); txt(m[p]+'_a',x.active24h); });
     var B=j.base||{}, pb=((B.android||{}).pro||0)+((B.ios||{}).pro||0); ['android','ios'].forEach(function(p){ var b=B[p], x=(j.platforms||{})[p]||{}; $(m[p]+'_b').textContent=b?(b.installs+' from the store + '+(x.added||0)+' counted since'):''; }); $('pro_b').textContent=pb+' from the stores + '+Math.max(0,(j.pro||0)-pb)+' counted since'; txt('pro',j.pro); txt('pro_a',(j.proBy||{}).android); txt('pro_i',(j.proBy||{}).ios); txt('pcs',j.linkedPcs);
+    var vv=j.visits||{}; txt('v_t',vv.today); txt('v_p',vv.todayPeople); txt('v_all',vv.total);
+    $('v_d').textContent=(vv.days||[]).slice(1,4).map(function(d){ return new Date(d.day+'T00:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'})+': '+d.count; }).join(' · ');
     var b=$('days'); b.textContent='';
     (j.days||[]).slice().reverse().forEach(function(d){
       var tr=document.createElement('tr'), a=d.android||0, i=d.ios||0, w=d.web||0;

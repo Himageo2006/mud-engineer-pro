@@ -25,5 +25,6 @@
 </main>
 <footer>Mud Engineer Pro. Results are for guidance only; always verify against your company procedures. <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></footer>
 <script>const $=id=>document.getElementById(id);const num=id=>parseFloat($(id).value);const f=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d});const bad=m=>'<span class="err">'+m+'</span>';function calc(){const a=num('r6'),b=num('r3');if(![a,b].every(isFinite)||a<=0||b<=0)return bad('Enter both readings.');if(a<=b)return bad('The 600 rpm reading must be higher than the 300 rpm reading.');const pv=a-b,yp=b-pv,n=3.32*Math.log10(a/b),k=b/Math.pow(511,n);return 'Plastic viscosity: <b>'+f(pv,1)+' cP</b><br>Yield point: <b>'+f(yp,1)+' lb/100 ft²</b><br>Apparent viscosity: '+f(a/2,1)+' cP<br>Power law: n = '+f(n,3)+', K = '+f(k,3)+' lb·sⁿ/100 ft²';}function run(){$('out').innerHTML=calc();}document.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();</script>
+<script src="/v.js" defer></script>
 </body>
 </html>

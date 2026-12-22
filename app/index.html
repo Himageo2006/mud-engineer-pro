@@ -824,6 +824,12 @@ button,.card,.hubcard,.navitem,.tab,.topbtn,.btn,.sheet-o{-webkit-tap-highlight-
 .morerow .mv{color:var(--faint);font-size:13px;font-weight:600}
 .morerow .ma{color:var(--faint);flex:none}.morerow .ma svg{width:16px;height:16px}
 .morecap{font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:.8px;color:var(--faint);margin:6px 6px 9px}
+.updbar{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.updbar .ic{font-size:22px;line-height:1}.updbar .tx{flex:1;min-width:0}.updbar b{display:block;font-size:14px}.updbar small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.updbar .go{border:0;border-radius:11px;padding:9px 14px;font-weight:700;font-size:13px;background:var(--accent);color:#04121a;cursor:pointer;white-space:nowrap}
+.updbar .x{border:0;background:none;color:var(--muted);font-size:16px;padding:6px;cursor:pointer}
+.hero-users{margin-top:16px;font-size:13px;color:var(--muted);position:relative}.hero-users b{color:var(--text,inherit)}
+@media print{.updbar,.hero-users{display:none!important}}
 .morefoot{text-align:center;color:var(--faint);font-size:12px;margin-top:8px}
 /* timed (ad) unlock */
 .tmpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:13px;font-weight:600}
@@ -845,7 +851,7 @@ button,.card,.hubcard,.navitem,.tab,.topbtn,.btn,.sheet-o{-webkit-tap-highlight-
       </div>
       <div>
         <h1>Mud Engineer <span>Pro</span></h1>
-        <small>Drilling Fluids Toolkit · <b style="color:var(--brand2)">v1.9</b></small>
+        <small>Drilling Fluids Toolkit · <b style="color:var(--brand2)">v1.9.2</b></small>
       </div>
     </div>
     <div class="search"><div class="sbox"><input id="search" placeholder="Search calculators, courses, manual…" autocomplete="off"/></div></div>
@@ -3772,7 +3778,7 @@ const WEB_ADDR = 'mudengineerpro.com/app';      // address of the PC version, sh
 const LINK_HOST = NATIVE || (DEV_HOST && localStorage.getItem('mep_devapp')==='1');   // behaves as a phone app (second value: local tests only)
 const PLATFORM = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
 const plug = n => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[n]) || null;   // native plugins register here (no bundler)
-const APP_VERSION = '1.9';
+const APP_VERSION = '1.9.2';
 const STORE_IOS = 'https://apps.apple.com/app/id6819994685', STORE_ANDROID = 'https://play.google.com/store/apps/details?id=com.mudengineer.pro';
 const STORE_URL = PLATFORM==='ios' ? STORE_IOS : STORE_ANDROID;
 const STORE_BOTH = 'Android: '+STORE_ANDROID+'\niPhone: '+STORE_IOS;
@@ -3971,6 +3977,27 @@ const Ads = {
 const I18N = { lang:'en', on:false, pause:false, t:s=>s, tf(str,vars){ let o=String(str); for(const k in (vars||{})) o=o.split('{'+k+'}').join(vars[k]); return o; }, start(){} };
 
 const TAB_ROOTS = ['home','hub:calc','hub:reports','hub:train','more'];
+/* News from our server, asked at most every 6 hours and kept for offline use: the newest version that is live for this platform
+   (for the small "update available" notice) and the rounded number of installs. Nothing about the user is sent. */
+const News = {
+  info: lsGet('mep_news',null),
+  cmp(a,b){ const x=String(a).split('.'), y=String(b).split('.'); for(let i=0;i<3;i++){ const d=(parseInt(x[i],10)||0)-(parseInt(y[i],10)||0); if(d) return d>0?1:-1; } return 0; },
+  latest(){ const i=this.info; return (i && typeof i.latest==='string' && /^\d+(\.\d+){0,2}$/.test(i.latest)) ? i.latest : ''; },
+  hasUpdate(){ const v=this.latest(); return !!v && this.cmp(v,APP_VERSION)>0; },
+  showUpdate(){ return this.hasUpdate() && lsGet('mep_upd_skip','')!==this.latest(); },
+  users(){ const n=this.info && Number(this.info.installs); return (Number.isFinite(n) && n>=500) ? Math.floor(n/50)*50 : 0; },
+  async load(){
+    try{
+      if(DESKTOP || navigator.webdriver) return;
+      if(this.info && Date.now()-(this.info.t||0) < 6*3600e3) return;
+      const j=await Link.call('GET','/info?p='+(NATIVE?PLATFORM:'web'));
+      if(j._s!==200) return;
+      const was=this.showUpdate(), wasN=this.users();
+      this.info={latest:j.latest, installs:j.installs, t:Date.now()}; localStorage.setItem('mep_news',JSON.stringify(this.info));
+      if((was!==this.showUpdate() || wasN!==this.users()) && app.cur==='home') app.go('home',true,'tab');
+    }catch(e){}
+  }
+};
 const Link = {
   tok: lsGet('mep_dev',''), info:null,
   async call(m,p,body){
@@ -4373,6 +4400,13 @@ const app = {
       t.classList.add('cards'); t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{ if(ths[i]) td.setAttribute('data-label',I18N.t(ths[i])); if(!ths[i] && td.querySelector('button')) td.classList.add('rx'); })); });
     show(cur,false);
   },
+  /* a panel was added after the steps were built: build the steps again so it gets its own step */
+  restep(){
+    const rep=document.querySelector('#view .rep'); if(!rep) return;
+    rep.querySelectorAll('.stepbar,.stepnav').forEach(e=>e.remove());
+    rep.querySelectorAll('.rf-sec.cur,.stepout.cur').forEach(e=>e.classList.remove('cur'));
+    delete rep.dataset.steps; try{ this.stepify(); }catch(e){ console.warn('restep',e); }
+  },
   /* Hydraulics report as a PDF (Print does nothing inside a phone app) */
   hydPdf(){
     const JP=window.jspdf; if(!JP||!JP.jsPDF){ ui.alert('The PDF tool did not load. Close the app completely, open it again and retry.','PDF'); return; }
@@ -4543,7 +4577,7 @@ const app = {
        (NATIVE?row('heart','#f472b6','Rate Mud Engineer Pro','A rating helps other engineers find the app.','app.rateApp()'):'')+
        row('share','#2dd4bf','Share the app','Send it to a colleague','app.shareApp()')+
        (NATIVE && !this.pro && adInEurope() && plug('LevelPlayAds')?row('check','#2dd4bf','Ad choices','Change your answer about personalised ads','app.adChoices()'):'')+`</div>`;
-    h+=`<div class="morefoot">Mud Engineer Pro · version ${APP_VERSION}<br>Works fully offline. Your reports stay on this device.</div></div>`;
+    h+=`<div class="morefoot">Mud Engineer Pro · version ${APP_VERSION}${News.hasUpdate()?` · <a href="#" onclick="app.updNow();return false">📢 update to ${esc(News.latest())}</a>`:''}<br>Works fully offline. Your reports stay on this device.</div></div>`;
     view.innerHTML=h; document.getElementById('main').scrollTo(0,0);
   },
   isFav(id){ return this.fav.includes(id); },
@@ -4688,6 +4722,13 @@ const app = {
   /* ---- Device linking: Pro on a PC or a second phone (see Link) ---- */
   linkOk(){ const k=lsGet('mep_lk',null); return !!(k && k.pro && Date.now()-k.t < 14*864e5); },
   linkChanged(){ this.buildNav(); this.go(this.cur||'home',true,'tab'); },
+  // The update notice: phones go to the store page; the PC version fetches the new files and reloads.
+  async updNow(){
+    if(NATIVE){ ui.openUrl(STORE_URL); return; }
+    try{ const r=navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if(r) await r.update(); if(window.caches){ for(const k of await caches.keys()) await caches.delete(k); } }catch(e){}
+    location.reload();
+  },
+  updSkip(){ localStorage.setItem('mep_upd_skip',JSON.stringify(News.latest())); if(this.cur==='home') this.go('home',true,'tab'); },
   linkMsg(t){ const e=document.getElementById('lkmsg'); if(e) e.textContent=t||''; },
   renderLink(view){
     const my=(this._lk=(this._lk||0)+1);
@@ -5037,13 +5078,14 @@ const app = {
   renderHome(view){
     const nCalc=Object.values(CALC).flat().length;
     const nQuiz=TRAINING.reduce((a,t)=>a+(t.quiz?t.quiz.length:0),0);
-    let h=`<div class="hero fade"><div class="hero-badge">Offline · Field-ready</div><h3>Welcome back, Mud Engineer</h3><p>Your complete rig toolkit — field calculators, a full mud school, the drilling-fluids manual and printable reports, all in one place. Your work stays on this device.</p>
+    const nUsers=News.users();
+    let h=(News.showUpdate()?`<div class="updbar fade"><span class="ic">📢</span><div class="tx"><b>Update available</b><small>Version ${esc(News.latest())} is ready, with new features and fixes.</small></div><button class="go" onclick="app.updNow()">${NATIVE?'Update':'Reload'}</button><button class="x" aria-label="Dismiss" onclick="app.updSkip()">✕</button></div>`:'')+`<div class="hero fade"><div class="hero-badge">Offline · Field-ready</div><h3>Welcome back, Mud Engineer</h3><p>Your complete rig toolkit — field calculators, a full mud school, the drilling-fluids manual and printable reports, all in one place. Your work stays on this device.</p>
       <div class="hero-stats">
         <div class="stat"><b>${nCalc}</b><span>Calculators</span></div>
         <div class="stat"><b>${TRAINING.length}</b><span>Courses</span></div>
         <div class="stat"><b>${nQuiz}</b><span>Quiz Q's</span></div>
         <div class="stat"><b>${MANUAL.length}</b><span>Manual Ch.</span></div>
-      </div></div>`;
+      </div>${nUsers?`<div class="hero-users">👷 Installed by <b>${nUsers.toLocaleString('en-US')}+</b> mud engineers and mud loggers</div>`:''}</div>`;
     // Quick access: favorites + recent (calculators only)
     const quick=[...this.fav, ...this.recent.filter(id=>!this.fav.includes(id))].map(id=>this.findCalc(id)?id:null).filter(Boolean).slice(0,4);
     if(quick.length){
@@ -6156,6 +6198,7 @@ const app = {
 <script>
 app.init();
 try{ Link.boot(); }catch(e){}
+try{ News.load(); }catch(e){}
 
 /* ---- In-app purchase bridge (Pro one-time unlock) -----------------------------
    Uses cordova-plugin-purchase (global `CdvPurchase`) when present in the native
