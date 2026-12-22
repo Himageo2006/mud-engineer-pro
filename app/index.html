@@ -845,7 +845,7 @@ button,.card,.hubcard,.navitem,.tab,.topbtn,.btn,.sheet-o{-webkit-tap-highlight-
       </div>
       <div>
         <h1>Mud Engineer <span>Pro</span></h1>
-        <small>Drilling Fluids Toolkit · <b style="color:var(--brand2)">v1.8</b></small>
+        <small>Drilling Fluids Toolkit · <b style="color:var(--brand2)">v1.9</b></small>
       </div>
     </div>
     <div class="search"><div class="sbox"><input id="search" placeholder="Search calculators, courses, manual…" autocomplete="off"/></div></div>
@@ -1201,6 +1201,40 @@ def('Density',{
       formula:'V_start = V_final ÷ (1 + ΔV);  ΔV = (W₂−W₁)/(35−W₂)',
       steps:`ΔV/bbl = ${round(volInc,4)}\nV_start = ${round(v.vf,0)} ÷ (1+${round(volInc,4)}) = <b>${round(startVol,1)} bbl</b>`,
       note:'Discard or transfer '+round(v.vf-startVol,1)+' bbl of old mud before weighting so the final volume lands on '+round(v.vf,0)+' bbl.'};
+  }
+});
+
+def('Density',{
+  id:'mwafter', name:'Final Mud Weight After Adding Material', icon:'⚖️',
+  desc:'The reverse of Weight Up: enter the mud you have and the weight material you added, get the final mud weight and volume.',
+  inputs:[
+    {k:'w1',label:'Initial Mud Weight',unit:'ppg',def:10},
+    {k:'vol',label:'Initial Mud Volume',unit:'bbl',def:500},
+    {k:'amt',label:'Amount Added',unit:'',def:200},
+    {k:'pack',label:'Counted in',unit:'',def:'sx100',opts:[['sx100','Sacks (100 lb)'],['bb15','Big bags (1.5 t / 3300 lb)'],['bb1','Big bags (1 t / 2205 lb)'],['sx25','Sacks (25 kg)'],['sx50','Sacks (50 kg)'],['lb','Pounds (lb)'],['kg','Kilograms (kg)'],['t','Tonnes (1,000 kg)']]},
+    {k:'mat',label:'Weight Material',unit:'',def:'barite',opts:[['barite','Barite 4.2  (SG 4.20)'],['barite41','Barite 4.1  (SG 4.10)'],['hematite','Hematite (SG 5.05)'],['caco3','CaCO₃  (SG 2.70)']]}
+  ],
+  calc(v){
+    const M={barite:{sg:K.BARITE_SG,name:'Barite 4.2'},barite41:{sg:4.10,name:'Barite 4.1'},hematite:{sg:K.HEMATITE_SG,name:'Hematite'},caco3:{sg:2.70,name:'CaCO₃'}}[v.mat]||{sg:K.BARITE_SG,name:'Barite'};
+    const per={sx100:100,bb15:3300,bb1:2204.62,sx25:55.1156,sx50:110.231,lb:1,kg:2.20462,t:2204.62}[v.pack]||100;
+    const dm=ppg(M.sg);
+    if(!(v.vol>0)||!(v.w1>0)) return {main:{n:'—',v:'—',u:''},rows:[],formula:'',warn:'Enter the initial mud weight and volume.'};
+    if(!(v.amt>0)) return {main:{n:'—',v:'—',u:''},rows:[],formula:'',warn:'Enter the amount of material added.'};
+    const lb=v.amt*per, vAdd=lb/(dm*42), vf=v.vol+vAdd, w2=(v.vol*v.w1*42+lb)/(vf*42);
+    return {
+      main:{n:'Final Mud Weight',v:round(w2,2),u:'ppg'},
+      rows:[
+        {k:'Weight increase',v:'+'+round(w2-v.w1,2)+' ppg'},
+        {k:M.name+' added',v:round(lb,0)+' lb  ('+round(lb*0.000453592,2)+' t)'},
+        {k:'Concentration',v:round(lb/v.vol,1)+' lb per bbl of starting mud'},
+        {k:'Volume increase',v:round(vAdd,1)+' bbl  ('+round(vAdd/v.vol*100,1)+'%)'},
+        {k:'Final volume',v:round(vf,1)+' bbl'},
+        {k:'Final SG / gradient',v:round(w2/8.345,3)+' SG  ·  '+round(w2*0.052,4)+' psi/ft'}
+      ],
+      formula:'Volume of material = lb ÷ (Dm × 42)\nFinal weight = (V₁ × W₁ × 42 + lb) ÷ ((V₁ + V material) × 42)\n   where Dm = '+M.name+' density in ppg ('+round(dm,2)+' ppg)',
+      steps:`V material = ${round(lb,0)} ÷ (${round(dm,2)} × 42) = <b>${round(vAdd,1)} bbl</b>\nFinal weight = (${round(v.vol,0)} × ${round(v.w1,2)} × 42 + ${round(lb,0)}) ÷ (${round(vf,1)} × 42)\n  = <b>${round(w2,2)} ppg</b>`,
+      note:'Use it to check a weight-up after the sacks are counted, or to predict the weight before mixing. It assumes all the material stays in the mud: solids-control equipment that discards barite will give a lower measured weight.'
+    };
   }
 });
 
@@ -3738,7 +3772,7 @@ const WEB_ADDR = 'mudengineerpro.com/app';      // address of the PC version, sh
 const LINK_HOST = NATIVE || (DEV_HOST && localStorage.getItem('mep_devapp')==='1');   // behaves as a phone app (second value: local tests only)
 const PLATFORM = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
 const plug = n => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[n]) || null;   // native plugins register here (no bundler)
-const APP_VERSION = '1.8';
+const APP_VERSION = '1.9';
 const STORE_IOS = 'https://apps.apple.com/app/id6819994685', STORE_ANDROID = 'https://play.google.com/store/apps/details?id=com.mudengineer.pro';
 const STORE_URL = PLATFORM==='ios' ? STORE_IOS : STORE_ANDROID;
 const STORE_BOTH = 'Android: '+STORE_ANDROID+'\niPhone: '+STORE_IOS;
@@ -4356,6 +4390,7 @@ const app = {
         if(y>250){ doc.addPage(); y=12; }
         doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(15,27,44); doc.text(safe(h.textContent.trim()),14,y+8);
         doc.autoTable({html:t, startY:y+10, styles:{fontSize:8,cellPadding:1.4}, headStyles:head, margin:{left:14,right:14}, didParseCell:d=>{ d.cell.text=d.cell.text.map(safe); }}); y=doc.lastAutoTable.finalY; });
+      if(this.hydPdfExtra) y=this.hydPdfExtra(doc,y);
       const pages=doc.getNumberOfPages(); for(let i=1;i<=pages;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(130); doc.text('Generated by Mud Engineer Pro',14,290); doc.text(i+' / '+pages,196,290,{align:'right'}); }
       ui.savePdf(doc,'Hydraulics-'+(String(r.well||'report').replace(/\s+/g,'_')));
     }catch(e){ console.warn(e); ui.alert('The report could not be made into a PDF. Check the inputs and try again.','PDF'); }
@@ -4775,7 +4810,7 @@ const app = {
     return lk; },
   /* ───────── Rig Tools: tanks, products, mixing sheet, inventory, handover, displacement ───────── */
   rigSave(){ try{ localStorage.setItem('mep_rig',JSON.stringify(this.rig)); }catch(e){} },
-  rigInit(){ const r=this.rig||(this.rig={}); r.tanks=r.tanks||[]; r.prods=r.prods||[]; r.log=r.log||[]; r.mix=r.mix||{tank:'',vol:'',base:'Water',rows:[]}; r.ho=r.ho||{}; r.disp=r.disp||{dir:'WBM to OBM',surf:'',str:'',ann:'',spo:'',spm:'',rows:[{n:'Spacer 1',v:''}]}; return r; },
+  rigInit(){ const r=this.rig||(this.rig={}); r.tanks=r.tanks||[]; r.prods=r.prods||[]; r.log=r.log||[]; r.mix=r.mix||{tank:'',vol:'',base:'Water',rows:[]}; r.ho=r.ho||{}; r.disp=r.disp||{dir:'WBM to OBM',surf:'',str:'',ann:'',spo:'',spm:'',rows:[]}; r.eq=r.eq||[]; r.hdr=r.hdr||{}; return r; },
   rigNum(v){ const n=parseFloat(String(v).replace(',','.')); return isFinite(n)?n:0; },
   rigFmt(n,d){ return (Math.round(n*Math.pow(10,d==null?1:d))/Math.pow(10,d==null?1:d)).toLocaleString('en-US',{maximumFractionDigits:d==null?1:d}); },
   rigId(){ return 'r'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); },
@@ -4793,11 +4828,11 @@ const app = {
   renderRigHub(view){
     const r=this.rigInit();
     const back=`<button class="backbtn" onclick="app.go('home')">${svgi('back')} Home</button>`;
-    const L=[['pits','layers','Pit Board','Every tank: what is in it, volume and weight. Active and reserve totals.',r.tanks.length+' tanks'],
-             ['stock','bricks','Products &amp; Daily Inventory','Your products with pack sizes, stock, received and used.',r.prods.length+' products'],
+    const L=[['pits','layers','Pit Board','Every tank: what is in it, volume and weight. Draws your tank layout.',r.tanks.length+' tanks'],
+             ['stock','bricks','Products &amp; Daily Inventory','Your products with pack sizes, stock, received and used. Excel and PDF sheet.',r.prods.length+' products'],
              ['mix','mix','Mixing Sheet','A clear instruction for the derrickman: barrels of water and sacks of each product.','Share'],
              ['ho','report','Handover','Notes for your back-to-back, built from the pits and the stock.','Share'],
-             ['disp','swap','Displacement Plan','Spacers, volumes and strokes to each interface, oil mud to water mud or the reverse.','Share']];
+             ['disp','swap','Displacement Plan','Suggested spacers, volumes and strokes to each interface. Word and PDF plan.','Share']];
     let h=`<div class="hubhead fade">${back}<h3><span class="hh-ic" style="--c:#0ea5e9">${svgi('layers')}</span>Rig Tools</h3><p>Set up your tanks and products once. The mixing sheet, inventory and handover then use your own rig data. Everything stays on this phone.</p></div><div class="hubgrid">`;
     L.forEach(x=>{ const lk=this.locked('rig',x[0]); h+=`<div class="hubcard" style="--c:#0ea5e9" onclick="app.go('rig:${x[0]}')"><span class="hub-ic">${svgi(x[1])}</span><div class="hub-b"><h4>${x[2]}${lk?' <span class="minipro">PRO</span>':''}</h4><p>${x[3]}</p></div><span class="hub-n">${x[4]}</span><span class="hub-go">${svgi('arrow')}</span></div>`; });
     h+=`</div>`; view.innerHTML=h;
@@ -4810,20 +4845,8 @@ const app = {
   /* ---- Pit board ---- */
   rigPitTotals(){ const r=this.rig; const sum=f=>r.tanks.filter(f).reduce((a,t)=>a+this.rigNum(t.vol),0);
     return {act:sum(t=>t.role==='Active'), res:sum(t=>t.role!=='Active'&&t.role!=='Trip tank'), all:sum(()=>true), cap:r.tanks.reduce((a,t)=>a+this.rigNum(t.cap),0)}; },
-  rigPits(view){
-    const r=this.rig, T=this.rigPitTotals();
-    let h=`<div class="doc fade rgdoc">${this.rigBack()}<h3>Pit Board</h3><p>Add each tank once, then keep the volume, fluid and weight up to date.</p>`;
-    h+=`<div class="rgtot"><div><b>${this.rigFmt(T.act,0)}</b><span>bbl active</span></div><div><b>${this.rigFmt(T.res,0)}</b><span>bbl reserve and other</span></div><div><b>${this.rigFmt(T.all,0)}</b><span>bbl on surface</span></div></div>`;
-    if(!r.tanks.length) h+=`<div class="empty"><div class="ei">${svgi('layers')}</div><h4>No tanks yet</h4><p>Tap Add tank and enter its name and capacity.</p></div>`;
-    r.tanks.forEach((t,i)=>{ const cap=this.rigNum(t.cap), vol=this.rigNum(t.vol), pc=cap>0?Math.max(0,Math.min(100,vol/cap*100)):0;
-      h+=`<div class="rgtank"><div class="rgtop"><input class="ri rgname" value="${esc(t.name||'').replace(/"/g,'&quot;')}" placeholder="Tank name" onchange="app.rigTank(${i},'name',this.value)"/><select class="ri rgrole" onchange="app.rigTank(${i},'role',this.value)">${this.RIG_ROLES.map(x=>`<option${x===t.role?' selected':''}>${x}</option>`).join('')}</select><button class="btn rgx" title="Delete" onclick="app.rigTankDel(${i})">✕</button></div>
-        <div class="rgfill${vol>cap&&cap>0?' over':''}"><i style="width:${pc}%"></i><span>${this.rigFmt(vol,0)} / ${this.rigFmt(cap,0)} bbl${cap>0?' · '+Math.round(vol/cap*100)+'%':''}</span></div>
-        <div class="rgrow"><label>Capacity<input class="ri n" inputmode="decimal" value="${t.cap||''}" placeholder="bbl" onchange="app.rigTank(${i},'cap',this.value)"/></label><label>Volume now<input class="ri n" inputmode="decimal" value="${t.vol||''}" placeholder="bbl" onchange="app.rigTank(${i},'vol',this.value)"/></label><label>Weight<input class="ri n" inputmode="decimal" value="${t.mw||''}" placeholder="ppg" onchange="app.rigTank(${i},'mw',this.value)"/></label></div>
-        <div class="rgrow"><label style="flex:1">Fluid in the tank<input class="ri" value="${esc(t.fluid||'').replace(/"/g,'&quot;')}" placeholder="e.g. KCl polymer, hi-vis pill, base oil" onchange="app.rigTank(${i},'fluid',this.value)"/></label></div></div>`; });
-    h+=`<div class="rgbar"><button class="btn btn-primary" onclick="app.rigTankAdd()">+ Add tank</button>${r.tanks.length?`<button class="btn" onclick="app.rigPitsOut(true)">${svgi('arrow')} Share pit board</button>`:''}</div></div>`;
-    view.innerHTML=h;
-  },
-  rigTank(i,k,v){ this.rig.tanks[i][k]=v; this.rigSave(); if(k!=='name'&&k!=='fluid') this.rigRedraw(); },
+  rigTank(i,k,v){ this.rig.tanks[i][k]=v; this.rigSave(); if(k!=='name'&&k!=='fluid') this.rigRedraw(); else this.rigLayRefresh(); },
+  rigLayRefresh(){ const im=document.getElementById('rglay'); if(im){ try{ im.src=this.rigLayoutCanvas(1.5).toDataURL('image/png'); }catch(e){} } },
   rigTankAdd(){ this.rig.tanks.push({id:this.rigId(),name:'',role:this.rig.tanks.length?'Reserve':'Active',cap:'',vol:'',mw:'',fluid:''}); this.rigSave(); this.rigRedraw(); },
   async rigTankDel(i){ const t=this.rig.tanks[i]; if(!(await ui.confirm('Delete "'+(t.name||'this tank')+'" from the pit board?','Delete tank','Delete'))) return; this.rig.tanks.splice(i,1); this.rigSave(); this.rigRedraw(); },
   rigPitsText(){ const r=this.rig, T=this.rigPitTotals(); let s='PIT BOARD  '+this.rigToday()+'\n';
@@ -4839,7 +4862,8 @@ const app = {
       h+=`<div class="rgtank"><div class="rgtop"><input class="ri rgname" value="${esc(p.name||'').replace(/"/g,'&quot;')}" placeholder="Product name" onchange="app.rigProd(${i},'name',this.value)"/><button class="btn rgx" title="Delete" onclick="app.rigProdDel(${i})">✕</button></div>
         <div class="rgrow"><label>Pack size<input class="ri n" inputmode="decimal" value="${p.size||''}" placeholder="25" onchange="app.rigProd(${i},'size',this.value)"/></label><label>Unit<select class="ri" onchange="app.rigProd(${i},'unit',this.value)">${this.RIG_UNITS.map(u=>`<option value="${u[0]}"${u[0]===p.unit?' selected':''}>${u[1]}</option>`).join('')}</select></label><label>SG (optional)<input class="ri n" inputmode="decimal" value="${p.sg||''}" placeholder="4.2" onchange="app.rigProd(${i},'sg',this.value)"/></label></div>
         <div class="rgstock"><div><b>${this.rigFmt(this.rigNum(p.stock),1)}</b><span>packs in stock${k.base>0?' · '+this.rigFmt(this.rigNum(p.stock)*k.base,0)+' '+k.bu:''}</span></div><input class="ri n" id="rgq${i}" inputmode="decimal" placeholder="packs"/><button class="btn" onclick="app.rigMove(${i},1)">Received</button><button class="btn" onclick="app.rigMove(${i},-1)">Used</button></div></div>`; });
-    h+=`<div class="rgbar"><button class="btn btn-primary" onclick="app.rigProdAdd()">+ Add product</button>${r.prods.length?`<button class="btn" onclick="app.rigStockOut(true)">${svgi('arrow')} Share inventory</button>`:''}</div>`;
+    h+=`<div class="rgbar"><button class="btn btn-primary" onclick="app.rigProdAdd()">+ Add product</button>${r.prods.length?`<button class="btn" onclick="app.rigStockOut(true)">${svgi('arrow')} Share as text</button>`:''}</div>`;
+    if(r.prods.length) h+=this.xBar('stock',['xlsx','pdf']);
     const tl=r.log.filter(e=>e.d===today);
     h+=`<h4>Today (${today})</h4>`;
     if(!tl.length) h+=`<p class="rgnote">Nothing received or used today yet.</p>`;
@@ -4881,6 +4905,7 @@ const app = {
       h+=`<div class="rgl tot"><span>=</span><div><b>${this.rigFmt(C.V,0)} bbl</b> final volume</div></div></div>`;
       if(C.noSg.length) h+=`<p class="rgnote" style="text-align:left">No SG entered for ${esc(C.noSg.join(', '))}, so their volume is not taken off the ${esc((m.base||'water').toLowerCase())}. Add the SG in Products for an exact figure.</p>`;
       h+=`<div class="rgbar"><button class="btn btn-primary" onclick="app.rigMixOut(true)">${svgi('arrow')} Share sheet</button><button class="btn" onclick="app.rigMixOut(false)">${svgi('copy')} Copy</button><button class="btn" onclick="app.rigMixDeduct()">Take from stock</button></div>`;
+      h+=this.xBar('mix',['docx','pdf']);
     } else h+=`<p class="rgnote">Enter the volume and at least one product with its concentration.</p>`;
     h+=`<p class="rgnote">Check every number before mixing. Add products in the order your programme requires and follow the product safety data sheets.</p></div>`;
     view.innerHTML=h;
@@ -4903,7 +4928,7 @@ const app = {
     let h=`<div class="doc fade rgdoc">${this.rigBack()}<h3>Handover</h3><p>Write the notes for your back-to-back. The pit board and the stock are added automatically.</p>`;
     this.RIG_HO.forEach(f=>{ h+=`<label class="rgta">${f[1]}<textarea class="ri" rows="2" onchange="app.rigHoSet('${f[0]}',this.value)">${esc(r.ho[f[0]]||'')}</textarea></label>`; });
     h+=`<h4>Added automatically</h4><pre class="rgpre">${esc(this.rigPitsText())}\n\n${esc(this.rigStockText())}</pre>`;
-    h+=`<div class="rgbar"><button class="btn btn-primary" onclick="app.rigHoOut(true)">${svgi('arrow')} Share handover</button><button class="btn" onclick="app.rigHoOut(false)">${svgi('copy')} Copy</button><button class="btn" onclick="app.rigHoClear()">Clear notes</button></div></div>`;
+    h+=`<div class="rgbar"><button class="btn btn-primary" onclick="app.rigHoOut(true)">${svgi('arrow')} Share handover</button><button class="btn" onclick="app.rigHoOut(false)">${svgi('copy')} Copy</button><button class="btn" onclick="app.rigHoClear()">Clear notes</button></div>`+this.xBar('ho',['docx','pdf'])+`</div>`;
     view.innerHTML=h;
   },
   rigHoSet(k,v){ this.rig.ho[k]=v; this.rigSave(); },
@@ -4911,42 +4936,13 @@ const app = {
   rigHoText(){ const r=this.rig; let s='MUD ENGINEER HANDOVER  '+this.rigToday()+'\n'; this.RIG_HO.forEach(f=>{ const v=String(r.ho[f[0]]||'').trim(); if(v) s+='\n'+f[1].toUpperCase()+'\n'+v+'\n'; }); return s+'\n'+this.rigPitsText()+'\n\n'+this.rigStockText(); },
   rigHoOut(share){ return this.rigOut(this.rigHoText(),'Handover',share); },
   /* ---- Displacement plan ---- */
-  rigDispCalc(){ const d=this.rig.disp, n=v=>this.rigNum(v), surf=n(d.surf), str=n(d.str), ann=n(d.ann), spo=n(d.spo), spm=n(d.spm); const nw=d.dir==='WBM to OBM'?'Oil-based mud':d.dir==='OBM to WBM'?'Water-based mud':'New fluid';
-    const items=d.rows.filter(x=>n(x.v)>0).map(x=>({n:x.n||'Spacer',v:n(x.v)})); items.push({n:nw,v:0,last:true});
-    let before=0; const out=items.map(it=>{ const bit=surf+str+before, top=bit+ann; before+=it.v; return {n:it.n,v:it.v,last:it.last,bit,top,sb:spo>0?bit/spo:0,st:spo>0?top/spo:0}; });
-    const total=surf+str+ann+before; return {out,total,spo,spm,strokes:spo>0?total/spo:0,min:spo>0&&spm>0?total/spo/spm:0,ok:str>0&&ann>0}; },
-  rigDisp(view){
-    const d=this.rig.disp;
-    const f=(lbl,k,ph)=>`<label>${lbl}<input class="ri n" inputmode="decimal" value="${d[k]||''}" placeholder="${ph}" onchange="app.rigDispSet('${k}',this.value)"/></label>`;
-    let h=`<div class="doc fade rgdoc">${this.rigBack()}<h3>Displacement Plan</h3><p>Enter the volumes and the spacers. The plan gives the strokes when each fluid front reaches the bit and the surface.</p>`;
-    h+=`<div class="rgrow"><label style="flex:1">Displacement<select class="ri" onchange="app.rigDispSet('dir',this.value)">${['WBM to OBM','OBM to WBM','Other'].map(x=>`<option${x===d.dir?' selected':''}>${x}</option>`).join('')}</select></label></div>`;
-    h+=`<div class="rgrow">${f('Surface lines','surf','bbl')}${f('String volume','str','bbl')}${f('Annulus volume','ann','bbl')}</div><div class="rgrow">${f('Pump output','spo','bbl/stk')}${f('Pump rate','spm','stk/min')}</div>`;
-    h+=`<h4>Spacers, in pumping order</h4>`;
-    d.rows.forEach((x,i)=>{ h+=`<div class="rgrow rgrec"><label style="flex:1.6">Spacer ${i+1}<input class="ri" value="${esc(x.n||'').replace(/"/g,'&quot;')}" placeholder="e.g. viscous spacer, base oil" onchange="app.rigDispRow(${i},'n',this.value)"/></label><label>Volume<input class="ri n" inputmode="decimal" value="${x.v||''}" placeholder="bbl" onchange="app.rigDispRow(${i},'v',this.value)"/></label><button class="btn rgx" title="Remove" onclick="app.rigDispDel(${i})">✕</button></div>`; });
-    h+=`<div class="rgbar"><button class="btn" onclick="app.rigDispAdd()">+ Add spacer</button></div>`;
-    const C=this.rigDispCalc();
-    if(C.ok){
-      h+=`<h4>Pumping schedule</h4><table class="rgtbl"><tr><th>Fluid front</th><th>Volume</th><th>At the bit</th><th>At surface</th></tr>`;
-      C.out.forEach(x=>{ h+=`<tr><td>${esc(x.n)}</td><td>${x.last?'to finish':this.rigFmt(x.v,0)+' bbl'}</td><td>${this.rigFmt(x.bit,0)} bbl${C.spo?'<br><b>'+this.rigFmt(x.sb,0)+' stk</b>':''}</td><td>${this.rigFmt(x.top,0)} bbl${C.spo?'<br><b>'+this.rigFmt(x.st,0)+' stk</b>':''}</td></tr>`; });
-      h+=`</table><div class="rgtot"><div><b>${this.rigFmt(C.total,0)}</b><span>bbl to pump in total</span></div>${C.spo?`<div><b>${this.rigFmt(C.strokes,0)}</b><span>strokes</span></div>`:''}${C.min?`<div><b>${this.rigFmt(C.min,0)}</b><span>minutes at ${d.spm} stk/min</span></div>`:''}</div>`;
-      h+=`<p class="rgnote" style="text-align:left">Volumes are counted from the start of the first spacer. The new fluid is at surface when the last line of the table is reached; keep pumping until the returns are clean.</p>`;
-      h+=`<h4>Checklist</h4><ul class="rgchk">`+this.rigDispChk().map(x=>`<li>${x}</li>`).join('')+`</ul>`;
-      h+=`<div class="rgbar"><button class="btn btn-primary" onclick="app.rigDispOut(true)">${svgi('arrow')} Share plan</button><button class="btn" onclick="app.rigDispOut(false)">${svgi('copy')} Copy</button></div>`;
-    } else h+=`<p class="rgnote">Enter at least the string volume and the annulus volume.</p>`;
-    h+=`<p class="rgnote">A planning aid. Confirm volumes, pump output and the spacer design against your programme before the job.</p></div>`;
-    view.innerHTML=h;
-  },
   rigDispChk(){ const d=this.rig.disp.dir; const c=['Clean the pits, lines, shakers and sand traps that will hold the new fluid, and isolate what must stay separate.','Agree the volumes, strokes and the pit for the interface with the driller and the company man.','Condition the mud in the hole first: lower the rheology as far as the hole allows.','Pump at a steady high rate with pipe rotation and do not stop once the spacers are in the string.','Send the contaminated interface to a separate pit. Check returns for mud weight and colour to find each front.'];
     if(d==='WBM to OBM') c.push('Confirm clean oil mud at surface with retort (water content) and electrical stability before closing the system.');
     if(d==='OBM to WBM') c.push('Recover the oil mud to clean tanks for reuse; treat the interface and the spacers as oily waste.','Check the first water-based returns for oil with the retort before taking them to the active system.');
     return c; },
   rigDispSet(k,v){ this.rig.disp[k]=v; this.rigSave(); this.rigRedraw(); },
-  rigDispRow(i,k,v){ this.rig.disp.rows[i][k]=v; this.rigSave(); if(k==='v') this.rigRedraw(); },
   rigDispAdd(){ this.rig.disp.rows.push({n:'Spacer '+(this.rig.disp.rows.length+1),v:''}); this.rigSave(); this.rigRedraw(); },
   rigDispDel(i){ this.rig.disp.rows.splice(i,1); this.rigSave(); this.rigRedraw(); },
-  rigDispText(){ const d=this.rig.disp, C=this.rigDispCalc(); let s='DISPLACEMENT PLAN  '+d.dir+'  '+this.rigToday()+'\nSurface lines '+(d.surf||0)+' bbl, string '+d.str+' bbl, annulus '+d.ann+' bbl'+(C.spo?', pump '+d.spo+' bbl/stk':'')+'\n\n';
-    C.out.forEach(x=>{ s+=x.n+(x.last?'':' ('+this.rigFmt(x.v,0)+' bbl)')+': at bit '+this.rigFmt(x.bit,0)+' bbl'+(C.spo?' / '+this.rigFmt(x.sb,0)+' stk':'')+', at surface '+this.rigFmt(x.top,0)+' bbl'+(C.spo?' / '+this.rigFmt(x.st,0)+' stk':'')+'\n'; });
-    s+='\nTotal to pump: '+this.rigFmt(C.total,0)+' bbl'+(C.spo?' = '+this.rigFmt(C.strokes,0)+' strokes':'')+(C.min?' = about '+this.rigFmt(C.min,0)+' min':'')+'\n\nChecklist\n'+this.rigDispChk().map(x=>'- '+x).join('\n'); return s; },
   rigDispOut(share){ return this.rigOut(this.rigDispText(),'Displacement plan',share); },
   renderIQ(view,L){
     const qs=IQ.filter(q=>q.lvl===L.id); const topics=[...new Set(qs.map(q=>q.topic))];
@@ -5003,10 +4999,10 @@ const app = {
       ['cap','All 21 Mud School courses','The full training programme with quizzes, plus the per-chapter slide generator.'],
       ['flask','All '+TESTS.length+' mud test videos','Every water-based and oil-based mud test shown step by step, offline.'],
       ['target','All interview levels',IQ.length+' mud engineer interview questions with model answers: trainee, junior and senior.'],
-      ['layers','Rig Tools','Mixing sheets with no product limit, plus the handover and the displacement plan, from your own tanks and products.'],
+      ['layers','Rig Tools','Tank layout drawing, mixing sheets with no product limit, the handover and the displacement plan with suggested spacers. Word, Excel and PDF files.'],
       ['report','DMR Generator &amp; Verify','Build Daily Mud Reports and auto-check every calculation, then export to PDF.'],
-      ['layers','Mud Proposal generator','Sectioned drilling-fluids programmes — property specs, additives, volumes &amp; cost.'],
-      ['swap','Hydraulics Report','Full circulating-system pressure-loss, ECD and bit-hydraulics analysis.'],
+      ['layers','Mud Proposal generator','Upload the data package and the directional plan: the app builds the sectioned programme with property specs, additives, volumes &amp; cost.'],
+      ['swap','Hydraulics Report','Pressure losses, ECD and bit hydraulics with graphs, hole cleaning index, surge and swab, and recommendations.'],
       ['report','PDF &amp; slide export','Professional report PDFs and Mud-School presentation decks.']
     ];
     let h=`<div class="doc fade pro-page">
@@ -5186,7 +5182,7 @@ const app = {
       <td class="rx"><button onclick="app.hydDel('anns',${i})" title="Remove">✕</button></td></tr>`; });
     view.innerHTML=`<div class="rep fade">
       <div class="rep-top">
-        <div><h3>📋 Hydraulics Report</h3><p>Enter the well, mud, string and annulus data — the report updates live. Print for a filed record.</p></div>
+        <div><h3>📋 Hydraulics Report</h3><p>Enter the well, mud, string and annulus data — the report updates live, with graphs, hole cleaning, surge and swab, and recommendations.</p></div>
         <button class="btn btn-primary" onclick="app.hydPdf()">📄 Generate Report (PDF)</button>
       </div>
       <div class="rep-in">
@@ -5231,7 +5227,7 @@ const app = {
     // power-law indices
     const np=r.r300>0?3.32*Math.log10(r.r600/r.r300):0, Kp=5.11*r.r600/Math.pow(1022,np);
     const na=r.r3>0?0.657*Math.log10(r.r100/r.r3):0, Ka=5.11*r.r100/Math.pow(170.2,na);
-    const fric=(NRe,n,lam)=> NRe<=2100? lam/NRe : ((Math.log10(n)+3.93)/50)/Math.pow(NRe,(1.75-Math.log10(n))/7);
+    const fric=(NRe,n,lam)=> NRe<=2100? lam/NRe : Math.max(lam/NRe,((Math.log10(n)+3.93)/50)/Math.pow(NRe,(1.75-Math.log10(n))/7));   // max() keeps the loss continuous through the transition
     // pipe sections
     let pTot=0; const pipeCalc=r.pipes.map(p=>{
       const id=p.id||1; const V=24.48*Q/(id*id);
@@ -5906,6 +5902,7 @@ const app = {
     tbl({ head:[['Hole','Casing','MD / TVD (ft)','Max inc','Mud system & weight','Formations']], body:sumRows.concat([['','','','','Total estimated mud cost',R(totCost)+' KWD']]),
       columnStyles:{0:{fontStyle:'bold'},4:{cellWidth:52},5:{cellWidth:44}}, styles:Object.assign({},base,{fontSize:7.4}),
       didParseCell:h=>{ if(h.section==='body'&&h.row.index===sumRows.length){ h.cell.styles.fillColor=[224,232,240]; h.cell.styles.fontStyle='bold'; } } });
+    if(p.profile||p.hazards) tbl({ head:[['Well profile and hazards (from the well files)']], body:[p.profile?['Well profile: '+p.profile]:null, p.hazards?['Hazards: '+p.hazards]:null].filter(Boolean), styles:Object.assign({},base,{fontSize:8}) });
     // ===== PER-SECTION =====
     p.secs.forEach((s,i)=>{ const sy=MUDSYS[s.sys]||MUDSYS.obm7030; const dia=parseFloat(s.hole)||8.5, ohLen=Math.max(0,s.md-s.lastCsg), holeCap=dia*dia/1029.4, ohVol=holeCap*ohLen*(1+s.washout/100), dilVol=s.dilF*ohLen, totVol=ohVol+(s.surf||0)+dilVol, cost=totVol*(s.unitCost||0);
       const zone=s.inc<40?'Zone I (vertical)':s.inc<60?'Zone II (transition)':'Zone III (high-angle)';
@@ -5948,7 +5945,7 @@ const app = {
   renderProposal(view){
     const p=this.prop; const co=this.dmrCos[p.company]||this.dmrCos.Generic;
     const T=(lbl,id,ph)=>`<div class="rf"><label>${lbl}</label><div class="inp"><input id="p_${id}" value="${p[id]||''}" oninput="app.propSet('${id}',this.value)" placeholder="${ph||'—'}"/></div></div>`;
-    const holeOpts=[['22','22"'],['16','16"'],['12.25','12¼"'],['8.5','8½"'],['6.125','6⅛"']];
+    const holeOpts=[['36','36"'],['28','28"'],['22','22"'],['16','16"'],['12.25','12¼"'],['8.5','8½"'],['6.125','6⅛"']];
     const secCards=p.secs.map((s,i)=>`<div class="psec">
       <div class="psec-h">Section ${i+1} <button class="rx-in" onclick="app.propDelSec(${i})" title="Remove section">✕</button></div>
       <div class="rf-row">
@@ -5987,7 +5984,7 @@ const app = {
   propCompute(){
     const p=this.prop, R=(n,x=0)=>round(n,x);
     const co=this.dmrCos[p.company]||this.dmrCos.Generic;
-    const holeName={'22':'22"','16':'16"','12.25':'12¼"','8.5':'8½"','6.125':'6⅛"'};
+    const holeName={'36':'36"','28':'28"','22':'22"','16':'16"','12.25':'12¼"','8.5':'8½"','6.125':'6⅛"'};
     let totCost=0;
     // schematic table
     let sch=p.secs.map(s=>{const sy=MUDSYS[s.sys]||MUDSYS.obm7030; return `<tr><td>${holeName[s.hole]||s.hole}</td><td>${s.casing}</td><td>${R(s.md)} / ${R(s.tvd)}</td><td>${R(s.inc)}°</td><td>${sy.n}</td><td>${R(s.mwLo,1)} – ${R(s.mwHi,1)}</td><td>${s.formations||''}</td></tr>`;}).join('');
@@ -6152,6 +6149,11 @@ const app = {
   resbarGo(){ const rm=document.querySelector('#results'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); if(rm) rm.scrollIntoView({behavior:'smooth',block:'start'}); }
 };
 ['renderDMR','renderReport','renderProposal'].forEach(fn=>{ const o=app[fn]; app[fn]=function(){ const r=o.apply(this,arguments); try{ this.stepify(); }catch(e){ console.warn('stepify',e); } return r; }; });
+</script>
+<script src="mep-export.js"></script>
+<script src="mep-hyd.js"></script>
+<script src="mep-import.js"></script>
+<script>
 app.init();
 try{ Link.boot(); }catch(e){}
 
