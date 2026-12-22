@@ -6199,6 +6199,8 @@ const app = {
 app.init();
 try{ Link.boot(); }catch(e){}
 try{ News.load(); }catch(e){}
+// The PC version counts as a website visit (a daily total only; see the privacy page).
+try{ if(!NATIVE && !DESKTOP && !DEV_HOST && !navigator.webdriver) Link.call('POST','/visit',{page:'app'}).catch(()=>{}); }catch(e){}
 
 /* ---- In-app purchase bridge (Pro one-time unlock) -----------------------------
    Uses cordova-plugin-purchase (global `CdvPurchase`) when present in the native
