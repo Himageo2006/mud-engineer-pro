@@ -39,7 +39,16 @@
   .tip{position:absolute;pointer-events:none;background:#0b1220;border:1px solid #2a3b5c;border-radius:8px;padding:6px 9px;font-size:12.5px;color:#e8eef7;white-space:nowrap;z-index:5;transform:translate(-50%,-100%);margin-top:-6px}
   .tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
   .tip span{color:#8fa3bd}
-  @media(max-width:520px){.grid{grid-template-columns:1fr}.big{font-size:30px}}
+  .seg{display:inline-flex;border:1px solid #2a3b5c;border-radius:9px;overflow:hidden}
+  .seg button{background:transparent;color:#8fa3bd;border:0;border-radius:0;padding:5px 11px;font-size:13px;font-weight:500}
+  .seg button.on{background:#22314d;color:#e8eef7}
+  .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 0}
+  .hd h3{font-size:15px;margin:0}
+  .mt{margin-top:10px}
+  td.z{color:#5d6f8a}
+  tr.tot td{font-weight:700;border-bottom:0}
+  details.note summary{cursor:pointer;color:#8fa3bd}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}.big{font-size:30px}.row{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -59,44 +68,57 @@
 
   <div id="view" hidden>
     <div class="grid">
-      <div class="card"><h2>Android installs</h2><div class="big" id="a_t">-</div><div class="small" id="a_b"></div><div class="small"><b id="a_d">-</b> new today · <span id="a_a">-</span> active 24 h</div></div>
-      <div class="card"><h2>iPhone installs</h2><div class="big" id="i_t">-</div><div class="small" id="i_b"></div><div class="small"><b id="i_d">-</b> new today · <span id="i_a">-</span> active 24 h</div></div>
-      <div class="card"><h2>PC browser</h2><div class="big" id="w_t">-</div><div class="small"><b id="w_d">-</b> new today · <span id="w_a">-</span> active 24 h</div></div>
+      <div class="card"><h2>Total installs</h2><div class="big" id="t_inst">-</div><div class="small">Android <b id="a_t">-</b> · iPhone <b id="i_t">-</b></div></div>
+      <div class="card"><h2>Pro users</h2><div class="big" id="pro">-</div><div class="small">Android <b id="pro_a">-</b> · iPhone <b id="pro_i">-</b></div></div>
+      <div class="card"><h2>Money earned</h2><div class="big" id="rev">-</div><div class="small">Android <b id="rev_a">-</b> · iPhone <b id="rev_i">-</b></div></div>
     </div>
-    <div class="row">
-      <div class="card"><h2>Pro users</h2><div class="big" id="pro">-</div><div class="small">Android <b id="pro_a">-</b> · iPhone <b id="pro_i">-</b></div><div class="small" id="pro_b"></div><div class="small">Earned about <b id="rev">-</b> (Android <b id="rev_a">-</b> · iPhone <b id="rev_i">-</b>)</div></div>
-      <div class="card"><h2>PCs linked to a phone</h2><div class="big" id="pcs">-</div></div>
-      <div class="card"><h2>Website visits today</h2><div class="big" id="v_t">-</div><div class="small"><b id="v_p">-</b> visitors today · <b id="v_all">-</b> page views in total</div><div class="small" id="v_d"></div></div>
+    <div class="small" id="sline"></div>
+
+    <div class="card mt">
+      <h2>Summary</h2>
+      <table><thead><tr><th>Period</th><th>New installs</th><th>Pro purchases</th><th>Earned</th></tr></thead><tbody id="sum"></tbody></table>
     </div>
-    <div class="card" style="margin-top:10px">
-      <h2>New installs per day, last 30 days</h2>
-      <div class="legend"><span><i style="background:#338ced"></i>Android</span><span><i style="background:#e76624"></i>iPhone</span><span><i style="background:#00a888"></i>PC</span></div>
+
+    <div class="hd"><h3>Day by day</h3><div class="seg" id="rng"><button type="button" data-n="14" class="on">14 days</button><button type="button" data-n="30">30 days</button></div></div>
+    <div class="card mt">
+      <h2>New installs per day</h2>
+      <div class="legend"><span><i style="background:#338ced"></i>Android</span><span><i style="background:#e76624"></i>iPhone</span></div>
       <div class="chart" id="c_inst"></div>
     </div>
-    <div class="card" style="margin-top:10px">
-      <h2>Pro purchases per day, last 30 days</h2>
+    <div class="card mt">
+      <h2>Pro purchases per day</h2>
       <div class="chart" id="c_pro"></div>
     </div>
-    <div class="card" style="margin-top:10px">
-      <h2>Earned per day (estimate, USD), last 30 days</h2>
+    <div class="card mt">
+      <h2>Money earned per day (USD)</h2>
       <div class="chart" id="c_rev"></div>
-      <div class="small">Charts show what our own server has counted (from about 21 Dec 2026). Earlier store totals have no daily split here.</div>
     </div>
-    <div class="card" style="margin-top:10px">
-      <h2>New devices, last 7 days</h2>
-      <table><thead><tr><th>Day</th><th>Android</th><th>iPhone</th><th>PC</th><th>Total</th></tr></thead><tbody id="days"></tbody></table>
+    <div class="card mt">
+      <h2>The same numbers as a table</h2>
+      <table><thead><tr><th>Day</th><th>Android</th><th>iPhone</th><th>Installs</th><th>Pro</th><th>Earned</th></tr></thead><tbody id="days"></tbody></table>
     </div>
-    <div class="card" style="margin-top:10px">
-      <h2>Countries</h2>
+
+    <div class="hd"><h3>PC version and website</h3></div>
+    <div class="row">
+      <div class="card"><h2>PC browsers</h2><div class="big" id="w_t">-</div><div class="small"><b id="w_d">-</b> new today</div></div>
+      <div class="card"><h2>PCs linked to a phone</h2><div class="big" id="pcs">-</div></div>
+      <div class="card"><h2>Website visits today</h2><div class="big" id="v_t">-</div><div class="small"><b id="v_all">-</b> in total</div></div>
+    </div>
+
+    <div class="hd"><h3>Countries</h3></div>
+    <div class="card mt">
       <table><thead><tr><th>Country</th><th>Android</th><th>iPhone</th><th>PC</th><th>Total</th><th>Pro</th><th>Earned</th></tr></thead><tbody id="ccs"></tbody></table>
       <button class="ghost" id="ccmore" style="margin-top:10px" hidden>Show all countries</button>
     </div>
-    <div class="card" style="margin-top:10px">
+    <div class="card mt">
       <h2>Latest new devices</h2>
       <table><tbody id="last"></tbody></table>
     </div>
     <div class="msg" id="vmsg"></div>
-    <div class="note">Installs and Pro users start from the totals last read from Google Play and App Store Connect (both on 22 Dec 2026) and add what our own server has seen since. New phone installs are counted from app version 1.8 on, when the phone first opens the app online (a phone on an older version is added when it updates). New Pro purchases are counted when a phone on version 1.7 or later confirms its purchase with the server. A reinstall counts as a new install here, so the number can drift a little above the stores: re-read the store totals now and then. PC browsers have no store figure and are counted by our server only. Countries start from the store split of the same date (Pro by the buyer's store country). Earned is in US dollars after the stores' cut: the store figures at that reading, plus an estimate for each purchase counted since (price less 30%), so it can differ a little from the real payout; devices counted since are placed by the country our server saw them connect from. Refreshes every 20 seconds.</div>
+    <details class="note"><summary>How these numbers are counted</summary>
+      <p>Installs, Pro purchases and money come from Google Play and App Store Connect. The stores publish a day or two late, so the newest days are filled by our own server: it counts a phone when it first opens the app online (version 1.8 and later) and a purchase when the phone confirms it. When the store figure for a day arrives, it replaces our count, so the last two days can still rise.</p>
+      <p>Money is in US dollars after the stores' 30% cut. Apple's figure is its own. Google Play orders in other currencies are estimates, so the total can differ a little from the real payout. Countries: the stores' split, plus where our server saw newer devices connect from. PC browsers have no store figure and are counted by our server only. The page refreshes every 20 seconds.</p>
+    </details>
   </div>
 </main>
 <script>
@@ -112,49 +134,58 @@
   function usd(v){ return '$'+(Math.round((v||0)*100)/100).toFixed(2); }
   function cell(tr,t){ var td=document.createElement('td'); td.textContent=t; tr.appendChild(td); }
   // Daily bar chart: one measure per chart, stacked by series, with a hover / tap tooltip per day.
-  function bars(id,rows,series,fmt){
-    var box=$(id), NS='http://www.w3.org/2000/svg', W=700, H=190, L=34, R=6, T=10, B=22, pw=W-L-R, ph=H-T-B;
+  function bars(id,rows,series,fmt,lab){
+    var box=$(id), NS='http://www.w3.org/2000/svg', W=Math.max(280,box.clientWidth||700), H=200, L=38, R=6, T=18, B=22, pw=W-L-R, ph=H-T-B;
     box.textContent=''; if(!rows.length) return;
     function el(n,a){ var e=document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); return e; }
     function tot(r){ var s=0; series.forEach(function(q){ s+=(+r[q[0]]||0); }); return s; }
     var max=0; rows.forEach(function(r){ max=Math.max(max,tot(r)); });
-    var top=max<=4?4:Math.ceil(max/4)*4, svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img'}), n=rows.length, step=pw/n, bw=Math.max(3,step-2);
+    var top=max<=4?4:Math.ceil(max*1.08/4)*4, svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H,role:'img'}), n=rows.length, step=pw/n, bw=Math.max(3,Math.min(34,step-3));
     [0,0.5,1].forEach(function(f){ var y=T+ph-ph*f; svg.appendChild(el('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:f?'#1c2940':'#2a3b5c','stroke-width':1}));
       var t=el('text',{x:L-6,y:y+4,'text-anchor':'end'}); t.textContent=fmt(Math.round(top*f*100)/100); svg.appendChild(t); });
     function dlab(r){ return new Date(r.day).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }
+    var every=Math.max(1,Math.ceil(n/Math.max(1,Math.floor(pw/52)))), showVal=step>=16;
     var tip=document.createElement('div'); tip.className='tip'; tip.hidden=true;
     rows.forEach(function(r,i){
       var x=L+i*step+(step-bw)/2, y=T+ph, segs=series.filter(function(q){ return (+r[q[0]]||0)>0; });
       segs.forEach(function(q,k){ var h=ph*(+r[q[0]])/top, last=k===segs.length-1, g=(k>0&&h>4)?2:0;
         y-=h; var rx=last?Math.min(3,bw/2,Math.max(h-g,0)/2):0;
         svg.appendChild(el('rect',{x:x,y:y,width:bw,height:Math.max(h-g,1),rx:rx,fill:q[2]})); });
-      if(i===0||i===n-1||i===Math.floor(n/2)){ var t=el('text',{x:L+i*step+step/2,y:H-6,'text-anchor':i===0?'start':i===n-1?'end':'middle'}); t.textContent=dlab(r); svg.appendChild(t); }
+      if(showVal&&tot(r)>0){ var v=el('text',{x:L+i*step+step/2,y:y-4,'text-anchor':'middle'}); v.setAttribute('style','fill:#e8eef7;font-size:'+(step<26?9.5:11)+'px'); v.textContent=(lab||fmt)(tot(r)); svg.appendChild(v); }
+      if((n-1-i)%every===0){ var t=el('text',{x:L+i*step+step/2,y:H-6,'text-anchor':i===n-1?'end':'middle'}); if(i===n-1) t.setAttribute('x',W-R); t.textContent=dlab(r); svg.appendChild(t); }
       var hit=el('rect',{x:L+i*step,y:T,width:step,height:ph,fill:'transparent'});
       function show(){ tip.textContent=''; var h=document.createElement('div'); h.textContent=dlab(r)+(series.length>1?' · '+fmt(tot(r))+' total':''); tip.appendChild(h);
         series.forEach(function(q){ var d=document.createElement('div'), c=document.createElement('i'), s=document.createElement('span'); c.style.background=q[2]; s.textContent=q[1]+': '; d.appendChild(c); d.appendChild(s); d.appendChild(document.createTextNode(fmt(+r[q[0]]||0))); tip.appendChild(d); });
-        var bx=box.getBoundingClientRect(), cx=(L+i*step+step/2)/W*bx.width; tip.style.left=Math.max(70,Math.min(bx.width-70,cx))+'px';
-        tip.style.top=((T+ph-ph*tot(r)/top)/H*bx.height)+'px'; tip.hidden=false; }
+        var cx=L+i*step+step/2; tip.style.left=Math.max(70,Math.min(W-70,cx))+'px';
+        tip.style.top=(T+ph-ph*tot(r)/top-12)+'px'; tip.hidden=false; }
       hit.addEventListener('pointerenter',show); hit.addEventListener('pointerdown',show); hit.addEventListener('pointerleave',function(){ tip.hidden=true; });
       svg.appendChild(hit);
     });
     box.appendChild(svg); box.appendChild(tip);
   }
+  var RANGE=14;
+  function sday(s){ return new Date(s+'T00:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'}); }
   function draw(j){
-    var m={android:'a',ios:'i',web:'w'};
-    Object.keys(m).forEach(function(p){ var x=(j.platforms||{})[p]||{}; txt(m[p]+'_t',x.total); txt(m[p]+'_d',x.today); txt(m[p]+'_a',x.active24h); });
-    var B=j.base||{}, pb=((B.android||{}).pro||0)+((B.ios||{}).pro||0); ['android','ios'].forEach(function(p){ var b=B[p], x=(j.platforms||{})[p]||{}; $(m[p]+'_b').textContent=b?(b.installs+' from the store + '+(x.added||0)+' counted since'):''; }); $('pro_b').textContent=pb+' from the stores + '+Math.max(0,(j.pro||0)-pb)+' counted since'; txt('pro',j.pro); txt('pro_a',(j.proBy||{}).android); txt('pro_i',(j.proBy||{}).ios); txt('pcs',j.linkedPcs);
-    var vv=j.visits||{}; txt('v_t',vv.today); txt('v_p',vv.todayPeople); txt('v_all',vv.total);
-    $('v_d').textContent=(vv.days||[]).slice(1,4).map(function(d){ return new Date(d.day+'T00:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'})+': '+d.count; }).join(' · ');
-    var dl=j.daily||[];
-    bars('c_inst',dl,[['android','Android','#338ced'],['ios','iPhone','#e76624'],['web','PC','#00a888']],function(v){return String(v);});
-    bars('c_pro',dl,[['pro','Pro purchases','#338ced']],function(v){return String(v);});
-    bars('c_rev',dl,[['rev','Earned','#338ced']],function(v){return usd(v);});
+    var P=j.platforms||{}, A=P.android||{}, I=P.ios||{}, Wb=P.web||{};
+    txt('a_t',A.total); txt('i_t',I.total); txt('t_inst',(A.total||0)+(I.total||0)); txt('w_t',Wb.total); txt('w_d',Wb.today);
+    txt('pro',j.pro); txt('pro_a',(j.proBy||{}).android); txt('pro_i',(j.proBy||{}).ios); txt('pcs',j.linkedPcs);
+    var st=j.storeTo||{}; $('sline').textContent=(st.android&&st.ios)?('Store figures: Google Play up to '+sday(st.android)+', App Store up to '+sday(st.ios)+'. Newer days are counted by our own server until the stores publish them.'):'';
+    var vv=j.visits||{}; txt('v_t',vv.today); txt('v_all',vv.total);
+    var dl=j.daily||[], n=dl.length;
+    function agg(rows){ var o={i:0,p:0,r:0}; rows.forEach(function(d){ o.i+=(d.android||0)+(d.ios||0); o.p+=d.pro||0; o.r+=d.rev||0; }); return o; }
+    var sb=$('sum'); sb.textContent='';
+    [['Today',dl.slice(-1)],['Yesterday',dl.slice(-2,-1)],['Last 7 days',dl.slice(-7)],['Last 30 days',dl]].forEach(function(q){ var o=agg(q[1]), tr=document.createElement('tr'); cell(tr,q[0]); cell(tr,o.i); cell(tr,o.p); cell(tr,usd(o.r)); sb.appendChild(tr); });
+    var rows=dl.slice(-RANGE);
+    bars('c_inst',rows,[['android','Android','#338ced'],['ios','iPhone','#e76624']],function(v){return String(v);});
+    bars('c_pro',rows,[['pro','Pro purchases','#338ced']],function(v){return String(v);});
+    bars('c_rev',rows,[['rev','Earned','#338ced']],function(v){return usd(v);},function(v){return '$'+Math.round(v);});
     var b=$('days'); b.textContent='';
-    (j.days||[]).slice().reverse().forEach(function(d){
-      var tr=document.createElement('tr'), a=d.android||0, i=d.ios||0, w=d.web||0;
-      cell(tr,new Date(d.day).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}));
-      cell(tr,a); cell(tr,i); cell(tr,w); cell(tr,a+i+w); b.appendChild(tr);
+    rows.slice().reverse().forEach(function(d,k){
+      var tr=document.createElement('tr'), a=d.android||0, i=d.ios||0;
+      cell(tr,(k===0?'Today, ':'')+new Date(d.day).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}));
+      cell(tr,a); cell(tr,i); cell(tr,a+i); cell(tr,d.pro||0); cell(tr,d.rev?usd(d.rev):'-'); b.appendChild(tr);
     });
+    var o=agg(rows), tr=document.createElement('tr'); tr.className='tot'; cell(tr,'Total, '+rows.length+' days'); cell(tr,rows.reduce(function(s,d){return s+(d.android||0);},0)); cell(tr,rows.reduce(function(s,d){return s+(d.ios||0);},0)); cell(tr,o.i); cell(tr,o.p); cell(tr,usd(o.r)); b.appendChild(tr);
     var rb=j.revenueBy||{}; $('rev').textContent=usd(j.revenue); $('rev_a').textContent=usd(rb.android); $('rev_i').textContent=usd(rb.ios);
     var cb=$('ccs'), list=j.countries||[]; cb.textContent='';
     (ccAll?list:list.slice(0,15)).forEach(function(r){ var tr=document.createElement('tr'); cell(tr,country(r.cc)); cell(tr,r.android||0); cell(tr,r.ios||0); cell(tr,r.web||0); cell(tr,r.total||0); cell(tr,r.pro||0); cell(tr,r.rev?usd(r.rev):''); cb.appendChild(tr); });
@@ -179,6 +210,8 @@
   $('f').addEventListener('submit',function(e){ e.preventDefault(); key=$('k').value.trim(); $('k').value=''; $('gmsg').textContent=''; if(key) start(); });
   $('ccmore').addEventListener('click',function(){ ccAll=true; if(window.__last) draw(window.__last); });
   $('out').addEventListener('click',function(){ stop(); forget(); });
+  $('rng').addEventListener('click',function(e){ var n=+(e.target.getAttribute('data-n')||0); if(!n) return; RANGE=n; [].forEach.call($('rng').children,function(b){ b.className=(+b.getAttribute('data-n')===n)?'on':''; }); if(window.__last) draw(window.__last); });
+  var rz=null; window.addEventListener('resize',function(){ clearTimeout(rz); rz=setTimeout(function(){ if(window.__last&&!$('view').hidden) draw(window.__last); },200); });
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && (key||view) && timer) load(false); });
   if(key||view) start();
 })();
