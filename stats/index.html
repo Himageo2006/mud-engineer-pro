@@ -98,6 +98,14 @@
       <table><thead><tr><th>Day</th><th>Android</th><th>iPhone</th><th>Installs</th><th>Pro</th><th>Earned</th></tr></thead><tbody id="days"></tbody></table>
     </div>
 
+    <div class="hd"><h3>Pro screen and Buy button (last 30 days)</h3></div>
+    <div class="card">
+      <h2>How many devices reached each step</h2>
+      <div class="small" style="margin-bottom:8px">Counted by app version 1.9.4 and later only. Each cell: devices (times). A device is counted once per day.</div>
+      <table><thead><tr><th>Step</th><th>Android</th><th>iPhone</th><th>PC / web</th></tr></thead><tbody id="fun"></tbody></table>
+      <div class="small" id="funmsg"></div>
+    </div>
+
     <div class="hd"><h3>PC version and website</h3></div>
     <div class="row">
       <div class="card"><h2>PC browsers</h2><div class="big" id="w_t">-</div><div class="small"><b id="w_d">-</b> new today</div></div>
@@ -171,6 +179,10 @@
     txt('pro',j.pro); txt('pro_a',(j.proBy||{}).android); txt('pro_i',(j.proBy||{}).ios); txt('pcs',j.linkedPcs);
     var st=j.storeTo||{}; $('sline').textContent=(st.android&&st.ios)?('Store figures: Google Play up to '+sday(st.android)+', App Store up to '+sday(st.ios)+'. Newer days are counted by our own server until the stores publish them.'):'';
     var vv=j.visits||{}; txt('v_t',vv.today); txt('v_all',vv.total);
+    var FS=[['lock_view','Saw a locked screen'],['pro_view','Opened the Pro screen'],['buy_tap','Tapped Buy'],['buy_sheet','Store payment sheet opened'],['buy_ok','Paid'],['buy_cancel','Closed the payment sheet'],['buy_fail','Store error'],['ad_ok','Unlocked with an ad'],['restore_tap','Tapped Restore']];
+    var fu={}, fb=$('fun'); fb.textContent=''; (j.funnel||[]).forEach(function(x){ var k=x.e+'|'+x.p, o=fu[k]||(fu[k]={n:0,people:0}); o.n+=x.n||0; o.people+=x.people||0; });
+    FS.forEach(function(f){ var tr=document.createElement('tr'), td=document.createElement('td'); td.textContent=f[1]; tr.appendChild(td); ['android','ios','web'].forEach(function(p){ var o=fu[f[0]+'|'+p], c=document.createElement('td'); c.textContent=o?(o.people+' ('+o.n+')'):'-'; tr.appendChild(c); }); fb.appendChild(tr); });
+    $('funmsg').textContent=(j.funnel&&j.funnel.length)?'':'No data yet: it starts when phones update to 1.9.4.';
     var dl=j.daily||[], n=dl.length;
     function agg(rows){ var o={i:0,p:0,r:0}; rows.forEach(function(d){ o.i+=(d.android||0)+(d.ios||0); o.p+=d.pro||0; o.r+=d.rev||0; }); return o; }
     var sb=$('sum'); sb.textContent='';
