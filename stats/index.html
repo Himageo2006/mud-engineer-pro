@@ -104,6 +104,9 @@
       <div class="small" style="margin-bottom:8px">Counted by app version 1.9.4 and later only. Each cell: devices (times). A device is counted once per day.</div>
       <table><thead><tr><th>Step</th><th>Android</th><th>iPhone</th><th>PC / web</th></tr></thead><tbody id="fun"></tbody></table>
       <div class="small" id="funmsg"></div>
+      <h3 style="margin-top:18px">The same steps by country (phones)</h3>
+      <div class="small">Different phones over the 30 days, Android and iPhone together.</div>
+      <table><thead><tr><th>Country</th><th>Locked</th><th>Pro screen</th><th>Tapped Buy</th><th>Pay sheet</th><th>Paid</th><th>Closed</th><th>Ad</th></tr></thead><tbody id="funcc"></tbody></table>
     </div>
 
     <div class="hd"><h3>PC version and website</h3></div>
@@ -183,6 +186,7 @@
     var fu={}, fb=$('fun'); fb.textContent=''; (j.funnel||[]).forEach(function(x){ var k=x.e+'|'+x.p, o=fu[k]||(fu[k]={n:0,people:0}); o.n+=x.n||0; o.people+=x.people||0; });
     FS.forEach(function(f){ var tr=document.createElement('tr'), td=document.createElement('td'); td.textContent=f[1]; tr.appendChild(td); ['android','ios','web'].forEach(function(p){ var o=fu[f[0]+'|'+p], c=document.createElement('td'); c.textContent=o?(o.people+' ('+o.n+')'):'-'; tr.appendChild(c); }); fb.appendChild(tr); });
     $('funmsg').textContent=(j.funnel&&j.funnel.length)?'':'No data yet: it starts when phones update to 1.9.4.';
+    var fcb=$('funcc'); fcb.textContent=''; (j.funnelCC||[]).slice().sort(function(a,b){ return (b.buy_sheet||0)-(a.buy_sheet||0)||(b.buy_tap||0)-(a.buy_tap||0)||(b.pro_view||0)-(a.pro_view||0)||(b.lock_view||0)-(a.lock_view||0); }).slice(0,25).forEach(function(x){ var tr=document.createElement('tr'); cell(tr,country(x.cc)); ['lock_view','pro_view','buy_tap','buy_sheet','buy_ok','buy_cancel','ad_ok'].forEach(function(k){ cell(tr,x[k]?String(x[k]):'-'); }); fcb.appendChild(tr); });
     var dl=j.daily||[], n=dl.length;
     function agg(rows){ var o={i:0,p:0,r:0}; rows.forEach(function(d){ o.i+=(d.android||0)+(d.ios||0); o.p+=d.pro||0; o.r+=d.rev||0; }); return o; }
     var sb=$('sum'); sb.textContent='';
